@@ -1,0 +1,38 @@
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('nordex', {
+  pty: {
+    create: (opts) => ipcRenderer.invoke('pty:create', opts),
+    write: (id, data) => ipcRenderer.send('pty:input', { id, data }),
+    resize: (id, cols, rows) => ipcRenderer.send('pty:resize', { id, cols, rows }),
+    kill: (id) => ipcRenderer.send('pty:kill', { id }),
+    setActive: (id) => ipcRenderer.send('pty:active', { id }),
+    onData: (cb) => ipcRenderer.on('pty:data', (event, payload) => cb(payload)),
+    onExit: (cb) => ipcRenderer.on('pty:exit', (event, payload) => cb(payload)),
+  },
+  stats: {
+    on: (cb) => ipcRenderer.on('sys:stats', (event, payload) => cb(payload)),
+    staticInfo: () => ipcRenderer.invoke('sys:static'),
+  },
+  files: {
+    on: (cb) => ipcRenderer.on('fs:dir', (event, payload) => cb(payload)),
+    list: (path) => ipcRenderer.invoke('fs:list', path),
+    read: (path) => ipcRenderer.invoke('fs:read', path),
+    write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
+  },
+  dialog: {
+    openFile: () => ipcRenderer.invoke('dialog:openFile'),
+    saveFile: (path, content) => ipcRenderer.invoke('dialog:saveFile', { path, content }),
+  },
+  browser: {
+    onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),
+  },
+  window: {
+    minimize: () => ipcRenderer.send('win:minimize'),
+    maximize: () => ipcRenderer.send('win:maximize'),
+    close: () => ipcRenderer.send('win:close'),
+    fullscreen: () => ipcRenderer.send('win:fullscreen'),
+  },
+});

@@ -1,0 +1,49 @@
+/* Configurações persistentes do app (localStorage) com listeners. */
+
+window.NordexSettings = (() => {
+  const DEFAULTS = {
+    termFontSize: 13.5,
+    cursorBlink: true,
+    scrollback: 5000,
+    showSidebar: true,
+    homepage: "https://duckduckgo.com",
+    editorFontSize: 13,
+  };
+
+  const KEY = "nordex-settings";
+  let data = { ...DEFAULTS };
+
+  try {
+    data = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+  } catch (err) {
+    data = { ...DEFAULTS };
+  }
+
+  const listeners = new Set();
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+
+  function get(key) {
+    return data[key];
+  }
+
+  function set(key, value) {
+    data[key] = value;
+    persist();
+    listeners.forEach((cb) => cb(key, value));
+  }
+
+  function reset() {
+    data = { ...DEFAULTS };
+    persist();
+    listeners.forEach((cb) => cb("*", null));
+  }
+
+  function onChange(cb) {
+    listeners.add(cb);
+  }
+
+  return { DEFAULTS, get, set, reset, onChange };
+})();
