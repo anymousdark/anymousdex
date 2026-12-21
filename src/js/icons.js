@@ -12,6 +12,7 @@
     bin: "trash",
     "recycle-bin": "trash",
     explorer: "files",
+    paint: "mime-image",
     "mime-folder": "folder",
   };
 

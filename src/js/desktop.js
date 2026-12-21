@@ -22,6 +22,7 @@
     calendar: { title: "Calendário", icon: "icon-calendar", w: 360, h: 430 },
     notes: { title: "Notas", icon: "icon-notes", w: 480, h: 420 },
     images: { title: "Imagens", icon: "icon-images", w: 720, h: 540 },
+    paint: { title: "Paint", icon: "icon-editor", w: 920, h: 620 },
   };
 
   const MIN_W = 340;
@@ -106,6 +107,12 @@
 
   function focusWin(w) {
     activeApp = w.app;
+    // Ao trocar de app, tira o foco do textarea escondido do xterm para os
+    // atalhos (Ctrl+C/V/A, Delete…) funcionarem no app que está na frente.
+    if (w.app !== "terminal") {
+      const active = document.activeElement;
+      if (active && active.closest && active.closest('.win[data-app="terminal"]') && active.blur) active.blur();
+    }
     w.el.style.zIndex = ++zCounter;
     updateTaskbar();
     afterShow(w.app);
@@ -116,6 +123,7 @@
       if (app === "terminal" && window.AdexTerm) window.AdexTerm.refitActive();
       if (app === "editor" && window.AdexEditor) window.AdexEditor.refresh();
       if (app === "files" && window.AdexFiles && window.AdexFiles.onShow) window.AdexFiles.onShow();
+      if (app === "paint" && window.AdexPaint) window.AdexPaint.refresh();
     });
   }
 

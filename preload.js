@@ -25,7 +25,12 @@ contextBridge.exposeInMainWorld('anymousdex', {
     trash: (target) => ipcRenderer.invoke('fs:trash', target),
     read: (path) => ipcRenderer.invoke('fs:read', path),
     write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
+    copy: (from, to) => ipcRenderer.invoke('fs:copy', { from, to }),
+    move: (from, to) => ipcRenderer.invoke('fs:move', { from, to }),
     readImage: (path) => ipcRenderer.invoke('fs:readImage', path),
+  },
+  paint: {
+    saveImage: (dataURL) => ipcRenderer.invoke('paint:saveImage', dataURL),
   },
   dialog: {
     openFile: () => ipcRenderer.invoke('dialog:openFile'),

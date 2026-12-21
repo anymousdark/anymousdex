@@ -10,6 +10,7 @@ window.AdexSettings = (() => {
     editorFontSize: 13,
     wallpaper: "preset:hero",
     showWidgets: false,
+    accentColor: "",
   };
 
   const KEY = "anymousdex-settings";

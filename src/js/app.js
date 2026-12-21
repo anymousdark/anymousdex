@@ -79,6 +79,7 @@
   }
 
   applyTheme(localStorage.getItem("anymousdex-theme") || "dark");
+  if (window.AdexSettings) applyAccent(AdexSettings.get("accentColor"));
 
   // ------------------------------------------------------------------ //
   // Configurações
@@ -93,6 +94,18 @@
   const editorFont = $("set-editor-font");
   const editorFontVal = $("set-editor-font-val");
   const widgetsChk = $("set-widgets");
+  const accentInput = $("set-accent");
+  const accentReset = $("set-accent-reset");
+
+  function applyAccent(color) {
+    const root = document.documentElement;
+    const vars = ["--accent", "--accent-fill", "--accent-2", "--accent-fill-2"];
+    if (color) {
+      for (const v of vars) root.style.setProperty(v, color);
+    } else {
+      for (const v of vars) root.style.removeProperty(v);
+    }
+  }
 
   function openSettings() {
     syncSettingsInputs();
@@ -113,6 +126,12 @@
     editorFont.value = S.get("editorFontSize");
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
     if (widgetsChk) widgetsChk.checked = S.get("showWidgets") !== false;
+    if (accentInput) {
+      accentInput.value =
+        S.get("accentColor") ||
+        getComputedStyle(document.documentElement).getPropertyValue("--accent-fill").trim() ||
+        "#0078d4";
+    }
     if (themeSelect) themeSelect.value = document.documentElement.dataset.theme;
   }
 
@@ -140,6 +159,19 @@
     widgetsChk.addEventListener("change", () => AdexSettings.set("showWidgets", widgetsChk.checked));
   }
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+  if (accentInput) {
+    accentInput.addEventListener("input", () => {
+      AdexSettings.set("accentColor", accentInput.value);
+      applyAccent(accentInput.value);
+    });
+  }
+  if (accentReset) {
+    accentReset.addEventListener("click", () => {
+      AdexSettings.set("accentColor", "");
+      applyAccent("");
+      syncSettingsInputs();
+    });
+  }
 
   const settingsLock = $("settings-lock");
   if (settingsLock) {
@@ -153,6 +185,7 @@
     AdexSettings.reset();
     syncSettingsInputs();
     applyTheme("dark");
+    applyAccent("");
     applyWallpaper();
   });
 
@@ -225,6 +258,10 @@
     if (key === "wallpaper" || key === "*") applyWallpaper();
     if (key === "showWidgets" || key === "*") {
       if (widgetsChk) widgetsChk.checked = AdexSettings.get("showWidgets") !== false;
+    }
+    if (key === "accentColor" || key === "*") {
+      applyAccent(AdexSettings.get("accentColor"));
+      if (accentInput) syncSettingsInputs();
     }
   });
 

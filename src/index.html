@@ -244,6 +244,10 @@
     <symbol id="icon-ui-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-backspace" viewBox="0 0 24 24"><path d="M9 6h10.5A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5H9L3 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5M17 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-undo" viewBox="0 0 24 24"><path d="M9 8H15.5a5.5 5.5 0 0 1 0 11H12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.5 4.5L9 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-save" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10L12 14.5 16.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8.8 8.8a3.5 3.5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 19.5c.8-2.2.2-3.4-1-4.5 2.6-.5 5 .7 5.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-eraser" viewBox="0 0 24 24"><path d="M3.5 15.5l9-9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11l6 6M11 20h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-rail-gear" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
       <path d="M19.4 13.5l1.8.7-1.6 2.9-1.9-.6a7.9 7.9 0 0 1-1.8 1.8l.6 1.9-2.9 1.6-.7-1.8a7.6 7.6 0 0 1-1.8 0l-.7 1.8-2.9-1.6.6-1.9a7.9 7.9 0 0 1-1.8-1.8l-1.9.6-1.6-2.9 1.8-.7a7.6 7.6 0 0 1 0-1.8l-1.8-.7 1.6-2.9 1.9.6a7.9 7.9 0 0 1 1.8-1.8l-.6-1.9L10.7 2l.7 1.8a7.6 7.6 0 0 1 1.8 0l.7-1.8 2.9 1.6-.6 1.9a7.9 7.9 0 0 1 1.8 1.8l1.9-.6 1.6 2.9-1.8.7a7.6 7.6 0 0 1 0 1.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" transform="translate(0.4 0.3) scale(0.97)"/>
@@ -504,6 +508,7 @@
               <div class="exp-content">
                 <div class="exp-toolbar">
                   <button class="tbtn" id="exp-new-folder" title="Criar nova pasta">Nova pasta</button>
+                  <button class="tbtn" id="exp-new-file" title="Criar novo arquivo">Novo arquivo</button>
                   <button class="tbtn" id="exp-rename" title="Renomear (F2)" disabled>Renomear</button>
                   <button class="tbtn" id="exp-delete" title="Mover para a Lixeira (Delete)" disabled>Excluir</button>
                   <label class="exp-check" title="Mostrar arquivos ocultos"><input type="checkbox" id="exp-hidden" /> Itens ocultos</label>
@@ -633,6 +638,35 @@
         </div>
       </section>
 
+      <section class="win" data-app="paint" hidden>
+        <header class="win-titlebar">
+          <img class="ic win-icon" data-icon="mime-image" data-icon-size="16" alt="" draggable="false">
+          <span class="win-title">Paint</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="paint">
+            <div class="paint-toolbar">
+              <button class="ptool active" data-paint-tool="brush" title="Pincel"><svg class="ic"><use href="#icon-ui-brush"/></svg></button>
+              <button class="ptool" data-paint-tool="eraser" title="Borracha"><svg class="ic"><use href="#icon-ui-eraser"/></svg></button>
+              <label class="paint-color" title="Cor"><input type="color" id="paint-color" value="#0078d4"></label>
+              <label class="paint-size" title="Tamanho do pincel">Tamanho <input type="range" id="paint-size" min="1" max="40" value="6"></label>
+              <span class="paint-sep"></span>
+              <button class="ptool" id="paint-undo" title="Desfazer (Ctrl+Z)"><svg class="ic"><use href="#icon-ui-undo"/></svg></button>
+              <button class="ptool" id="paint-clear" title="Limpar tela"><svg class="ic"><use href="#icon-trash"/></svg></button>
+              <span class="paint-spacer"></span>
+              <button class="pbtn" id="paint-save"><svg class="ic"><use href="#icon-ui-save"/></svg>Salvar</button>
+            </div>
+            <div class="paint-canvas-wrap" id="paint-canvas-wrap"><canvas id="paint-canvas"></canvas></div>
+            <div class="paint-status"><span id="paint-status">Pronto</span><span id="paint-pos">0, 0</span></div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- pré-visualização de encaixe (snap) -->
@@ -662,6 +696,7 @@
           <button class="start-app" data-app="calendar" data-label="Calendário"><span class="sa-icon"><img class="ic" data-icon="calendar" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Calendário</span></button>
           <button class="start-app" data-app="notes" data-label="Notas"><span class="sa-icon"><img class="ic" data-icon="notes" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Notas</span></button>
           <button class="start-app" data-app="images" data-label="Imagens"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Imagens</span></button>
+          <button class="start-app" data-app="paint" data-label="Paint"><span class="sa-icon"><img class="ic" data-icon="mime-image" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Paint</span></button>
           <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
       </div>
@@ -681,6 +716,7 @@
           </button>
           <button class="tile tile-orange start-app" data-app="notes" data-label="Notas"><img class="ic" data-icon="notes" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Notas</span></button>
           <button class="tile tile-purple start-app" data-app="images" data-label="Imagens"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Imagens</span></button>
+          <button class="tile tile-rose start-app" data-app="paint" data-label="Paint"><img class="ic" data-icon="mime-image" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Paint</span></button>
           <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
           <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
         </div>
@@ -800,6 +836,13 @@
           <select id="set-theme"></select>
         </label>
         <div class="setting">
+          <span>Cor de destaque</span>
+          <div class="accent-row">
+            <input type="color" id="set-accent" value="#0078d4" />
+            <button class="tbtn" id="set-accent-reset" type="button">Padrão do tema</button>
+          </div>
+        </div>
+        <div class="setting">
           <span>Papel de parede</span>
           <div id="wallpaper-gallery" class="wallpaper-gallery"></div>
           <button class="tbtn" id="set-wallpaper" type="button">Escolher imagem…</button>
@@ -875,6 +918,7 @@
   <script src="js/calendar.js"></script>
   <script src="js/notes.js"></script>
   <script src="js/images.js"></script>
+  <script src="js/paint.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
   <script src="js/flyouts.js"></script>

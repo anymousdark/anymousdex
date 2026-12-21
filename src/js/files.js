@@ -21,6 +21,7 @@
   const btnUp = $("exp-up");
   const btnRefresh = $("exp-refresh");
   const btnNewFolder = $("exp-new-folder");
+  const btnNewFile = $("exp-new-file");
   const btnRename = $("exp-rename");
   const btnDelete = $("exp-delete");
 
@@ -81,6 +82,9 @@
   let history = [];
   let histIdx = -1;
   let selected = null;
+  let selection = new Set();
+  let anchor = null;
+  let clipboard = null; // { mode: "copy" | "cut", dir, names }
   let sort = { key: "name", dir: 1 };
   let showHidden = false;
   let filterText = "";
@@ -234,8 +238,8 @@
     btnBack.disabled = histIdx <= 0;
     btnFwd.disabled = histIdx >= history.length - 1;
     btnUp.disabled = !currentDir || isRoot(currentDir);
-    btnRename.disabled = !selected;
-    btnDelete.disabled = !selected;
+    btnRename.disabled = selection.size !== 1;
+    btnDelete.disabled = selection.size === 0;
   }
 
   function updateSortHeaders() {
@@ -273,8 +277,14 @@
       const hiddenCount = entries.filter((e) => e.name.startsWith(".")).length;
       if (hiddenCount) msg += ` (${hiddenCount} ocultos)`;
     }
-    const entry = selected ? entries.find((e) => e.name === selected) : null;
-    if (entry) {
+    const chosen = [...selection]
+      .map((name) => entries.find((e) => e.name === name))
+      .filter(Boolean);
+    if (chosen.length > 1) {
+      const total = chosen.reduce((sum, e) => sum + (e.size || 0), 0);
+      msg += ` | ${chosen.length} selecionados (${fmtBytes(total)})`;
+    } else if (chosen.length === 1) {
+      const entry = chosen[0];
       msg += entry.dir ? ` | selecionado: ${entry.name}` : ` | selecionado: ${entry.name} (${fmtBytes(entry.size)})`;
     }
     setStatus(msg);
@@ -297,7 +307,8 @@
     const frag = document.createDocumentFragment();
     for (const entry of list) {
       const tr = document.createElement("tr");
-      tr.className = "exp-row" + (selected === entry.name ? " selected" : "");
+      const isCut = clipboard && clipboard.mode === "cut" && clipboard.dir === currentDir && clipboard.names.includes(entry.name);
+      tr.className = "exp-row" + (selection.has(entry.name) ? " selected" : "") + (isCut ? " cut" : "");
       tr.dataset.name = entry.name;
       tr.dataset.dir = entry.dir ? "1" : "0";
 
@@ -325,16 +336,19 @@
       tdSize.textContent = entry.dir ? "" : fmtBytes(entry.size);
 
       tr.append(tdName, tdDate, tdType, tdSize);
-      tr.addEventListener("click", () => select(entry.name));
+      tr.addEventListener("click", (ev) => select(entry.name, { toggle: ev.ctrlKey || ev.metaKey, range: ev.shiftKey }));
       tr.addEventListener("dblclick", () => openEntry(entry));
       tr.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        select(entry.name);
+        if (!selection.has(entry.name)) select(entry.name);
         showMenu(ev.clientX, ev.clientY, [
           { label: "Abrir", run: () => openEntry(entry) },
-          { label: "Renomear", run: () => startRename(entry.name) },
+          { label: "Copiar", run: () => copySelection(false) },
+          { label: "Recortar", run: () => copySelection(true) },
+          ...(clipboard ? [{ label: "Colar", run: pasteClipboard }] : []),
           { sep: true },
+          { label: "Renomear", run: () => startRename(selected) },
           { label: "Excluir", danger: true, run: trashSelected },
         ]);
       });
@@ -345,13 +359,41 @@
     updateStatusCount();
   }
 
-  function select(name) {
-    selected = name;
+  function paintSelection() {
     for (const row of rowsEl.querySelectorAll(".exp-row")) {
-      row.classList.toggle("selected", row.dataset.name === name);
+      row.classList.toggle("selected", selection.has(row.dataset.name));
     }
     updateNavButtons();
     updateStatusCount();
+  }
+
+  function setSelection(names, anchorName) {
+    selection = new Set(names);
+    selected = anchorName !== undefined ? anchorName : names.length ? names[names.length - 1] : null;
+    anchor = selected;
+    paintSelection();
+  }
+
+  function select(name, opts = {}) {
+    if (opts.range && anchor && anchor !== name) {
+      const list = visibleEntries().map((e) => e.name);
+      const a = list.indexOf(anchor);
+      const b = list.indexOf(name);
+      if (a !== -1 && b !== -1) {
+        const [lo, hi] = a < b ? [a, b] : [b, a];
+        setSelection(list.slice(lo, hi + 1), name);
+        return;
+      }
+    }
+    if (opts.toggle) {
+      if (selection.has(name)) selection.delete(name);
+      else selection.add(name);
+      selected = selection.has(name) ? name : selection.size ? [...selection][selection.size - 1] : null;
+      anchor = name;
+      paintSelection();
+      return;
+    }
+    setSelection([name], name);
   }
 
   function dirLabel() {
@@ -410,6 +452,8 @@
     currentDir = res.cwd;
     entries = res.entries || [];
     selected = null;
+    selection.clear();
+    anchor = null;
     filterText = "";
     searchInput.value = "";
     searchInput.placeholder = `Pesquisar em ${dirLabel()}`;
@@ -448,8 +492,14 @@
       return;
     }
     entries = res.entries || [];
-    if (selectName !== undefined) selected = selectName;
-    if (selected && !entries.some((e) => e.name === selected)) selected = null;
+    if (selectName !== undefined) {
+      selection = new Set([selectName]);
+      selected = selectName;
+      anchor = selectName;
+    }
+    selection = new Set([...selection].filter((n) => entries.some((e) => e.name === n)));
+    if (selected && !selection.has(selected)) selected = selection.size ? [...selection][selection.size - 1] : null;
+    if (!selected) anchor = null;
     renderRows();
     if (selected) {
       const row = rowsEl.querySelector(`.exp-row[data-name="${CSS.escape(selected)}"]`);
@@ -509,19 +559,100 @@
     startRename(res.name);
   }
 
-  async function trashSelected() {
-    if (!selected || !currentDir) return;
-    const name = selected;
-    const res = await window.anymousdex.files.trash(joinPath(currentDir, name));
-    if (!res || res.error) {
-      setStatus(`Erro: ${res && res.error ? res.error : "não foi possível excluir"}`);
+  function refreshCutMarks() {
+    for (const row of rowsEl.querySelectorAll(".exp-row")) {
+      const isCut =
+        clipboard && clipboard.mode === "cut" && clipboard.dir === currentDir && clipboard.names.includes(row.dataset.name);
+      row.classList.toggle("cut", Boolean(isCut));
+    }
+  }
+
+  function copySelection(cut) {
+    if (!selection.size || !currentDir) return;
+    clipboard = { mode: cut ? "cut" : "copy", dir: currentDir, names: [...selection] };
+    refreshCutMarks();
+    setStatus(`${clipboard.names.length} ${clipboard.names.length === 1 ? "item" : "itens"} ${cut ? "recortado(s)" : "copiado(s)"} — Ctrl+V para colar`);
+  }
+
+  function uniqueName(name, used) {
+    if (!used.has(name)) return name;
+    const dot = name.lastIndexOf(".");
+    const hasExt = dot > 0;
+    const base = hasExt ? name.slice(0, dot) : name;
+    const ext = hasExt ? name.slice(dot) : "";
+    let n = 1;
+    let candidate = `${base} - cópia${ext}`;
+    while (used.has(candidate)) {
+      n += 1;
+      candidate = `${base} - cópia ${n}${ext}`;
+    }
+    return candidate;
+  }
+
+  async function pasteClipboard() {
+    if (!clipboard || !currentDir) return;
+    if (clipboard.mode === "cut" && clipboard.dir === currentDir) {
+      setStatus("Os itens já estão nesta pasta");
       return;
     }
-    selected = null;
+    const used = new Set(entries.map((e) => e.name));
+    let done = 0;
+    let failed = 0;
+    for (const name of clipboard.names) {
+      const from = joinPath(clipboard.dir, name);
+      const target = uniqueName(name, used);
+      used.add(target);
+      const to = joinPath(currentDir, target);
+      const res =
+        clipboard.mode === "cut"
+          ? await window.anymousdex.files.move(from, to)
+          : await window.anymousdex.files.copy(from, to);
+      if (res && res.ok) done += 1;
+      else failed += 1;
+    }
+    if (clipboard.mode === "cut") clipboard = null;
     await reload();
-    setStatus(`"${name}" movido para a Lixeira`);
-    if (window.AdexFlyouts && window.AdexFlyouts.notify) {
-      window.AdexFlyouts.notify({ title: "Lixeira", body: `"${name}" foi movido para a Lixeira.`, icon: "icon-trash" });
+    refreshCutMarks();
+    setStatus(`${done} ${done === 1 ? "item colado" : "itens colados"}${failed ? ` (${failed} falharam)` : ""}`);
+  }
+
+  async function createFile() {
+    if (!currentDir) return;
+    const used = new Set(entries.map((e) => e.name));
+    let name = "Novo arquivo.txt";
+    let n = 2;
+    while (used.has(name)) name = `Novo arquivo ${n++}.txt`;
+    const res = await window.anymousdex.files.write(joinPath(currentDir, name), "");
+    if (!res || res.error) {
+      setStatus(`Erro: ${res && res.error ? res.error : "não foi possível criar"}`);
+      return;
+    }
+    await reload(name);
+    setStatus(`Arquivo "${name}" criado`);
+    startRename(name);
+  }
+
+  async function trashSelected() {
+    const names = [...selection];
+    if (!names.length || !currentDir) return;
+    let ok = 0;
+    let failed = 0;
+    for (const name of names) {
+      const res = await window.anymousdex.files.trash(joinPath(currentDir, name));
+      if (res && !res.error) ok++;
+      else failed++;
+    }
+    selected = null;
+    anchor = null;
+    selection.clear();
+    await reload();
+    const msg = ok
+      ? `${ok} ${ok === 1 ? "item movido" : "itens movidos"} para a Lixeira${failed ? ` (${failed} falharam)` : ""}`
+      : "não foi possível excluir";
+    setStatus(msg);
+    if (ok && window.AdexFlyouts && window.AdexFlyouts.notify) {
+      const body = ok === 1 ? `"${names[0]}" foi movido para a Lixeira.` : `${ok} itens foram movidos para a Lixeira.`;
+      window.AdexFlyouts.notify({ title: "Lixeira", body, icon: "icon-trash" });
     }
   }
 
@@ -622,6 +753,7 @@
   btnUp.addEventListener("click", goUp);
   btnRefresh.addEventListener("click", () => reload());
   btnNewFolder.addEventListener("click", createFolder);
+  if (btnNewFile) btnNewFile.addEventListener("click", createFile);
   btnRename.addEventListener("click", () => selected && startRename(selected));
   btnDelete.addEventListener("click", trashSelected);
 
@@ -667,7 +799,9 @@
   hiddenChk.addEventListener("change", () => {
     showHidden = hiddenChk.checked;
     const list = visibleEntries();
-    if (selected && !list.some((e) => e.name === selected)) selected = null;
+    selection = new Set([...selection].filter((n) => list.some((e) => e.name === n)));
+    if (selected && !selection.has(selected)) selected = selection.size ? [...selection][selection.size - 1] : null;
+    if (!selected) anchor = null;
     renderRows();
   });
 
@@ -704,8 +838,10 @@
   document.addEventListener("pointerdown", (ev) => {
     if (!menuEl.classList.contains("hidden") && !menuEl.contains(ev.target)) hideMenu();
     if (win && !win.hidden && !ev.target.closest(".exp-row") && !ev.target.closest("#exp-menu") && !ev.target.closest(".exp-toolbar") && ev.target.closest(".exp-list-wrap")) {
-      if (selected) {
+      if (selection.size) {
         selected = null;
+        anchor = null;
+        selection.clear();
         for (const row of rowsEl.querySelectorAll(".exp-row.selected")) row.classList.remove("selected");
         updateNavButtons();
         updateStatusCount();
@@ -718,7 +854,23 @@
   document.addEventListener("keydown", (ev) => {
     if (!win || win.hidden || win.classList.contains("minimized") || !win.classList.contains("focused")) return;
     if (ev.target.closest("input, textarea, select")) return;
-    if (ev.ctrlKey || ev.metaKey) return;
+    if (ev.ctrlKey || ev.metaKey) {
+      const k = ev.key.toLowerCase();
+      if (k === "a") {
+        ev.preventDefault();
+        setSelection(visibleEntries().map((e) => e.name));
+      } else if (k === "c") {
+        ev.preventDefault();
+        copySelection(false);
+      } else if (k === "x") {
+        ev.preventDefault();
+        copySelection(true);
+      } else if (k === "v") {
+        ev.preventDefault();
+        pasteClipboard();
+      }
+      return;
+    }
 
     if (ev.key === "F5") {
       ev.preventDefault();

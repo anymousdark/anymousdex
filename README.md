@@ -23,7 +23,7 @@ que funcionam de verdade.
 - **Ícones do Windows 10**: subconjunto do tema de ícones Windows 10 para Linux
   do [B00merang Project](https://github.com/B00merang-Artwork/Windows-10),
   embutido em `assets/icons/win10/` (créditos em `assets/icons/win10/README.md`)
-- Cantos retos, azul de destaque `#0078d4`, papel de parede Hero do Windows 10
+- Cantos retos, azul de destaque `#0078d4` (cor de destaque personalizável nas Configurações), papel de parede Hero do Windows 10
 
 **Área de trabalho**
 - Ícones de atalho (duplo clique abre; Enter também), **arrastáveis** com posição salva,
@@ -61,7 +61,8 @@ que funcionam de verdade.
 **Explorador de Arquivos**
 - Navegação com histórico (voltar/avançar/acima), barra de endereço editável e barra lateral de locais
 - Ordenação por nome, data, tipo e tamanho; busca por nome; itens ocultos
-- Nova pasta, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
+- **Multi-seleção** (Ctrl+clique, Shift+clique, Ctrl+A) e **área de transferência** (Ctrl+C, Ctrl+X, Ctrl+V)
+- Nova pasta, **novo arquivo**, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 
 **Terminal**
@@ -79,6 +80,7 @@ que funcionam de verdade.
 
 **Outros apps**
 - Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede e top processos
+- **Paint**: desenho livre no canvas com pincel, borracha, cor, tamanho, desfazer e salvar PNG
 - Calculadora, Calendário, Notas (salvamento automático) e Visualizador de imagens
 
 **Janelas**
@@ -164,6 +166,7 @@ src/js/files.js            Explorador de Arquivos
 src/js/widgets.js          widgets da área de trabalho
 src/js/browser.js          navegador embutido
 src/js/editor.js           editor de texto
+src/js/paint.js            Paint (canvas, pincel, borracha, desfazer, salvar PNG)
 src/js/desktop.js          gerenciador de janelas, barra de tarefas, menu iniciar
 src/js/flyouts.js          Central de Ações, calendário, bandeja, poder, usuário, tela de bloqueio
 src/js/app.js              relógio, temas, configurações, atalhos, splash

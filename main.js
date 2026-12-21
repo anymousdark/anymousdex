@@ -514,6 +514,39 @@ function registerFilesIpc() {
     }
   });
 
+  ipcMain.handle('fs:copy', (event, { from, to } = {}) => {
+    if (typeof from !== 'string' || typeof to !== 'string' || !from || !to) {
+      return { error: 'caminhos inválidos' };
+    }
+    try {
+      fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
+      return { ok: true, path: to };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('fs:move', (event, { from, to } = {}) => {
+    if (typeof from !== 'string' || typeof to !== 'string' || !from || !to) {
+      return { error: 'caminhos inválidos' };
+    }
+    try {
+      fs.renameSync(from, to);
+      return { ok: true, path: to };
+    } catch (err) {
+      if (err.code === 'EXDEV') {
+        try {
+          fs.cpSync(from, to, { recursive: true });
+          fs.rmSync(from, { recursive: true, force: true });
+          return { ok: true, path: to };
+        } catch (err2) {
+          return { error: err2.message };
+        }
+      }
+      return { error: err.message };
+    }
+  });
+
   ipcMain.handle('fs:write', (event, { path: filePath, content } = {}) => {
     if (typeof filePath !== 'string' || !filePath) return { error: 'caminho inválido' };
     try {
@@ -550,6 +583,26 @@ function registerFilesIpc() {
     try {
       fs.writeFileSync(target, String(content ?? ''), 'utf8');
       return { ok: true, path: target };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('paint:saveImage', async (event, dataURL) => {
+    if (!mainWindow) return { error: 'janela indisponível' };
+    if (typeof dataURL !== 'string' || !dataURL.startsWith('data:image/png;base64,')) {
+      return { error: 'imagem inválida' };
+    }
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: 'Salvar pintura',
+      defaultPath: path.join(os.homedir(), 'pintura.png'),
+      filters: [{ name: 'PNG', extensions: ['png'] }],
+    });
+    if (result.canceled || !result.filePath) return { canceled: true };
+    try {
+      const base64 = dataURL.slice('data:image/png;base64,'.length);
+      fs.writeFileSync(result.filePath, Buffer.from(base64, 'base64'));
+      return { ok: true, path: result.filePath };
     } catch (err) {
       return { error: err.message };
     }
