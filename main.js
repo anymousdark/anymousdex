@@ -1,10 +1,30 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
 const crypto = require('crypto');
+
+// Perfil isolado para testes (DEX_USER_DATA=/tmp/...), sem conflitar com a instância real.
+if (process.env.DEX_USER_DATA) {
+  app.setPath('userData', process.env.DEX_USER_DATA);
+} else if (app.getName() !== 'Nordex') {
+  // Migra os dados do nome antigo (Nordex) para o nome novo (AnymousDEX) uma única vez.
+  try {
+    const appData = app.getPath('appData');
+    const oldDir = path.join(appData, 'Nordex');
+    const newDir = app.getPath('userData');
+    const oldStorage = path.join(oldDir, 'Local Storage');
+    const newStorage = path.join(newDir, 'Local Storage');
+    if (fs.existsSync(oldStorage) && !fs.existsSync(newStorage)) {
+      fs.mkdirSync(newDir, { recursive: true });
+      fs.cpSync(oldStorage, newStorage, { recursive: true });
+    }
+  } catch (err) {
+    console.error('[anymousdex] migração de perfil falhou:', err.message);
+  }
+}
 
 let si = null;
 try {
@@ -34,7 +54,7 @@ function createWindow() {
     height: 900,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#2e3440',
+    backgroundColor: '#0a2a52',
     frame: false,
     show: false,
     title: 'AnymousDEX',
@@ -267,8 +287,17 @@ function listDir(dir) {
   } catch (err) {
     return { cwd: dir, entries, error: err.message };
   }
-  for (const it of items.slice(0, 400)) {
-    entries.push({ name: it.name, dir: it.isDirectory(), link: it.isSymbolicLink() });
+  for (const it of items.slice(0, 2000)) {
+    const entry = { name: it.name, dir: it.isDirectory(), link: it.isSymbolicLink(), size: null, mtime: null };
+    try {
+      const st = it.isSymbolicLink() ? fs.lstatSync(path.join(dir, it.name)) : fs.statSync(path.join(dir, it.name));
+      entry.size = st.size;
+      entry.mtime = st.mtimeMs;
+      if (st.isDirectory()) entry.dir = true;
+    } catch (err) {
+      /* entrada inacessível */
+    }
+    entries.push(entry);
   }
   entries.sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : a.dir ? -1 : 1));
   return { cwd: dir, entries };
@@ -292,6 +321,106 @@ function registerFilesIpc() {
   ipcMain.handle('fs:list', (event, dir) => {
     if (typeof dir !== 'string' || !dir) return listDir(os.homedir());
     return listDir(dir);
+  });
+
+  ipcMain.handle('fs:places', () => {
+    const safe = (key, fallback) => {
+      try {
+        return app.getPath(key);
+      } catch (err) {
+        return fallback;
+      }
+    };
+    const home = os.homedir();
+    const make = (id, label, p) => ({ id, label, path: p, exists: fs.existsSync(p) });
+    return [
+      make('home', 'Início', home),
+      make('desktop', 'Área de Trabalho', safe('desktop', path.join(home, 'Desktop'))),
+      make('documents', 'Documentos', safe('documents', path.join(home, 'Documents'))),
+      make('downloads', 'Downloads', safe('downloads', path.join(home, 'Downloads'))),
+      make('pictures', 'Imagens', safe('pictures', path.join(home, 'Pictures'))),
+      make('music', 'Música', safe('music', path.join(home, 'Music'))),
+      make('videos', 'Vídeos', safe('videos', path.join(home, 'Videos'))),
+      make('root', 'Este Computador', path.parse(home).root),
+    ];
+  });
+
+  ipcMain.handle('fs:mkdir', (event, dir, name) => {
+    if (typeof dir !== 'string' || !dir) return { error: 'pasta inválida' };
+    let base = typeof name === 'string' && name.trim() ? name.trim() : 'Nova pasta';
+    let target = path.join(dir, base);
+    try {
+      let n = 1;
+      while (fs.existsSync(target)) {
+        n += 1;
+        target = path.join(dir, `${base} (${n})`);
+      }
+      fs.mkdirSync(target);
+      return { ok: true, path: target, name: path.basename(target) };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('fs:rename', (event, oldPath, newName) => {
+    if (typeof oldPath !== 'string' || !oldPath) return { error: 'caminho inválido' };
+    const clean = String(newName || '').trim();
+    if (!clean || /[\\/]/.test(clean)) return { error: 'nome inválido' };
+    try {
+      const target = path.join(path.dirname(oldPath), clean);
+      if (target === oldPath) return { ok: true, path: target, name: clean };
+      if (fs.existsSync(target)) return { error: 'já existe um item com esse nome' };
+      fs.renameSync(oldPath, target);
+      return { ok: true, path: target, name: clean };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('fs:trash', async (event, target) => {
+    if (typeof target !== 'string' || !target) return { error: 'caminho inválido' };
+    const resolved = path.resolve(target);
+    if (resolved === path.parse(resolved).root || resolved === os.homedir()) {
+      return { error: 'não é possível excluir esta pasta' };
+    }
+    try {
+      await shell.trashItem(resolved);
+      return { ok: true };
+    } catch (err) {
+      // Fallback freedesktop (ex.: arquivo em outro sistema de arquivos, como /tmp ou pendrive)
+      try {
+        const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
+        const trashDir = path.join(dataHome, 'Trash');
+        const filesDir = path.join(trashDir, 'files');
+        const infoDir = path.join(trashDir, 'info');
+        fs.mkdirSync(filesDir, { recursive: true });
+        fs.mkdirSync(infoDir, { recursive: true });
+
+        const base = path.basename(resolved);
+        let name = base;
+        let n = 1;
+        while (fs.existsSync(path.join(filesDir, name)) || fs.existsSync(path.join(infoDir, `${name}.trashinfo`))) {
+          n += 1;
+          const ext = path.extname(base);
+          name = `${path.basename(base, ext)} ${n}${ext}`;
+        }
+        const now = new Date();
+        const pad = (v) => String(v).padStart(2, '0');
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        const info = `[Trash Info]\nPath=${encodeURIComponent(resolved)}\nDeletionDate=${stamp}\n`;
+        fs.writeFileSync(path.join(infoDir, `${name}.trashinfo`), info, 'utf8');
+        try {
+          fs.renameSync(resolved, path.join(filesDir, name));
+        } catch (moveErr) {
+          if (moveErr.code !== 'EXDEV') throw moveErr;
+          fs.cpSync(resolved, path.join(filesDir, name), { recursive: true });
+          fs.rmSync(resolved, { recursive: true, force: true });
+        }
+        return { ok: true, fallback: true };
+      } catch (fallbackErr) {
+        return { error: fallbackErr.message || err.message };
+      }
+    }
   });
 
   ipcMain.handle('fs:read', (event, filePath) => {

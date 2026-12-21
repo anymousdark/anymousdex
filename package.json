@@ -1,8 +1,8 @@
 {
   "name": "anymousdex",
-  "productName": "Nordex",
-  "version": "0.4.0",
-  "description": "Terminal sci-fi e monitor de sistema para desktop",
+  "productName": "AnymousDEX",
+  "version": "0.5.0",
+  "description": "Ambiente de trabalho para desktop inspirado no Windows 10",
   "main": "main.js",
   "author": "aycher",
   "license": "GPL-3.0",

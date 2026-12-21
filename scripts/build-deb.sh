@@ -49,8 +49,8 @@ cat > "$PKG/usr/share/applications/$NAME.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=AnymousDEX
-GenericName=Desktop Sci-Fi
-Comment=Terminal, navegador, editor e monitor de sistema num ambiente de trabalho
+GenericName=Desktop
+Comment=Terminal, navegador, editor, explorador de arquivos e monitor de sistema num ambiente de trabalho
 Exec=$NAME
 Icon=$NAME
 Terminal=false
@@ -72,9 +72,10 @@ Architecture: $ARCH
 Maintainer: anymousdark <anymousdark@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
 Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils
-Description: AnymousDEX - ambiente de trabalho sci-fi
- Terminal, navegador, editor de texto e monitor de sistema
- num ambiente de trabalho com janelas, dock e temas.
+Description: AnymousDEX - ambiente de trabalho estilo Windows 10
+ Terminal, navegador, editor de texto, explorador de arquivos,
+ monitor de sistema, widgets, calculadora, calendário e notas
+ num ambiente de trabalho com janelas, barra de tarefas e menu iniciar.
 CONTROL
 
 mkdir -p "$OUT"

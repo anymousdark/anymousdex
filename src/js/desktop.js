@@ -1,5 +1,5 @@
 /* Ambiente de trabalho: janelas arrastáveis/redimensionáveis, barra de
-   tarefas, menu iniciar e ícones da área de trabalho. */
+   tarefas, menu iniciar, exibir tarefas e ícones da área de trabalho. */
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -8,13 +8,14 @@
   const startMenu = $("start-menu");
   const startBtn = $("start-btn");
   const searchInput = $("taskbar-search");
+  const desktopArea = $("desktop-area");
 
   const APPS = {
     terminal: { title: "Terminal", icon: "icon-terminal", w: 950, h: 600 },
     browser: { title: "Navegador", icon: "icon-browser", w: 920, h: 620 },
     editor: { title: "Editor", icon: "icon-editor", w: 800, h: 560 },
-    monitor: { title: "Monitor", icon: "icon-monitor", w: 380, h: 620 },
-    files: { title: "Arquivos", icon: "icon-files", w: 420, h: 500 },
+    monitor: { title: "Monitor do Sistema", icon: "icon-monitor", w: 420, h: 700 },
+    files: { title: "Explorador de Arquivos", icon: "icon-files", w: 900, h: 560 },
     calc: { title: "Calculadora", icon: "icon-calc", w: 320, h: 440 },
     calendar: { title: "Calendário", icon: "icon-calendar", w: 360, h: 430 },
     notes: { title: "Notas", icon: "icon-notes", w: 480, h: 420 },
@@ -76,8 +77,8 @@
         const x = clamp(110 + cascade * 38, 0, Math.max(0, area.width - conf.w - 10));
         const y = clamp(24 + cascade * 30, 0, Math.max(0, area.height - conf.h - 10));
         cascade = (cascade + 1) % 6;
-        el.style.width = Math.min(conf.w, area.width - 16) + "px";
-        el.style.height = Math.min(conf.h, area.height - 16) + "px";
+        el.style.width = Math.min(conf.w, Math.max(340, area.width - 16)) + "px";
+        el.style.height = Math.min(conf.h, Math.max(220, area.height - 16)) + "px";
         el.style.left = x + "px";
         el.style.top = y + "px";
       }
@@ -100,6 +101,7 @@
     requestAnimationFrame(() => {
       if (app === "terminal" && window.AdexTerm) window.AdexTerm.refitActive();
       if (app === "editor" && window.AdexEditor) window.AdexEditor.refresh();
+      if (app === "files" && window.AdexFiles && window.AdexFiles.onShow) window.AdexFiles.onShow();
     });
   }
 
@@ -109,7 +111,7 @@
     w.el.hidden = true;
     w.minimized = false;
     w.maximized = false;
-    w.el.classList.remove("maximized", "minimized");
+    w.el.classList.remove("maximized", "minimized", "focused");
     if (activeApp === app) activeApp = null;
     updateTaskbar();
   }
@@ -151,6 +153,53 @@
       w.taskBtn.classList.toggle("running", running);
       w.taskBtn.classList.toggle("focused", focused);
       w.el.classList.toggle("focused", focused);
+    }
+  }
+
+  function refreshTaskView() {
+    const overlay = $("task-view-overlay");
+    if (!overlay || overlay.classList.contains("hidden")) return;
+    const running = [...wins.values()].filter((w) => !w.el.hidden);
+    const grid = overlay.querySelector(".tv-grid");
+    if (!grid) return;
+    if (!running.length) {
+      grid.innerHTML = `<div class="tv-empty">Nenhuma janela aberta</div>`;
+      return;
+    }
+    grid.innerHTML = running
+      .map(
+        (w) => `<button class="tv-card" data-app="${w.app}">
+          <svg class="ic"><use href="#${APPS[w.app].icon}"/></svg>
+          <span>${APPS[w.app].title}</span>
+        </button>`
+      )
+      .join("");
+    for (const card of grid.querySelectorAll(".tv-card")) {
+      card.addEventListener("click", () => {
+        const app = card.dataset.app;
+        toggleTaskView(false);
+        openApp(app);
+      });
+    }
+  }
+
+  function toggleTaskView(force) {
+    let overlay = $("task-view-overlay");
+    const show = force != null ? force : !overlay;
+    if (show) {
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "task-view-overlay";
+        overlay.innerHTML = `<div class="tv-title">Exibir tarefas</div><div class="tv-grid"></div>`;
+        overlay.addEventListener("click", (ev) => {
+          if (ev.target === overlay) toggleTaskView(false);
+        });
+        desktopArea.appendChild(overlay);
+      }
+      overlay.classList.remove("hidden");
+      refreshTaskView();
+    } else if (overlay) {
+      overlay.remove();
     }
   }
 
@@ -197,6 +246,7 @@
     // botão correspondente na barra de tarefas
     const btn = document.createElement("button");
     btn.className = "task-btn";
+    btn.title = APPS[w.app].title;
     btn.innerHTML = `<svg class="ic"><use href="#${APPS[w.app].icon}"/></svg><span>${APPS[w.app].title}</span>`;
     btn.addEventListener("click", () => {
       if (w.el.hidden || w.minimized) {
@@ -209,6 +259,16 @@
       } else {
         focusWin(w);
       }
+    });
+    btn.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      const items = w.el.hidden
+        ? [{ label: "Abrir", icon: APPS[w.app].icon, run: () => openApp(w.app) }]
+        : [
+            { label: "Minimizar", icon: APPS[w.app].icon, run: () => minimizeApp(w.app) },
+            { label: "Fechar", icon: APPS[w.app].icon, run: () => closeApp(w.app) },
+          ];
+      showTaskCtx(ev.clientX, ev.clientY, items);
     });
     taskbarApps.appendChild(btn);
     w.taskBtn = btn;
@@ -292,6 +352,40 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Menu de contexto da barra de tarefas
+  // ------------------------------------------------------------------ //
+
+  const taskCtx = document.createElement("div");
+  taskCtx.id = "ctx-menu";
+  taskCtx.className = "hidden";
+  document.body.appendChild(taskCtx);
+
+  function hideTaskCtx() {
+    taskCtx.classList.add("hidden");
+    taskCtx.innerHTML = "";
+  }
+
+  function showTaskCtx(x, y, items) {
+    taskCtx.innerHTML = items
+      .map(
+        (item, i) =>
+          `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${item.label}</span></button>`
+      )
+      .join("");
+    taskCtx.classList.remove("hidden");
+    const r = taskCtx.getBoundingClientRect();
+    taskCtx.style.left = Math.min(x, window.innerWidth - r.width - 6) + "px";
+    taskCtx.style.top = Math.min(y, window.innerHeight - r.height - 6) + "px";
+    taskCtx.querySelectorAll(".ctx-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = items[parseInt(btn.dataset.idx, 10)];
+        hideTaskCtx();
+        item.run();
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------ //
   // Menu iniciar + busca
   // ------------------------------------------------------------------ //
 
@@ -299,12 +393,18 @@
     const show = force != null ? force : startMenu.classList.contains("hidden");
     startMenu.classList.toggle("hidden", !show);
     startBtn.classList.toggle("active", show);
+    if (!show) {
+      searchInput.value = "";
+      filterStart("");
+    }
   }
 
   function filterStart(query) {
     const q = (query || "").trim().toLowerCase();
-    for (const item of document.querySelectorAll(".start-app")) {
-      const label = item.querySelector("span").textContent.toLowerCase();
+    const tiles = startMenu.querySelector(".start-tiles");
+    if (tiles) tiles.classList.toggle("hidden", Boolean(q));
+    for (const item of startMenu.querySelectorAll(".start-apps .start-app")) {
+      const label = (item.dataset.label || item.textContent || "").toLowerCase();
       item.classList.toggle("hidden", Boolean(q) && !label.includes(q));
     }
   }
@@ -322,10 +422,61 @@
     btn.addEventListener("click", () => {
       openApp(btn.dataset.app);
       toggleStart(false);
-      searchInput.value = "";
-      filterStart("");
     });
   }
+
+  async function resolvePlacePath(id) {
+    if (window.AdexFiles && window.AdexFiles.places.length) {
+      const found = window.AdexFiles.places.find((p) => p.id === id);
+      if (found) return found.path;
+    }
+    try {
+      const all = await window.anymousdex.files.places();
+      const found = (all || []).find((p) => p.id === id);
+      if (found) return found.path;
+    } catch (err) {
+      /* ignora */
+    }
+    return null;
+  }
+
+  for (const btn of startMenu.querySelectorAll(".rail-btn[data-rail]")) {
+    btn.addEventListener("click", async () => {
+      const rail = btn.dataset.rail;
+      if (rail === "power") {
+        window.anymousdex.window.close();
+        return;
+      }
+      if (rail === "settings") {
+        toggleStart(false);
+        openApp("settings");
+        return;
+      }
+      if (rail === "documents" || rail === "pictures") {
+        toggleStart(false);
+        openApp("files");
+        const path = await resolvePlacePath(rail);
+        if (path && window.AdexFiles) window.AdexFiles.navigate(path);
+      }
+    });
+  }
+
+  const startUser = $("start-user");
+  if (startUser) {
+    startUser.addEventListener("click", async () => {
+      try {
+        const info = await window.anymousdex.stats.staticInfo();
+        if (info && info.hostname) startUser.title = `${info.hostname} · ${info.distro || ""}`;
+      } catch (err) {
+        /* ignora */
+      }
+      toggleStart(false);
+      openApp("settings");
+    });
+  }
+
+  const taskViewBtn = $("task-view");
+  if (taskViewBtn) taskViewBtn.addEventListener("click", () => toggleTaskView());
 
   searchInput.addEventListener("input", () => {
     filterStart(searchInput.value);
@@ -334,7 +485,9 @@
 
   searchInput.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter") {
-      const first = document.querySelector(".start-app:not(.hidden)");
+      const first =
+        startMenu.querySelector(".start-apps .start-app:not(.hidden)") ||
+        startMenu.querySelector(".start-app:not(.hidden)");
       if (first) first.click();
     } else if (ev.key === "Escape") {
       searchInput.value = "";
@@ -391,7 +544,7 @@
     switcherIndex = switcherList.length > 1 ? switcherList.length - 1 : 0;
     switcher = document.createElement("div");
     switcher.id = "alt-tab";
-    $("desktop-area").appendChild(switcher);
+    desktopArea.appendChild(switcher);
     renderSwitcher();
   }
 
@@ -424,6 +577,8 @@
       toggleStart();
     } else if (ev.key === "Escape" && switcher) {
       closeSwitcher(false);
+    } else if (ev.key === "Escape" && $("task-view-overlay")) {
+      toggleTaskView(false);
     }
   });
 
@@ -436,17 +591,18 @@
   // ------------------------------------------------------------------ //
 
   const ctx = document.createElement("div");
-  ctx.id = "ctx-menu";
-  ctx.classList.add("hidden");
+  ctx.id = "desktop-ctx";
+  ctx.className = "ctx-menu hidden";
   document.body.appendChild(ctx);
 
   const CTX_ITEMS = [
+    { label: "Abrir Explorador de Arquivos", icon: "icon-files", run: () => openApp("files") },
     { label: "Novo terminal", icon: "icon-terminal", run: () => { openApp("terminal"); window.AdexTerm.newTab(); } },
     { label: "Abrir navegador", icon: "icon-browser", run: () => openApp("browser") },
     { label: "Abrir editor", icon: "icon-editor", run: () => openApp("editor") },
     { sep: true },
-    { label: "Monitor do sistema", icon: "icon-monitor", run: () => openApp("monitor") },
-    { label: "Arquivos", icon: "icon-files", run: () => openApp("files") },
+    { label: "Monitor do Sistema", icon: "icon-monitor", run: () => openApp("monitor") },
+    { label: "Exibir tarefas", icon: "icon-tasks", run: () => toggleTaskView(true) },
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
     { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
@@ -475,13 +631,25 @@
   }
 
   document.addEventListener("contextmenu", (ev) => {
-    if (ev.target.closest(".win") || ev.target.closest("#taskbar") || ev.target.closest("#start-menu")) return;
+    if (
+      ev.target.closest(".win") ||
+      ev.target.closest("#taskbar") ||
+      ev.target.closest("#start-menu") ||
+      ev.target.closest("#settings-overlay") ||
+      ev.target.closest("#ctx-menu") ||
+      ev.target.closest("#desktop-ctx")
+    ) {
+      return;
+    }
     ev.preventDefault();
     showCtx(ev.clientX, ev.clientY);
   });
 
   document.addEventListener("pointerdown", (ev) => {
     if (!ctx.contains(ev.target)) hideCtx();
+    if (!taskCtx.contains(ev.target)) hideTaskCtx();
+    const tv = $("task-view-overlay");
+    if (tv && !tv.contains(ev.target)) toggleTaskView(false);
   });
 
   // ------------------------------------------------------------------ //
@@ -513,6 +681,8 @@
       searchInput.focus();
       searchInput.select();
     },
+    toggleStart,
+    toggleTaskView,
     apps: APPS,
   };
 })();

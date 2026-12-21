@@ -17,10 +17,7 @@
   const netTx = $("net-tx");
   const procTableBody = document.querySelector("#proc-table tbody");
   const procCount = $("proc-count");
-  const uptimeEl = $("uptime");
-  const hostinfo = $("hostinfo");
   const statusDot = $("status-dot");
-  const statusText = $("status-text");
 
   const cpuHistory = [];
   const netHistory = [];
@@ -46,9 +43,9 @@
     const d = Math.floor(sec / 86400);
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
-    if (d) return `up ${d}d ${h}h`;
-    if (h) return `up ${h}h ${m}m`;
-    return `up ${m}m`;
+    if (d) return `ligado há ${d}d ${h}h`;
+    if (h) return `ligado há ${h}h ${m}m`;
+    return `ligado há ${m}m`;
   }
 
   function drawSpark(canvas, data, color) {
@@ -71,19 +68,16 @@
     });
 
     const style = getComputedStyle(document.documentElement);
-    const accent = color || style.getPropertyValue("--accent").trim() || "#88c0d0";
+    const accent = color || style.getPropertyValue("--accent").trim() || "#0078d4";
 
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1.5;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 6;
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
     ctx.lineTo((data.length - 1) * step, h);
     ctx.lineTo(0, h);
     ctx.closePath();
-    ctx.globalAlpha = 0.12;
+    ctx.globalAlpha = 0.14;
     ctx.fillStyle = accent;
     ctx.fill();
     ctx.globalAlpha = 1;
@@ -92,6 +86,7 @@
   let coresInit = false;
 
   function renderCores(perCore) {
+    if (!coresBox) return;
     if (!coresInit) {
       coresBox.innerHTML = "";
       perCore.forEach((_, i) => {
@@ -119,37 +114,39 @@
   }
 
   function renderStats(s) {
+    if (!s) return;
+
     if (s.cpu) {
       const load = Math.min(100, s.cpu.load || 0);
-      cpuFill.style.width = `${load}%`;
-      cpuPct.textContent = `${load.toFixed(0)}%`;
+      if (cpuFill) cpuFill.style.width = `${load}%`;
+      if (cpuPct) cpuPct.textContent = `${load.toFixed(0)}%`;
       cpuHistory.push(load);
       if (cpuHistory.length > HISTORY) cpuHistory.shift();
       drawSpark($("cpu-spark"), cpuHistory);
       if (Array.isArray(s.cpu.perCore)) renderCores(s.cpu.perCore);
     }
 
-    if (s.temp != null) cpuTemp.textContent = `${Math.round(s.temp)}°C`;
+    if (s.temp != null && cpuTemp) cpuTemp.textContent = `${Math.round(s.temp)}°C`;
 
     if (s.mem) {
       const used = s.mem.total - s.mem.available;
       const pct = s.mem.total ? (used / s.mem.total) * 100 : 0;
-      ramFill.style.width = `${pct}%`;
-      ramText.textContent = `${fmtBytes(used)} / ${fmtBytes(s.mem.total)}`;
-      if (s.mem.swapTotal) {
+      if (ramFill) ramFill.style.width = `${pct}%`;
+      if (ramText) ramText.textContent = `${fmtBytes(used)} / ${fmtBytes(s.mem.total)}`;
+      if (s.mem.swapTotal && swapFill && swapText) {
         const sp = (s.mem.swapUsed / s.mem.swapTotal) * 100;
         swapFill.style.width = `${sp}%`;
         swapText.textContent = `swap ${fmtBytes(s.mem.swapUsed)} / ${fmtBytes(s.mem.swapTotal)}`;
-      } else {
+      } else if (swapFill && swapText) {
         swapFill.style.width = "0%";
         swapText.textContent = "swap desativada";
       }
     }
 
     if (s.net) {
-      netIface.textContent = s.net.iface || "";
-      netRx.textContent = fmtRate(s.net.rx);
-      netTx.textContent = fmtRate(s.net.tx);
+      if (netIface) netIface.textContent = s.net.iface || "";
+      if (netRx) netRx.textContent = fmtRate(s.net.rx);
+      if (netTx) netTx.textContent = fmtRate(s.net.tx);
       netHistory.push(s.net.rx + s.net.tx);
       if (netHistory.length > HISTORY) netHistory.shift();
       drawSpark(
@@ -158,10 +155,11 @@
         getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || undefined
       );
     } else {
-      netRx.textContent = netTx.textContent = "--";
+      if (netRx) netRx.textContent = "--";
+      if (netTx) netTx.textContent = "--";
     }
 
-    if (s.processes) {
+    if (s.processes && procTableBody && procCount) {
       procCount.textContent = `${s.processes.running} rodando / ${s.processes.all}`;
       procTableBody.innerHTML = s.processes.list
         .map(
@@ -171,10 +169,8 @@
         .join("");
     }
 
-    if (s.uptime != null) uptimeEl.textContent = fmtUptime(s.uptime);
-
-    if (s.uptime != null && statusText.textContent === "conectando…") {
-      statusText.textContent = "online";
+    if (s.uptime != null && statusDot) {
+      statusDot.title = `Sistema online · ${fmtUptime(s.uptime)}`;
       statusDot.classList.remove("busy");
     }
   }
@@ -183,10 +179,8 @@
 
   window.anymousdex.stats.staticInfo().then((info) => {
     if (!info) return;
-    if (info.cpuBrand) cpuBrand.textContent = info.cpuBrand;
-    if (info.hostname) hostinfo.textContent = `${info.hostname} · ${info.distro}`;
-    const startHost = document.getElementById("start-host");
-    if (startHost && info.hostname) startHost.textContent = `${info.hostname} · ${info.distro}`;
+    if (info.cpuBrand && cpuBrand) cpuBrand.textContent = info.cpuBrand;
+    if (statusDot) statusDot.title = `${info.hostname || ""} · ${info.distro || ""}`.trim();
     document.title = `AnymousDEX — ${info.hostname || ""}`;
   });
 

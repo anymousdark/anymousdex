@@ -1,99 +1,72 @@
-/* Paletas de tema - cada tema redefine as variáveis do app. */
+/* Paletas de tema - estilo Windows 10: planas, sem neon. */
 
 :root {
-  --radius: 6px;
-  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, monospace;
-  --glow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-[data-theme="nord"] {
-  --bg: #242933;
-  --bg-panel: #2e3440;
-  --bg-elev: #3b4252;
-  --border: #434c5e;
-  --text: #eceff4;
-  --dim: #8390a5;
-  --accent: #88c0d0;
-  --accent-2: #81a1c1;
-  --danger: #bf616a;
-  --ok: #a3be8c;
-}
-
-[data-theme="void"] {
-  --bg: #0d0b12;
-  --bg-panel: #14111c;
-  --bg-elev: #1d1829;
-  --border: #2d2540;
-  --text: #e9e4f5;
-  --dim: #8b7fa8;
-  --accent: #a78bfa;
-  --accent-2: #7c6bd4;
-  --danger: #f87171;
-  --ok: #6ee7a8;
-}
-
-[data-theme="ember"] {
-  --bg: #16100b;
-  --bg-panel: #1f1610;
-  --bg-elev: #2b1e15;
-  --border: #3d2a1c;
-  --text: #f5e8dc;
-  --dim: #a48266;
-  --accent: #fb923c;
-  --accent-2: #e06c2a;
-  --danger: #ef4444;
-  --ok: #84cc68;
-}
-
-[data-theme="sakura"] {
-  --bg: #170f14;
-  --bg-panel: #1f141a;
-  --bg-elev: #2b1b23;
-  --border: #3d2530;
-  --text: #f7e6ee;
-  --dim: #a6798c;
-  --accent: #f472b6;
-  --accent-2: #db5a9b;
-  --danger: #ef4444;
-  --ok: #86efac;
-}
-
-[data-theme="matrix"] {
-  --bg: #050a06;
-  --bg-panel: #0a120c;
-  --bg-elev: #101c13;
-  --border: #17301c;
-  --text: #d7f5dc;
-  --dim: #5d8a66;
-  --accent: #22c55e;
-  --accent-2: #16a34a;
-  --danger: #ef4444;
-  --ok: #4ade80;
-}
-
-[data-theme="ice"] {
-  --bg: #061117;
-  --bg-panel: #0a1a23;
-  --bg-elev: #102733;
-  --border: #17394a;
-  --text: #e3f4fb;
-  --dim: #6f9aae;
-  --accent: #67e8f9;
-  --accent-2: #3bc4dd;
-  --danger: #f87171;
-  --ok: #6ee7a8;
+  --radius: 0px;
+  --font-ui: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", ui-monospace, monospace;
+  --taskbar-bg: #1f1f1f;
+  --taskbar-text: #ffffff;
+  --taskbar-hover: rgba(255, 255, 255, 0.09);
+  --taskbar-active: rgba(255, 255, 255, 0.17);
+  --taskbar-line: #76b9ed;
 }
 
 [data-theme="daylight"] {
   --bg: #eef1f5;
   --bg-panel: #ffffff;
-  --bg-elev: #f0f3f7;
-  --border: #d3d9e0;
-  --text: #1b2430;
-  --dim: #6b7785;
-  --accent: #0067c0;
-  --accent-2: #4f8cc9;
-  --danger: #c42b1c;
-  --ok: #0f7b0f;
+  --bg-elev: #f2f2f2;
+  --border: #cfcfcf;
+  --win-border: #8f8f8f;
+  --text: #1a1a1a;
+  --dim: #5f6368;
+  --accent: #0078d4;
+  --accent-2: #106ebe;
+  --danger: #e81123;
+  --ok: #107c10;
+  --taskbar-bg: #1f1f1f;
+}
+
+[data-theme="dark"] {
+  --bg: #1f1f1f;
+  --bg-panel: #2b2b2b;
+  --bg-elev: #383838;
+  --border: #4a4a4a;
+  --win-border: #5a5a5a;
+  --text: #f3f3f3;
+  --dim: #a8a8a8;
+  --accent: #4cc2ff;
+  --accent-2: #0091f8;
+  --danger: #ff5a5a;
+  --ok: #6ccb5f;
+  --taskbar-bg: #151515;
+}
+
+[data-theme="nord"] {
+  --bg: #2e3440;
+  --bg-panel: #3b4252;
+  --bg-elev: #434c5e;
+  --border: #4c566a;
+  --win-border: #4c566a;
+  --text: #eceff4;
+  --dim: #9aa5b8;
+  --accent: #88c0d0;
+  --accent-2: #81a1c1;
+  --danger: #bf616a;
+  --ok: #a3be8c;
+  --taskbar-bg: #242933;
+}
+
+[data-theme="sakura"] {
+  --bg: #241a20;
+  --bg-panel: #2f2229;
+  --bg-elev: #3b2b33;
+  --border: #4a3540;
+  --win-border: #4a3540;
+  --text: #f5e9ef;
+  --dim: #a98c9b;
+  --accent: #d97aa8;
+  --accent-2: #c06390;
+  --danger: #e05263;
+  --ok: #86c79a;
+  --taskbar-bg: #1c1318;
 }

@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld('anymousdex', {
   files: {
     on: (cb) => ipcRenderer.on('fs:dir', (event, payload) => cb(payload)),
     list: (path) => ipcRenderer.invoke('fs:list', path),
+    places: () => ipcRenderer.invoke('fs:places'),
+    mkdir: (dir, name) => ipcRenderer.invoke('fs:mkdir', dir, name),
+    rename: (oldPath, newName) => ipcRenderer.invoke('fs:rename', oldPath, newName),
+    trash: (target) => ipcRenderer.invoke('fs:trash', target),
     read: (path) => ipcRenderer.invoke('fs:read', path),
     write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
     readImage: (path) => ipcRenderer.invoke('fs:readImage', path),

@@ -12,11 +12,11 @@
     "'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace";
 
   function currentThemeName() {
-    return document.documentElement.dataset.theme || "nord";
+    return document.documentElement.dataset.theme || "daylight";
   }
 
   function xtermTheme() {
-    const t = window.ADEX_THEMES[currentThemeName()] || window.ADEX_THEMES.nord;
+    const t = window.ADEX_THEMES[currentThemeName()] || window.ADEX_THEMES.daylight;
     return t.xterm;
   }
 

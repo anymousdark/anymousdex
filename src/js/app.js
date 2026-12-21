@@ -1,13 +1,17 @@
-/* Bootstrap: relógio, temas, configurações e atalhos. */
+/* Bootstrap: relógio, temas, configurações, papel de parede e atalhos. */
 
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  // Migração visual v2 (uma única vez): tema claro + wallpaper padrão.
-  if (!localStorage.getItem("adex-visual-v2")) {
-    localStorage.setItem("adex-visual-v2", "1");
+  // Migração visual v3 (uma única vez): visual Windows 10 (tema claro, wallpaper hero, widgets).
+  if (!localStorage.getItem("adex-visual-v3")) {
+    localStorage.setItem("adex-visual-v3", "1");
     localStorage.setItem("anymousdex-theme", "daylight");
-    if (window.AdexSettings) AdexSettings.set("wallpaper", "preset:bloom");
+    if (window.AdexSettings) {
+      const current = AdexSettings.get("wallpaper");
+      if (!current || current.startsWith("preset:")) AdexSettings.set("wallpaper", "preset:hero");
+      AdexSettings.set("showWidgets", true);
+    }
   }
 
   // ------------------------------------------------------------------ //
@@ -17,8 +21,11 @@
   function tickClock() {
     const now = new Date();
     $("tray-time").textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    $("tray-date").textContent = now
-      .toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+    $("tray-date").textContent = now.toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   }
 
   tickClock();
@@ -28,34 +35,26 @@
   // Temas
   // ------------------------------------------------------------------ //
 
-  const themeRow = $("theme-row");
   const themeSelect = $("set-theme");
 
   function applyTheme(name) {
-    if (!window.ADEX_THEMES[name]) name = "nord";
+    if (!window.ADEX_THEMES[name]) name = "daylight";
     document.documentElement.dataset.theme = name;
     localStorage.setItem("anymousdex-theme", name);
     if (window.AdexTerm) window.AdexTerm.applyThemeToTerminals();
-    for (const dot of themeRow.children) dot.classList.toggle("active", dot.dataset.theme === name);
-    if (themeSelect.value !== name) themeSelect.value = name;
+    if (themeSelect && themeSelect.value !== name) themeSelect.value = name;
   }
 
-  for (const [name, theme] of Object.entries(window.ADEX_THEMES)) {
-    const dot = document.createElement("button");
-    dot.className = "theme-dot";
-    dot.dataset.theme = name;
-    dot.title = theme.label;
-    dot.style.background = theme.swatch;
-    dot.addEventListener("click", () => applyTheme(name));
-    themeRow.appendChild(dot);
-
-    const opt = document.createElement("option");
-    opt.value = name;
-    opt.textContent = theme.label;
-    themeSelect.appendChild(opt);
+  if (themeSelect) {
+    for (const [name, theme] of Object.entries(window.ADEX_THEMES)) {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = theme.label;
+      themeSelect.appendChild(opt);
+    }
   }
 
-  applyTheme(localStorage.getItem("anymousdex-theme") || "nord");
+  applyTheme(localStorage.getItem("anymousdex-theme") || "daylight");
 
   // ------------------------------------------------------------------ //
   // Configurações
@@ -69,6 +68,7 @@
   const homepage = $("set-homepage");
   const editorFont = $("set-editor-font");
   const editorFontVal = $("set-editor-font-val");
+  const widgetsChk = $("set-widgets");
 
   function openSettings() {
     syncSettingsInputs();
@@ -88,7 +88,8 @@
     homepage.value = S.get("homepage");
     editorFont.value = S.get("editorFontSize");
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
-    themeSelect.value = document.documentElement.dataset.theme;
+    if (widgetsChk) widgetsChk.checked = S.get("showWidgets") !== false;
+    if (themeSelect) themeSelect.value = document.documentElement.dataset.theme;
   }
 
   $("settings-close").addEventListener("click", closeSettings);
@@ -111,11 +112,16 @@
     editorFontVal.textContent = `${editorFont.value}px`;
     AdexSettings.set("editorFontSize", parseInt(editorFont.value, 10));
   });
-  themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+  if (widgetsChk) {
+    widgetsChk.addEventListener("change", () => AdexSettings.set("showWidgets", widgetsChk.checked));
+  }
+  if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
   $("settings-reset").addEventListener("click", () => {
     AdexSettings.reset();
     syncSettingsInputs();
+    applyTheme("daylight");
+    applyWallpaper();
   });
 
   syncSettingsInputs();
@@ -185,18 +191,13 @@
 
   AdexSettings.onChange((key) => {
     if (key === "wallpaper" || key === "*") applyWallpaper();
+    if (key === "showWidgets" || key === "*") {
+      if (widgetsChk) widgetsChk.checked = AdexSettings.get("showWidgets") !== false;
+    }
   });
 
   buildWallpaperGallery();
   applyWallpaper();
-
-  // ------------------------------------------------------------------ //
-  // Controles da janela (na barra de tarefas)
-  // ------------------------------------------------------------------ //
-
-  $("btn-min").addEventListener("click", () => window.anymousdex.window.minimize());
-  $("btn-max").addEventListener("click", () => window.anymousdex.window.maximize());
-  $("btn-close").addEventListener("click", () => window.anymousdex.window.close());
 
   // ------------------------------------------------------------------ //
   // Abas do terminal
@@ -239,7 +240,10 @@
       else if (ev.key === "2") window.AdexDesktop.openApp("browser");
       else if (ev.key === "3") window.AdexDesktop.openApp("editor");
       else if (ev.key === "4") openSettings();
-      else if (ev.key.toLowerCase() === "k") {
+      else if (ev.key.toLowerCase() === "e") {
+        ev.preventDefault();
+        window.AdexDesktop.openApp("files");
+      } else if (ev.key.toLowerCase() === "k") {
         ev.preventDefault();
         window.AdexDesktop.focusSearch();
       }
@@ -260,6 +264,7 @@
   // Boot
   // ------------------------------------------------------------------ //
 
+  window.AdexDesktop.openApp("files");
   window.AdexDesktop.openApp("terminal");
   window.AdexTerm.newTab();
 
@@ -272,7 +277,7 @@
     setTimeout(() => {
       splash.classList.add("done");
       setTimeout(() => splash.remove(), 700);
-    }, 2000);
+    }, 1400);
   }
 
   window.AdexShell = {
