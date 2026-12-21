@@ -1,18 +1,17 @@
-/* Bootstrap: relógio, temas, dock de apps, configurações e atalhos. */
+/* Bootstrap: relógio, temas, configurações e atalhos. */
 
 (() => {
   const $ = (id) => document.getElementById(id);
 
   // ------------------------------------------------------------------ //
-  // Relógio
+  // Relógio da barra de tarefas
   // ------------------------------------------------------------------ //
 
   function tickClock() {
     const now = new Date();
-    $("clock-time").textContent = now.toLocaleTimeString("pt-BR", { hour12: false });
-    $("clock-date").textContent = now
-      .toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })
-      .replace(/\./g, "");
+    $("tray-time").textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    $("tray-date").textContent = now
+      .toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
   }
 
   tickClock();
@@ -52,30 +51,6 @@
   applyTheme(localStorage.getItem("nordex-theme") || "nord");
 
   // ------------------------------------------------------------------ //
-  // Dock: troca entre as apps
-  // ------------------------------------------------------------------ //
-
-  const views = {
-    terminal: $("view-terminal"),
-    browser: $("view-browser"),
-    editor: $("view-editor"),
-  };
-
-  function switchView(name) {
-    if (!views[name]) return;
-    for (const [key, el] of Object.entries(views)) el.classList.toggle("active", key === name);
-    document
-      .querySelectorAll(".dock-item[data-view]")
-      .forEach((btn) => btn.classList.toggle("active", btn.dataset.view === name));
-    if (name === "terminal") requestAnimationFrame(() => window.NordexTerm.refitActive());
-    if (name === "editor" && window.NordexEditor) window.NordexEditor.refresh();
-  }
-
-  document.querySelectorAll(".dock-item[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
-
-  // ------------------------------------------------------------------ //
   // Configurações
   // ------------------------------------------------------------------ //
 
@@ -84,7 +59,6 @@
   const termFontVal = $("set-term-font-val");
   const cursorBlink = $("set-cursor-blink");
   const scrollback = $("set-scrollback");
-  const sidebarChk = $("set-sidebar");
   const homepage = $("set-homepage");
   const editorFont = $("set-editor-font");
   const editorFontVal = $("set-editor-font-val");
@@ -104,18 +78,12 @@
     termFontVal.textContent = `${S.get("termFontSize")}px`;
     cursorBlink.checked = S.get("cursorBlink");
     scrollback.value = S.get("scrollback");
-    sidebarChk.checked = S.get("showSidebar");
     homepage.value = S.get("homepage");
     editorFont.value = S.get("editorFontSize");
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
     themeSelect.value = document.documentElement.dataset.theme;
   }
 
-  function applySidebar() {
-    $("sidebar").style.display = window.NordexSettings.get("showSidebar") ? "" : "none";
-  }
-
-  $("dock-settings").addEventListener("click", openSettings);
   $("settings-close").addEventListener("click", closeSettings);
   overlay.addEventListener("click", (ev) => {
     if (ev.target === overlay) closeSettings();
@@ -129,10 +97,6 @@
   scrollback.addEventListener("change", () =>
     NordexSettings.set("scrollback", Math.max(500, parseInt(scrollback.value, 10) || 5000))
   );
-  sidebarChk.addEventListener("change", () => {
-    NordexSettings.set("showSidebar", sidebarChk.checked);
-    applySidebar();
-  });
   homepage.addEventListener("change", () =>
     NordexSettings.set("homepage", homepage.value.trim() || "https://duckduckgo.com")
   );
@@ -145,20 +109,17 @@
   $("settings-reset").addEventListener("click", () => {
     NordexSettings.reset();
     syncSettingsInputs();
-    applySidebar();
   });
 
-  applySidebar();
   syncSettingsInputs();
 
   // ------------------------------------------------------------------ //
-  // Botões da janela
+  // Controles da janela (na barra de tarefas)
   // ------------------------------------------------------------------ //
 
   $("btn-min").addEventListener("click", () => window.nordex.window.minimize());
   $("btn-max").addEventListener("click", () => window.nordex.window.maximize());
   $("btn-close").addEventListener("click", () => window.nordex.window.close());
-  $("btn-fullscreen").addEventListener("click", () => window.nordex.window.fullscreen());
 
   // ------------------------------------------------------------------ //
   // Abas do terminal
@@ -186,7 +147,7 @@
       const k = ev.key.toLowerCase();
       if (k === "t") {
         ev.preventDefault();
-        switchView("terminal");
+        window.NordexDesktop.openApp("terminal");
         window.NordexTerm.newTab();
       } else if (k === "w") {
         ev.preventDefault();
@@ -197,10 +158,14 @@
     }
 
     if (ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
-      if (ev.key === "1") switchView("terminal");
-      else if (ev.key === "2") switchView("browser");
-      else if (ev.key === "3") switchView("editor");
+      if (ev.key === "1") window.NordexDesktop.openApp("terminal");
+      else if (ev.key === "2") window.NordexDesktop.openApp("browser");
+      else if (ev.key === "3") window.NordexDesktop.openApp("editor");
       else if (ev.key === "4") openSettings();
+      else if (ev.key.toLowerCase() === "k") {
+        ev.preventDefault();
+        window.NordexDesktop.focusSearch();
+      }
     }
   });
 
@@ -215,10 +180,16 @@
   });
 
   // ------------------------------------------------------------------ //
-  // Boot: abre o primeiro terminal
+  // Boot
   // ------------------------------------------------------------------ //
 
+  window.NordexDesktop.openApp("terminal");
   window.NordexTerm.newTab();
 
-  window.NordexShell = { switchView, openSettings, closeSettings };
+  window.NordexShell = {
+    switchView: (name) => window.NordexDesktop.openApp(name),
+    openApp: (name) => window.NordexDesktop.openApp(name),
+    openSettings,
+    closeSettings,
+  };
 })();

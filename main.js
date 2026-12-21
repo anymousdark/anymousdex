@@ -37,7 +37,7 @@ function createWindow() {
     backgroundColor: '#2e3440',
     frame: false,
     show: false,
-    title: 'Nordex',
+    title: 'AnymousDEX',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

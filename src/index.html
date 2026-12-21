@@ -4,147 +4,234 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'" />
-  <title>Nordex</title>
+  <title>AnymousDEX</title>
   <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css" />
   <link rel="stylesheet" href="css/themes.css" />
   <link rel="stylesheet" href="css/base.css" />
 </head>
 <body>
-  <header id="titlebar">
-    <div class="brand">
-      <span class="brand-mark">▚</span>
-      <span class="brand-name">NORDEX</span>
-      <span class="brand-sub">terminal · monitor de sistema</span>
+  <!-- sprite de ícones -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M12 15h5"/></symbol>
+    <symbol id="icon-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9z"/></symbol>
+    <symbol id="icon-editor" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 12l3-3 2.5 2.5L15 8l3 4"/></symbol>
+    <symbol id="icon-files" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></symbol>
+    <symbol id="icon-start" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+  </svg>
+
+  <div id="desktop-area">
+    <!-- ============================ ÍCONES ============================ -->
+    <div id="desktop-icons">
+      <button class="desk-icon" data-app="terminal" title="Abrir Terminal">
+        <svg class="ic"><use href="#icon-terminal"/></svg><span>Terminal</span>
+      </button>
+      <button class="desk-icon" data-app="browser" title="Abrir Navegador">
+        <svg class="ic"><use href="#icon-browser"/></svg><span>Navegador</span>
+      </button>
+      <button class="desk-icon" data-app="editor" title="Abrir Editor">
+        <svg class="ic"><use href="#icon-editor"/></svg><span>Editor</span>
+      </button>
+      <button class="desk-icon" data-app="monitor" title="Abrir Monitor">
+        <svg class="ic"><use href="#icon-monitor"/></svg><span>Monitor</span>
+      </button>
+      <button class="desk-icon" data-app="files" title="Abrir Arquivos">
+        <svg class="ic"><use href="#icon-files"/></svg><span>Arquivos</span>
+      </button>
+      <button class="desk-icon" data-app="settings" title="Abrir Configurações">
+        <svg class="ic"><use href="#icon-settings"/></svg><span>Config</span>
+      </button>
     </div>
 
-    <div class="titlebar-center">
-      <span id="clock-time" class="clock">--:--:--</span>
-      <span id="clock-date" class="clock-date">carregando…</span>
-    </div>
+    <!-- ============================ JANELAS =========================== -->
+    <div id="windows-layer">
 
-    <div class="titlebar-actions">
-      <button class="wbtn" id="btn-fullscreen" title="Tela cheia (F11)">⛶</button>
-      <button class="wbtn" id="btn-min" title="Minimizar">─</button>
-      <button class="wbtn" id="btn-max" title="Maximizar">▢</button>
-      <button class="wbtn danger" id="btn-close" title="Fechar">✕</button>
-    </div>
-  </header>
-
-  <main id="layout">
-    <section id="workspace">
-
-      <!-- ============================ TERMINAL ============================ -->
-      <section id="view-terminal" class="view active">
-        <div id="tabs">
-          <div id="tabs-list"></div>
-          <button id="tab-add" title="Novo terminal (Ctrl+Shift+T)">+</button>
+      <section class="win" data-app="terminal" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-terminal"/></svg>
+          <span class="win-title">Terminal</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar">─</button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar">▢</button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body">
+          <section id="view-terminal" class="view active">
+            <div id="tabs">
+              <div id="tabs-list"></div>
+              <button id="tab-add" title="Novo terminal (Ctrl+Shift+T)">+</button>
+            </div>
+            <div id="terminal-stack"></div>
+          </section>
         </div>
-        <div id="terminal-stack"></div>
+        <div class="win-resize"></div>
       </section>
 
-      <!-- ============================ NAVEGADOR =========================== -->
-      <section id="view-browser" class="view">
-        <div class="app-toolbar">
-          <button class="tbtn" id="bw-back" title="Voltar">←</button>
-          <button class="tbtn" id="bw-forward" title="Avançar">→</button>
-          <button class="tbtn" id="bw-reload" title="Recarregar">⟳</button>
-          <input id="bw-url" type="text" placeholder="https://…" spellcheck="false" autocomplete="off" />
-          <button class="tbtn accent" id="bw-go">Ir</button>
+      <section class="win" data-app="browser" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-browser"/></svg>
+          <span class="win-title">Navegador</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar">─</button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar">▢</button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body">
+          <section id="view-browser" class="view active">
+            <div class="app-toolbar">
+              <button class="tbtn" id="bw-back" title="Voltar">←</button>
+              <button class="tbtn" id="bw-forward" title="Avançar">→</button>
+              <button class="tbtn" id="bw-reload" title="Recarregar">⟳</button>
+              <input id="bw-url" type="text" placeholder="https://…" spellcheck="false" autocomplete="off" />
+              <button class="tbtn accent" id="bw-go">Ir</button>
+            </div>
+            <webview id="browser-view" src="about:blank" partition="persist:nordex-browser"></webview>
+          </section>
         </div>
-        <webview id="browser-view" src="about:blank" partition="persist:nordex-browser"></webview>
+        <div class="win-resize"></div>
       </section>
 
-      <!-- ============================= EDITOR ============================= -->
-      <section id="view-editor" class="view">
-        <div class="app-toolbar">
-          <button class="tbtn" id="ed-open" title="Abrir (Ctrl+O)">Abrir</button>
-          <button class="tbtn" id="ed-save" title="Salvar (Ctrl+S)">Salvar</button>
-          <button class="tbtn" id="ed-save-as" title="Salvar como (Ctrl+Shift+S)">Salvar como</button>
-          <span id="ed-file" class="toolbar-label dim">sem arquivo</span>
-          <span id="ed-status" class="toolbar-label dim"></span>
+      <section class="win" data-app="editor" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-editor"/></svg>
+          <span class="win-title">Editor</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar">─</button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar">▢</button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body">
+          <section id="view-editor" class="view active">
+            <div class="app-toolbar">
+              <button class="tbtn" id="ed-open" title="Abrir (Ctrl+O)">Abrir</button>
+              <button class="tbtn" id="ed-save" title="Salvar (Ctrl+S)">Salvar</button>
+              <button class="tbtn" id="ed-save-as" title="Salvar como (Ctrl+Shift+S)">Salvar como</button>
+              <span id="ed-file" class="toolbar-label dim">sem arquivo</span>
+              <span id="ed-status" class="toolbar-label dim"></span>
+            </div>
+            <div id="editor-host"></div>
+          </section>
         </div>
-        <div id="editor-host"></div>
+        <div class="win-resize"></div>
       </section>
 
-    </section>
+      <section class="win" data-app="monitor" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-monitor"/></svg>
+          <span class="win-title">Monitor do Sistema</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar">─</button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar">▢</button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body">
+          <aside id="sidebar">
+            <section class="panel" id="panel-cpu">
+              <h2>CPU <span class="badge" id="cpu-temp">--°C</span></h2>
+              <div class="meter"><div class="meter-fill" id="cpu-fill"></div></div>
+              <div class="meter-value"><span id="cpu-pct">0%</span><span id="cpu-brand" class="dim"></span></div>
+              <canvas id="cpu-spark" width="280" height="46"></canvas>
+              <div id="cores" class="cores"></div>
+            </section>
 
-    <!-- ============================= SIDEBAR ============================== -->
-    <aside id="sidebar">
-      <section class="panel" id="panel-cpu">
-        <h2>CPU <span class="badge" id="cpu-temp">--°C</span></h2>
-        <div class="meter"><div class="meter-fill" id="cpu-fill"></div></div>
-        <div class="meter-value"><span id="cpu-pct">0%</span><span id="cpu-brand" class="dim"></span></div>
-        <canvas id="cpu-spark" width="280" height="46"></canvas>
-        <div id="cores" class="cores"></div>
+            <section class="panel">
+              <h2>MEMÓRIA</h2>
+              <div class="meter"><div class="meter-fill" id="ram-fill"></div></div>
+              <div class="meter-value"><span id="ram-text">--</span></div>
+              <div class="meter thin"><div class="meter-fill alt" id="swap-fill"></div></div>
+              <div class="meter-value small"><span id="swap-text">swap --</span></div>
+            </section>
+
+            <section class="panel">
+              <h2>REDE <span class="dim" id="net-iface"></span></h2>
+              <div class="net-row"><span class="net-label">▼ RX</span><span id="net-rx">--</span></div>
+              <div class="net-row"><span class="net-label">▲ TX</span><span id="net-tx">--</span></div>
+              <canvas id="net-spark" width="280" height="38"></canvas>
+            </section>
+
+            <section class="panel grow">
+              <h2>PROCESSOS <span class="dim" id="proc-count"></span></h2>
+              <table id="proc-table">
+                <thead>
+                  <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </section>
+          </aside>
+        </div>
+        <div class="win-resize"></div>
       </section>
 
-      <section class="panel">
-        <h2>MEMÓRIA</h2>
-        <div class="meter"><div class="meter-fill" id="ram-fill"></div></div>
-        <div class="meter-value"><span id="ram-text">--</span></div>
-        <div class="meter thin"><div class="meter-fill alt" id="swap-fill"></div></div>
-        <div class="meter-value small"><span id="swap-text">swap --</span></div>
+      <section class="win" data-app="files" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-files"/></svg>
+          <span class="win-title">Arquivos</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar">─</button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar">▢</button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body">
+          <section class="panel files">
+            <h2>ARQUIVOS <span id="files-path" class="dim"></span></h2>
+            <ul id="files-list"></ul>
+          </section>
+        </div>
+        <div class="win-resize"></div>
       </section>
 
-      <section class="panel">
-        <h2>REDE <span class="dim" id="net-iface"></span></h2>
-        <div class="net-row"><span class="net-label">▼ RX</span><span id="net-rx">--</span></div>
-        <div class="net-row"><span class="net-label">▲ TX</span><span id="net-tx">--</span></div>
-        <canvas id="net-spark" width="280" height="38"></canvas>
-      </section>
-
-      <section class="panel grow">
-        <h2>PROCESSOS <span class="dim" id="proc-count"></span></h2>
-        <table id="proc-table">
-          <thead>
-            <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </section>
-
-      <section class="panel files">
-        <h2>ARQUIVOS <span id="files-path" class="dim"></span></h2>
-        <ul id="files-list"></ul>
-      </section>
-    </aside>
-  </main>
-
-  <!-- =============================== DOCK =============================== -->
-  <footer id="dock">
-    <div class="dock-apps">
-      <button class="dock-item active" data-view="terminal" title="Terminal (Ctrl+1)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M12 15h5"/></svg>
-        <span>Terminal</span>
-      </button>
-      <button class="dock-item" data-view="browser" title="Navegador (Ctrl+2)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9z"/></svg>
-        <span>Navegador</span>
-      </button>
-      <button class="dock-item" data-view="editor" title="Editor (Ctrl+3)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
-        <span>Editor</span>
-      </button>
-      <button class="dock-item" id="dock-settings" title="Configurações (Ctrl+4)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
-        <span>Config</span>
-      </button>
     </div>
 
-    <div class="dock-sep"></div>
-
-    <div class="dock-status">
-      <span class="dot" id="status-dot"></span>
-      <span id="status-text">conectando…</span>
-      <span id="uptime"></span>
-      <span id="hostinfo"></span>
+    <!-- ========================= MENU INICIAR ========================= -->
+    <div id="start-menu" class="hidden">
+      <div class="start-header">
+        <span class="start-logo">▚ ANYMOUSDEX</span>
+        <span class="dim" id="start-host"></span>
+      </div>
+      <div class="start-apps">
+        <button class="start-app" data-app="terminal"><svg class="ic"><use href="#icon-terminal"/></svg><span>Terminal</span></button>
+        <button class="start-app" data-app="browser"><svg class="ic"><use href="#icon-browser"/></svg><span>Navegador</span></button>
+        <button class="start-app" data-app="editor"><svg class="ic"><use href="#icon-editor"/></svg><span>Editor</span></button>
+        <button class="start-app" data-app="monitor"><svg class="ic"><use href="#icon-monitor"/></svg><span>Monitor</span></button>
+        <button class="start-app" data-app="files"><svg class="ic"><use href="#icon-files"/></svg><span>Arquivos</span></button>
+        <button class="start-app" data-app="settings"><svg class="ic"><use href="#icon-settings"/></svg><span>Configurações</span></button>
+      </div>
+      <div class="start-footer dim">Ctrl+K abre tudo pelo teclado · F11 tela cheia</div>
     </div>
 
-    <div class="dock-right">
-      <span id="theme-row" class="theme-row"></span>
-    </div>
-  </footer>
+    <!-- ========================== BARRA DE TAREFAS ==================== -->
+    <footer id="taskbar">
+      <button id="start-btn" title="Iniciar">
+        <svg class="ic"><use href="#icon-start"/></svg>
+      </button>
+      <input id="taskbar-search" type="text" placeholder="Pesquisar apps…" spellcheck="false" autocomplete="off" />
+      <div id="taskbar-apps"></div>
+      <div class="tray">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">conectando…</span>
+        <span id="uptime"></span>
+        <span id="hostinfo"></span>
+        <span id="theme-row" class="theme-row"></span>
+        <div class="tray-clock">
+          <span id="tray-time">--:--</span>
+          <span id="tray-date">--/--</span>
+        </div>
+        <div class="win-buttons">
+          <button class="wbtn" id="btn-min" title="Minimizar">─</button>
+          <button class="wbtn" id="btn-max" title="Maximizar">▢</button>
+          <button class="wbtn danger" id="btn-close" title="Fechar">✕</button>
+        </div>
+      </div>
+    </footer>
+  </div>
 
   <!-- ============================ CONFIGURAÇÕES ========================= -->
   <div id="settings-overlay" class="overlay hidden">
@@ -170,10 +257,6 @@
         <label class="setting">
           <span>Scrollback (linhas)</span>
           <input type="number" id="set-scrollback" min="500" max="50000" step="500" />
-        </label>
-        <label class="setting">
-          <span>Mostrar painel de telemetria</span>
-          <input type="checkbox" id="set-sidebar" />
         </label>
         <label class="setting">
           <span>Página inicial do navegador</span>
@@ -213,6 +296,7 @@
   <script src="js/files.js"></script>
   <script src="js/browser.js"></script>
   <script src="js/editor.js"></script>
+  <script src="js/desktop.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

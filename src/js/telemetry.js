@@ -185,8 +185,10 @@
     if (!info) return;
     if (info.cpuBrand) cpuBrand.textContent = info.cpuBrand;
     if (info.hostname) hostinfo.textContent = `${info.hostname} · ${info.distro}`;
-    document.title = `Nordex — ${info.hostname || ""}`;
+    const startHost = document.getElementById("start-host");
+    if (startHost && info.hostname) startHost.textContent = `${info.hostname} · ${info.distro}`;
+    document.title = `AnymousDEX — ${info.hostname || ""}`;
   });
 
-  window.NordexTelemetry = { fmtBytes };
+  window.AnymousDEXTelemetry = { fmtBytes };
 })();

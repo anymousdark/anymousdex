@@ -1,7 +1,7 @@
 {
-  "name": "nordex",
+  "name": "anymousdex",
   "productName": "Nordex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Terminal sci-fi e monitor de sistema para desktop",
   "main": "main.js",
   "author": "aycher",
@@ -9,10 +9,13 @@
   "scripts": {
     "start": "electron .",
     "rebuild": "electron-rebuild -f -w node-pty",
-    "postinstall": "electron-rebuild -f -w node-pty"
+    "postinstall": "electron-rebuild -f -w node-pty",
+    "build:deb": "bash scripts/build-deb.sh",
+    "build:win": "bash scripts/build-win.sh"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-search": "^0.16.0",
     "@xterm/xterm": "^6.0.0",
     "codemirror": "^5.65.21",
     "node-pty": "^1.1.0",

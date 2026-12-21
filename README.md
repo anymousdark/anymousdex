@@ -1,4 +1,4 @@
-# Nordex
+# AnymousDEX
 
 Ambiente de trabalho sci-fi para desktop Linux (Electron) - terminal, navegador,
 editor de texto e monitor de sistema num só app, com dock estilo XFCE.
@@ -39,7 +39,18 @@ npm install
 npm start
 ```
 
-Ou use o atalho instalado: `nordex` no terminal, ou o ícone no menu de aplicativos.
+Ou use o atalho instalado: `anymousdex` no terminal (alias `nordex` também funciona),
+ou o ícone no menu de aplicativos.
+
+## Build
+
+```bash
+npm run build:deb   # gera dist/anymousdex_<versao>_amd64.deb
+npm run build:win   # gera dist/AnymousDEX-win32-x64-<versao>.zip (com AnymousDEX.exe)
+```
+
+O instalador `.exe` (NSIS) precisa do Wine numa máquina Linux - o pacote Windows
+sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 
 ## Atalhos gerais
 
