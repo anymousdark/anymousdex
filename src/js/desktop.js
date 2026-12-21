@@ -23,7 +23,23 @@
   let activeApp = null;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  const areaRect = () => $("desktop-area").getBoundingClientRect();
+  const layerRect = () => layer.getBoundingClientRect();
+
+  function loadGeometry(app) {
+    try {
+      return JSON.parse(localStorage.getItem(`anymousdex-geo-${app}`));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveGeometry(app, el) {
+    if (!el || el.classList.contains("maximized")) return;
+    localStorage.setItem(
+      `anymousdex-geo-${app}`,
+      JSON.stringify({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
+    );
+  }
 
   // ------------------------------------------------------------------ //
   // Abrir / fechar / focar
@@ -45,14 +61,22 @@
       setupWindow(w);
       wins.set(app, w);
 
-      const area = areaRect();
-      const x = clamp(70 + cascade * 38, 0, Math.max(0, area.width - conf.w - 10));
-      const y = clamp(24 + cascade * 30, 0, Math.max(0, area.height - conf.h - 70));
-      cascade = (cascade + 1) % 6;
-      el.style.width = Math.min(conf.w, area.width - 16) + "px";
-      el.style.height = Math.min(conf.h, area.height - 16) + "px";
-      el.style.left = x + "px";
-      el.style.top = y + "px";
+      const area = layerRect();
+      const saved = loadGeometry(app);
+      if (saved) {
+        el.style.left = saved.left + "px";
+        el.style.top = saved.top + "px";
+        el.style.width = saved.width + "px";
+        el.style.height = saved.height + "px";
+      } else {
+        const x = clamp(110 + cascade * 38, 0, Math.max(0, area.width - conf.w - 10));
+        const y = clamp(24 + cascade * 30, 0, Math.max(0, area.height - conf.h - 10));
+        cascade = (cascade + 1) % 6;
+        el.style.width = Math.min(conf.w, area.width - 16) + "px";
+        el.style.height = Math.min(conf.h, area.height - 16) + "px";
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+      }
     }
 
     w.el.hidden = false;
@@ -192,7 +216,7 @@
 
   function startDrag(w, ev) {
     const el = w.el;
-    const area = areaRect();
+    const area = layerRect();
     const rect = el.getBoundingClientRect();
     const offX = ev.clientX - rect.left;
     const offY = ev.clientY - rect.top;
@@ -207,9 +231,38 @@
     const up = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
+      maybeSnap(w, area);
+      saveGeometry(w.app, el);
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
+  }
+
+  function maybeSnap(w, area) {
+    const rect = w.el.getBoundingClientRect();
+    const top = rect.top - area.top;
+    const left = rect.left - area.left;
+    const threshold = 10;
+    if (top <= threshold && !w.maximized) {
+      toggleMaximize(w);
+    } else if (left <= threshold) {
+      snapHalf(w, "left");
+    } else if (left + rect.width >= area.width - threshold) {
+      snapHalf(w, "right");
+    }
+  }
+
+  function snapHalf(w, side) {
+    const area = layerRect();
+    if (w.maximized) {
+      w.el.classList.remove("maximized");
+      w.maximized = false;
+    }
+    w.el.style.top = "0px";
+    w.el.style.height = area.height + "px";
+    w.el.style.width = area.width / 2 + "px";
+    w.el.style.left = (side === "left" ? 0 : area.width / 2) + "px";
+    afterShow(w.app);
   }
 
   function startResize(w, ev) {
@@ -227,6 +280,7 @@
     const up = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
+      saveGeometry(w.app, el);
       afterShow(w.app);
     };
     el.addEventListener("pointermove", move);
@@ -306,6 +360,138 @@
       document.querySelectorAll(".desk-icon.selected").forEach((i) => i.classList.remove("selected"));
     }
   });
+
+  // ------------------------------------------------------------------ //
+  // Alt+Tab, Alt+F4, tecla Super
+  // ------------------------------------------------------------------ //
+
+  let switcher = null;
+  let switcherList = [];
+  let switcherIndex = 0;
+
+  function renderSwitcher() {
+    if (!switcher) return;
+    switcher.innerHTML = switcherList
+      .map(
+        (w, i) => `<div class="alt-tab-item ${i === switcherIndex ? "active" : ""}">
+          <svg class="ic"><use href="#${APPS[w.app].icon}"/></svg>
+          <span>${APPS[w.app].title}</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  function openSwitcher() {
+    switcherList = [...wins.values()].filter((w) => !w.el.hidden);
+    if (!switcherList.length) return;
+    switcherIndex = switcherList.length > 1 ? switcherList.length - 1 : 0;
+    switcher = document.createElement("div");
+    switcher.id = "alt-tab";
+    $("desktop-area").appendChild(switcher);
+    renderSwitcher();
+  }
+
+  function closeSwitcher(apply) {
+    if (!switcher) return;
+    const chosen = switcherList[switcherIndex];
+    switcher.remove();
+    switcher = null;
+    if (apply && chosen) {
+      chosen.el.hidden = false;
+      chosen.minimized = false;
+      chosen.el.classList.remove("minimized");
+      focusWin(chosen);
+    }
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab" && ev.altKey) {
+      ev.preventDefault();
+      if (!switcher) {
+        openSwitcher();
+      } else {
+        switcherIndex = (switcherIndex + (ev.shiftKey ? -1 : 1) + switcherList.length) % switcherList.length;
+        renderSwitcher();
+      }
+    } else if (ev.key === "F4" && ev.altKey) {
+      ev.preventDefault();
+      if (activeApp) closeApp(activeApp);
+    } else if (ev.key === "Meta" && !ev.repeat) {
+      toggleStart();
+    } else if (ev.key === "Escape" && switcher) {
+      closeSwitcher(false);
+    }
+  });
+
+  document.addEventListener("keyup", (ev) => {
+    if (ev.key === "Alt" && switcher) closeSwitcher(true);
+  });
+
+  // ------------------------------------------------------------------ //
+  // Menu de contexto (botão direito na área de trabalho)
+  // ------------------------------------------------------------------ //
+
+  const ctx = document.createElement("div");
+  ctx.id = "ctx-menu";
+  ctx.classList.add("hidden");
+  document.body.appendChild(ctx);
+
+  const CTX_ITEMS = [
+    { label: "Novo terminal", icon: "icon-terminal", run: () => { openApp("terminal"); window.NordexTerm.newTab(); } },
+    { label: "Abrir navegador", icon: "icon-browser", run: () => openApp("browser") },
+    { label: "Abrir editor", icon: "icon-editor", run: () => openApp("editor") },
+    { sep: true },
+    { label: "Monitor do sistema", icon: "icon-monitor", run: () => openApp("monitor") },
+    { label: "Arquivos", icon: "icon-files", run: () => openApp("files") },
+    { sep: true },
+    { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
+    { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.nordex.window.fullscreen() },
+  ];
+
+  function hideCtx() {
+    ctx.classList.add("hidden");
+  }
+
+  function showCtx(x, y) {
+    ctx.innerHTML = CTX_ITEMS.map((item, i) =>
+      item.sep
+        ? '<div class="ctx-sep"></div>'
+        : `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${item.label}</span></button>`
+    ).join("");
+    ctx.classList.remove("hidden");
+    const r = ctx.getBoundingClientRect();
+    ctx.style.left = Math.min(x, window.innerWidth - r.width - 6) + "px";
+    ctx.style.top = Math.min(y, window.innerHeight - r.height - 6) + "px";
+    ctx.querySelectorAll(".ctx-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        hideCtx();
+        CTX_ITEMS[parseInt(btn.dataset.idx, 10)].run();
+      });
+    });
+  }
+
+  document.addEventListener("contextmenu", (ev) => {
+    if (ev.target.closest(".win") || ev.target.closest("#taskbar") || ev.target.closest("#start-menu")) return;
+    ev.preventDefault();
+    showCtx(ev.clientX, ev.clientY);
+  });
+
+  document.addEventListener("pointerdown", (ev) => {
+    if (!ctx.contains(ev.target)) hideCtx();
+  });
+
+  // ------------------------------------------------------------------ //
+  // Mostrar área de trabalho
+  // ------------------------------------------------------------------ //
+
+  const showDesktopBtn = $("show-desktop");
+  if (showDesktopBtn) {
+    showDesktopBtn.addEventListener("click", () => {
+      for (const w of wins.values()) {
+        if (!w.el.hidden && !w.minimized) minimizeApp(w.app);
+      }
+    });
+  }
 
   // ------------------------------------------------------------------ //
   // API

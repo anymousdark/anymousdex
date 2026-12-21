@@ -59,6 +59,26 @@ function createWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWindow.once('ready-to-show', () => mainWindow.show());
+
+  // Modo de captura para testes visuais: DEX_SHOT=/caminho.png npm start
+  if (process.env.DEX_SHOT) {
+    mainWindow.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        try {
+          if (process.env.DEX_EXEC) {
+            await mainWindow.webContents.executeJavaScript(process.env.DEX_EXEC);
+            await new Promise((resolve) => setTimeout(resolve, 1200));
+          }
+          const image = await mainWindow.webContents.capturePage();
+          fs.writeFileSync(process.env.DEX_SHOT, image.toPNG());
+        } catch (err) {
+          console.error('[nordex] falha na captura:', err.message);
+        }
+        app.quit();
+      }, 5000);
+    });
+  }
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
