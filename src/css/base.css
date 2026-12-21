@@ -1643,3 +1643,98 @@ webview#browser-view {
   background-position: center;
   background-repeat: no-repeat;
 }
+
+/* ------------------------------------------------------------------ */
+/* Barra de tarefas centralizada (estilo Windows 11)                  */
+/* ------------------------------------------------------------------ */
+
+.taskbar-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#taskbar-apps .task-btn span {
+  display: none;
+}
+
+#taskbar-apps .task-btn {
+  padding: 0 8px;
+}
+
+#start-menu {
+  left: 50%;
+  transform: translateX(-50%);
+  animation: startIn 0.12s ease-out;
+}
+
+@keyframes startIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+/* galeria de papéis de parede */
+
+.wallpaper-gallery {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.wall-thumb {
+  width: 46px;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.wall-thumb:hover {
+  transform: scale(1.08);
+}
+
+.wall-thumb.active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* polimento v2 */
+
+.desk-icon {
+  color: #f5f7fa;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.term-instance .xterm-viewport {
+  background-color: transparent !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.term-instance .xterm-viewport::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.term-instance .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.term-instance .xterm-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}

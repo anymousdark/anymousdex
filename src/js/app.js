@@ -3,6 +3,13 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
+  // Migração visual v2 (uma única vez): tema claro + wallpaper padrão.
+  if (!localStorage.getItem("adex-visual-v2")) {
+    localStorage.setItem("adex-visual-v2", "1");
+    localStorage.setItem("anymousdex-theme", "daylight");
+    if (window.AdexSettings) AdexSettings.set("wallpaper", "preset:bloom");
+  }
+
   // ------------------------------------------------------------------ //
   // Relógio da barra de tarefas
   // ------------------------------------------------------------------ //
@@ -118,14 +125,35 @@
   // ------------------------------------------------------------------ //
 
   function applyWallpaper() {
-    const wp = AdexSettings.get("wallpaper");
+    const resolved = window.AdexWallpapers ? AdexWallpapers.resolve(AdexSettings.get("wallpaper")) : null;
     const area = $("desktop-area");
-    if (wp) {
+    if (resolved) {
       area.classList.add("custom-wall");
-      area.style.backgroundImage = `url("${wp}")`;
+      area.style.backgroundImage = `url("${resolved}")`;
     } else {
       area.classList.remove("custom-wall");
       area.style.backgroundImage = "";
+    }
+    for (const thumb of document.querySelectorAll(".wall-thumb")) {
+      thumb.classList.toggle("active", thumb.dataset.wall === AdexSettings.get("wallpaper"));
+    }
+  }
+
+  function buildWallpaperGallery() {
+    const gallery = $("wallpaper-gallery");
+    if (!gallery || !window.AdexWallpapers) return;
+    for (const preset of AdexWallpapers.list) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wall-thumb";
+      btn.title = preset.label;
+      btn.dataset.wall = `preset:${preset.id}`;
+      btn.style.backgroundImage = `url("${AdexWallpapers.resolve(btn.dataset.wall)}")`;
+      btn.addEventListener("click", () => {
+        AdexSettings.set("wallpaper", btn.dataset.wall);
+        applyWallpaper();
+      });
+      gallery.appendChild(btn);
     }
   }
 
@@ -155,15 +183,11 @@
     }
   });
 
-  $("set-wallpaper-reset").addEventListener("click", () => {
-    AdexSettings.set("wallpaper", null);
-    applyWallpaper();
-  });
-
   AdexSettings.onChange((key) => {
     if (key === "wallpaper" || key === "*") applyWallpaper();
   });
 
+  buildWallpaperGallery();
   applyWallpaper();
 
   // ------------------------------------------------------------------ //

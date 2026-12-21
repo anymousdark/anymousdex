@@ -8,7 +8,7 @@ window.AdexSettings = (() => {
     showSidebar: true,
     homepage: "https://duckduckgo.com",
     editorFontSize: 13,
-    wallpaper: null,
+    wallpaper: "preset:bloom",
   };
 
   const KEY = "anymousdex-settings";

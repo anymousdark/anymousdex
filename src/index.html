@@ -336,11 +336,13 @@
 
     <!-- ========================== BARRA DE TAREFAS ==================== -->
     <footer id="taskbar">
-      <button id="start-btn" title="Iniciar">
-        <svg class="ic"><use href="#icon-start"/></svg>
-      </button>
-      <input id="taskbar-search" type="text" placeholder="Pesquisar apps…" spellcheck="false" autocomplete="off" />
-      <div id="taskbar-apps"></div>
+      <div class="taskbar-center">
+        <button id="start-btn" title="Iniciar">
+          <svg class="ic"><use href="#icon-start"/></svg>
+        </button>
+        <input id="taskbar-search" type="text" placeholder="Pesquisar apps…" spellcheck="false" autocomplete="off" />
+        <div id="taskbar-apps"></div>
+      </div>
       <button id="show-desktop" title="Mostrar área de trabalho">▭</button>
       <div class="tray">
         <span class="dot" id="status-dot"></span>
@@ -375,8 +377,8 @@
         </label>
         <div class="setting">
           <span>Papel de parede</span>
+          <div id="wallpaper-gallery" class="wallpaper-gallery"></div>
           <button class="tbtn" id="set-wallpaper" type="button">Escolher imagem…</button>
-          <button class="tbtn" id="set-wallpaper-reset" type="button">Padrão</button>
         </div>
         <label class="setting">
           <span>Fonte do terminal</span>
@@ -431,6 +433,7 @@
   <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
   <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
   <script src="js/themes.js"></script>
+  <script src="js/wallpapers.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/terminal.js"></script>
   <script src="js/telemetry.js"></script>

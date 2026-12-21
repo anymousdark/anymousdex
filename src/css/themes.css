@@ -84,3 +84,16 @@
   --danger: #f87171;
   --ok: #6ee7a8;
 }
+
+[data-theme="daylight"] {
+  --bg: #eef1f5;
+  --bg-panel: #ffffff;
+  --bg-elev: #f0f3f7;
+  --border: #d3d9e0;
+  --text: #1b2430;
+  --dim: #6b7785;
+  --accent: #0067c0;
+  --accent-2: #4f8cc9;
+  --danger: #c42b1c;
+  --ok: #0f7b0f;
+}
