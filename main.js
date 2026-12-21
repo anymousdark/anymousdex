@@ -10,14 +10,14 @@ let si = null;
 try {
   si = require('systeminformation');
 } catch (err) {
-  console.error('[nordex] systeminformation indisponível:', err.message);
+  console.error('[anymousdex] systeminformation indisponível:', err.message);
 }
 
 let pty = null;
 try {
   pty = require('node-pty');
 } catch (err) {
-  console.error('[nordex] node-pty indisponível:', err.message);
+  console.error('[anymousdex] node-pty indisponível:', err.message);
 }
 
 let mainWindow = null;
@@ -65,14 +65,18 @@ function createWindow() {
     mainWindow.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
-          if (process.env.DEX_EXEC) {
-            await mainWindow.webContents.executeJavaScript(process.env.DEX_EXEC);
+          if (process.env.DEX_EXEC || process.env.DEX_EXEC_FILE) {
+            const code = process.env.DEX_EXEC_FILE
+              ? fs.readFileSync(process.env.DEX_EXEC_FILE, 'utf8')
+              : process.env.DEX_EXEC;
+            const result = await mainWindow.webContents.executeJavaScript(code);
+            if (result !== undefined) console.log('[DEX_EXEC]', result);
             await new Promise((resolve) => setTimeout(resolve, 1200));
           }
           const image = await mainWindow.webContents.capturePage();
           fs.writeFileSync(process.env.DEX_SHOT, image.toPNG());
         } catch (err) {
-          console.error('[nordex] falha na captura:', err.message);
+          console.error('[anymousdex] falha na captura:', err.message);
         }
         app.quit();
       }, 5000);
@@ -342,6 +346,39 @@ function registerFilesIpc() {
       return { error: err.message };
     }
   });
+
+  ipcMain.handle('dialog:openImage', async () => {
+    if (!mainWindow) return null;
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: 'Escolher imagem',
+      properties: ['openFile'],
+      filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }],
+    });
+    if (result.canceled || !result.filePaths.length) return null;
+    return readImage(result.filePaths[0]);
+  });
+
+  ipcMain.handle('fs:readImage', (event, filePath) => {
+    if (typeof filePath !== 'string' || !filePath) return { error: 'caminho inválido' };
+    return readImage(filePath);
+  });
+}
+
+function readImage(filePath) {
+  try {
+    const ext = path.extname(filePath).slice(1).toLowerCase();
+    const mime =
+      ext === 'png' ? 'image/png'
+        : ext === 'gif' ? 'image/gif'
+        : ext === 'webp' ? 'image/webp'
+        : ext === 'svg' ? 'image/svg+xml'
+        : ext === 'bmp' ? 'image/bmp'
+        : 'image/jpeg';
+    const data = fs.readFileSync(filePath);
+    return { path: filePath, dataUrl: `data:${mime};base64,${data.toString('base64')}` };
+  } catch (err) {
+    return { error: err.message };
+  }
 }
 
 // ---------------------------------------------------------------------------

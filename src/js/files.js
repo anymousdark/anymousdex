@@ -34,13 +34,16 @@
       li.querySelector(".fname").textContent = entry.name;
       if (entry.dir) {
         li.addEventListener("click", async () => {
-          const result = await window.nordex.files.list(`${cwd.replace(/\/$/, "")}/${entry.name}`);
+          const result = await window.anymousdex.files.list(`${cwd.replace(/\/$/, "")}/${entry.name}`);
           if (result) render(result);
         });
       } else {
         li.addEventListener("click", () => {
-          if (window.NordexEditor) {
-            window.NordexEditor.openPath(`${cwd.replace(/\/$/, "")}/${entry.name}`);
+          const full = `${cwd.replace(/\/$/, "")}/${entry.name}`;
+          if (/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(entry.name) && window.AdexImages) {
+            window.AdexImages.openPath(full);
+          } else if (window.AdexEditor) {
+            window.AdexEditor.openPath(full);
           }
         });
       }
@@ -48,9 +51,9 @@
     }
   }
 
-  window.nordex.files.on((payload) => render(payload));
+  window.anymousdex.files.on((payload) => render(payload));
 
-  window.NordexFiles = {
+  window.AdexFiles = {
     get currentDir() {
       return currentDir;
     },

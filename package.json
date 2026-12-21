@@ -1,7 +1,7 @@
 {
   "name": "anymousdex",
   "productName": "Nordex",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Terminal sci-fi e monitor de sistema para desktop",
   "main": "main.js",
   "author": "aycher",

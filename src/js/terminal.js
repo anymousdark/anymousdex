@@ -16,7 +16,7 @@
   }
 
   function xtermTheme() {
-    const t = window.NORDEX_THEMES[currentThemeName()] || window.NORDEX_THEMES.nord;
+    const t = window.ADEX_THEMES[currentThemeName()] || window.ADEX_THEMES.nord;
     return t.xterm;
   }
 
@@ -27,10 +27,10 @@
 
     const term = new Terminal({
       fontFamily: FONT,
-      fontSize: window.NordexSettings ? NordexSettings.get("termFontSize") : 13.5,
+      fontSize: window.AdexSettings ? AdexSettings.get("termFontSize") : 13.5,
       lineHeight: 1.18,
-      cursorBlink: window.NordexSettings ? NordexSettings.get("cursorBlink") : true,
-      scrollback: window.NordexSettings ? NordexSettings.get("scrollback") : 5000,
+      cursorBlink: window.AdexSettings ? AdexSettings.get("cursorBlink") : true,
+      scrollback: window.AdexSettings ? AdexSettings.get("scrollback") : 5000,
       allowProposedApi: true,
       theme: xtermTheme(),
     });
@@ -42,10 +42,10 @@
 
     let sessionId = null;
     try {
-      sessionId = await window.nordex.pty.create({ cols: term.cols, rows: term.rows });
+      sessionId = await window.anymousdex.pty.create({ cols: term.cols, rows: term.rows });
     } catch (err) {
       term.write(
-        `\r\n\x1b[31m[nordex] falha ao abrir o terminal: ${String(err.message || err)}\x1b[0m\r\n`
+        `\r\n\x1b[31m[anymousdex] falha ao abrir o terminal: ${String(err.message || err)}\x1b[0m\r\n`
       );
     }
 
@@ -64,8 +64,8 @@
     tab.tabEl = tabEl;
 
     if (sessionId) {
-      term.onData((data) => window.nordex.pty.write(sessionId, data));
-      term.onResize(({ cols, rows }) => window.nordex.pty.resize(sessionId, cols, rows));
+      term.onData((data) => window.anymousdex.pty.write(sessionId, data));
+      term.onResize(({ cols, rows }) => window.anymousdex.pty.resize(sessionId, cols, rows));
     }
 
     setActive(tab);
@@ -73,7 +73,7 @@
   }
 
   function closeTab(tab) {
-    if (tab.sessionId) window.nordex.pty.kill(tab.sessionId);
+    if (tab.sessionId) window.anymousdex.pty.kill(tab.sessionId);
     tab.term.dispose();
     tab.el.remove();
     tab.tabEl.remove();
@@ -96,7 +96,7 @@
       t.el.classList.toggle("active", isActive);
       t.tabEl.classList.toggle("active", isActive);
     }
-    if (tab.sessionId) window.nordex.pty.setActive(tab.sessionId);
+    if (tab.sessionId) window.anymousdex.pty.setActive(tab.sessionId);
     requestAnimationFrame(() => {
       try {
         tab.fit.fit();
@@ -125,7 +125,7 @@
     for (const t of tabs) t.term.options.theme = xtermTheme();
   }
 
-  window.NordexTerm = {
+  window.AdexTerm = {
     newTab,
     closeTab,
     setActive,
@@ -139,12 +139,12 @@
     },
   };
 
-  window.nordex.pty.onData(({ id, data }) => {
+  window.anymousdex.pty.onData(({ id, data }) => {
     const tab = tabs.find((t) => t.sessionId === id);
     if (tab) tab.term.write(data);
   });
 
-  window.nordex.pty.onExit(({ id, exitCode }) => {
+  window.anymousdex.pty.onExit(({ id, exitCode }) => {
     const tab = tabs.find((t) => t.sessionId === id);
     if (tab) {
       tab.term.write(
@@ -154,12 +154,12 @@
   });
 
   // Aplica mudanças das configurações em todos os terminais abertos.
-  if (window.NordexSettings) {
-    NordexSettings.onChange((key) => {
+  if (window.AdexSettings) {
+    AdexSettings.onChange((key) => {
       for (const t of tabs) {
-        if (key === "termFontSize" || key === "*") t.term.options.fontSize = NordexSettings.get("termFontSize");
-        if (key === "cursorBlink" || key === "*") t.term.options.cursorBlink = NordexSettings.get("cursorBlink");
-        if (key === "scrollback" || key === "*") t.term.options.scrollback = NordexSettings.get("scrollback");
+        if (key === "termFontSize" || key === "*") t.term.options.fontSize = AdexSettings.get("termFontSize");
+        if (key === "cursorBlink" || key === "*") t.term.options.cursorBlink = AdexSettings.get("cursorBlink");
+        if (key === "scrollback" || key === "*") t.term.options.scrollback = AdexSettings.get("scrollback");
       }
       requestAnimationFrame(() => refitActive());
     });

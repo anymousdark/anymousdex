@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('nordex', {
+contextBridge.exposeInMainWorld('anymousdex', {
   pty: {
     create: (opts) => ipcRenderer.invoke('pty:create', opts),
     write: (id, data) => ipcRenderer.send('pty:input', { id, data }),
@@ -21,10 +21,12 @@ contextBridge.exposeInMainWorld('nordex', {
     list: (path) => ipcRenderer.invoke('fs:list', path),
     read: (path) => ipcRenderer.invoke('fs:read', path),
     write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
+    readImage: (path) => ipcRenderer.invoke('fs:readImage', path),
   },
   dialog: {
     openFile: () => ipcRenderer.invoke('dialog:openFile'),
     saveFile: (path, content) => ipcRenderer.invoke('dialog:saveFile', { path, content }),
+    openImage: () => ipcRenderer.invoke('dialog:openImage'),
   },
   browser: {
     onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),

@@ -26,7 +26,7 @@
     const current = view.getURL();
     if (!homeLoaded && current === "about:blank") {
       homeLoaded = true;
-      navigate(window.NordexSettings ? NordexSettings.get("homepage") : "https://duckduckgo.com");
+      navigate(window.AdexSettings ? AdexSettings.get("homepage") : "https://duckduckgo.com");
       return;
     }
     homeLoaded = true;
@@ -62,11 +62,11 @@
   $("bw-reload").addEventListener("click", () => view.reload());
 
   // Links que abrem nova janela (target=_blank) vão pra mesma webview.
-  if (window.nordex.browser) {
-    window.nordex.browser.onOpenUrl((url) => {
+  if (window.anymousdex.browser) {
+    window.anymousdex.browser.onOpenUrl((url) => {
       if (/^https?:\/\//i.test(url)) navigate(url);
     });
   }
 
-  window.NordexBrowser = { navigate };
+  window.AdexBrowser = { navigate };
 })();

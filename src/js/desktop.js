@@ -10,11 +10,15 @@
   const searchInput = $("taskbar-search");
 
   const APPS = {
-    terminal: { title: "Terminal", icon: "icon-terminal", w: 880, h: 540 },
+    terminal: { title: "Terminal", icon: "icon-terminal", w: 950, h: 600 },
     browser: { title: "Navegador", icon: "icon-browser", w: 920, h: 620 },
     editor: { title: "Editor", icon: "icon-editor", w: 800, h: 560 },
     monitor: { title: "Monitor", icon: "icon-monitor", w: 380, h: 620 },
     files: { title: "Arquivos", icon: "icon-files", w: 420, h: 500 },
+    calc: { title: "Calculadora", icon: "icon-calc", w: 320, h: 440 },
+    calendar: { title: "Calendário", icon: "icon-calendar", w: 360, h: 430 },
+    notes: { title: "Notas", icon: "icon-notes", w: 480, h: 420 },
+    images: { title: "Imagens", icon: "icon-images", w: 720, h: 540 },
   };
 
   const wins = new Map(); // app -> { app, el, taskBtn, minimized, maximized, prevRect }
@@ -47,7 +51,7 @@
 
   function openApp(app) {
     if (app === "settings") {
-      if (window.NordexShell) window.NordexShell.openSettings();
+      if (window.AdexShell) window.AdexShell.openSettings();
       return;
     }
     const conf = APPS[app];
@@ -94,8 +98,8 @@
 
   function afterShow(app) {
     requestAnimationFrame(() => {
-      if (app === "terminal" && window.NordexTerm) window.NordexTerm.refitActive();
-      if (app === "editor" && window.NordexEditor) window.NordexEditor.refresh();
+      if (app === "terminal" && window.AdexTerm) window.AdexTerm.refitActive();
+      if (app === "editor" && window.AdexEditor) window.AdexEditor.refresh();
     });
   }
 
@@ -437,7 +441,7 @@
   document.body.appendChild(ctx);
 
   const CTX_ITEMS = [
-    { label: "Novo terminal", icon: "icon-terminal", run: () => { openApp("terminal"); window.NordexTerm.newTab(); } },
+    { label: "Novo terminal", icon: "icon-terminal", run: () => { openApp("terminal"); window.AdexTerm.newTab(); } },
     { label: "Abrir navegador", icon: "icon-browser", run: () => openApp("browser") },
     { label: "Abrir editor", icon: "icon-editor", run: () => openApp("editor") },
     { sep: true },
@@ -445,7 +449,7 @@
     { label: "Arquivos", icon: "icon-files", run: () => openApp("files") },
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
-    { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.nordex.window.fullscreen() },
+    { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
   ];
 
   function hideCtx() {
@@ -497,7 +501,7 @@
   // API
   // ------------------------------------------------------------------ //
 
-  window.NordexDesktop = {
+  window.AdexDesktop = {
     openApp,
     closeApp,
     minimizeApp,

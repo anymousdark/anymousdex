@@ -1,6 +1,6 @@
 /* Configurações persistentes do app (localStorage) com listeners. */
 
-window.NordexSettings = (() => {
+window.AdexSettings = (() => {
   const DEFAULTS = {
     termFontSize: 13.5,
     cursorBlink: true,
@@ -8,9 +8,10 @@ window.NordexSettings = (() => {
     showSidebar: true,
     homepage: "https://duckduckgo.com",
     editorFontSize: 13,
+    wallpaper: null,
   };
 
-  const KEY = "nordex-settings";
+  const KEY = "anymousdex-settings";
   let data = { ...DEFAULTS };
 
   try {

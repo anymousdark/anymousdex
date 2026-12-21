@@ -79,8 +79,8 @@
     editor.on("change", () => setDirty(true));
 
     applyFontSize();
-    if (window.NordexSettings) {
-      NordexSettings.onChange((key) => {
+    if (window.AdexSettings) {
+      AdexSettings.onChange((key) => {
         if (key === "editorFontSize" || key === "*") applyFontSize();
       });
     }
@@ -89,7 +89,7 @@
 
   function applyFontSize() {
     const host = $("editor-host");
-    const size = window.NordexSettings ? NordexSettings.get("editorFontSize") : 13;
+    const size = window.AdexSettings ? AdexSettings.get("editorFontSize") : 13;
     host.style.setProperty("--editor-font-size", `${size}px`);
     const cm = host.querySelector(".CodeMirror");
     if (cm) cm.style.fontSize = `${size}px`;
@@ -97,6 +97,8 @@
   }
 
   function applyContent(filePath, content) {
+    // mostra a janela do editor ANTES de criar/medir o CodeMirror
+    if (window.AdexShell) window.AdexShell.switchView("editor");
     ensureEditor();
     currentPath = filePath || null;
     editor.setValue(content ?? "");
@@ -104,7 +106,6 @@
     editor.setOption("mode", modeFor(currentPath));
     dirty = false;
     setFileLabel();
-    if (window.NordexShell) window.NordexShell.switchView("editor");
     setTimeout(() => {
       editor.refresh();
       editor.focus();
@@ -112,7 +113,7 @@
   }
 
   async function openPath(filePath) {
-    const res = await window.nordex.files.read(filePath);
+    const res = await window.anymousdex.files.read(filePath);
     if (!res || res.error) {
       setStatus(`erro: ${res ? res.error : "não foi possível ler"}`);
       return;
@@ -121,7 +122,7 @@
   }
 
   async function openDialog() {
-    const res = await window.nordex.dialog.openFile();
+    const res = await window.anymousdex.dialog.openFile();
     if (!res) return;
     if (res.error) {
       setStatus(`erro: ${res.error}`);
@@ -132,7 +133,7 @@
 
   async function save() {
     if (!editor) return;
-    const res = await window.nordex.dialog.saveFile(currentPath, editor.getValue());
+    const res = await window.anymousdex.dialog.saveFile(currentPath, editor.getValue());
     if (!res) return;
     if (res.error) {
       setStatus(`erro: ${res.error}`);
@@ -147,7 +148,7 @@
 
   async function saveAs() {
     if (!editor) return;
-    const res = await window.nordex.dialog.saveFile(null, editor.getValue());
+    const res = await window.anymousdex.dialog.saveFile(null, editor.getValue());
     if (!res) return;
     if (res.error) {
       setStatus(`erro: ${res.error}`);
@@ -164,7 +165,7 @@
   $("ed-save").addEventListener("click", save);
   $("ed-save-as").addEventListener("click", saveAs);
 
-  window.NordexEditor = {
+  window.AdexEditor = {
     openPath,
     openDialog,
     save,

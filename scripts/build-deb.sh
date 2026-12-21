@@ -59,7 +59,7 @@ Keywords=terminal;monitor;system;desktop;
 StartupNotify=true
 DESKTOP
 
-cp "$APP_DIR/assets/nordex.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
+cp "$APP_DIR/assets/anymousdex.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
 
 # --- control ---
 INSTALLED_SIZE="$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)"

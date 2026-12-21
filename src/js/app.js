@@ -25,15 +25,15 @@
   const themeSelect = $("set-theme");
 
   function applyTheme(name) {
-    if (!window.NORDEX_THEMES[name]) name = "nord";
+    if (!window.ADEX_THEMES[name]) name = "nord";
     document.documentElement.dataset.theme = name;
-    localStorage.setItem("nordex-theme", name);
-    if (window.NordexTerm) window.NordexTerm.applyThemeToTerminals();
+    localStorage.setItem("anymousdex-theme", name);
+    if (window.AdexTerm) window.AdexTerm.applyThemeToTerminals();
     for (const dot of themeRow.children) dot.classList.toggle("active", dot.dataset.theme === name);
     if (themeSelect.value !== name) themeSelect.value = name;
   }
 
-  for (const [name, theme] of Object.entries(window.NORDEX_THEMES)) {
+  for (const [name, theme] of Object.entries(window.ADEX_THEMES)) {
     const dot = document.createElement("button");
     dot.className = "theme-dot";
     dot.dataset.theme = name;
@@ -48,7 +48,7 @@
     themeSelect.appendChild(opt);
   }
 
-  applyTheme(localStorage.getItem("nordex-theme") || "nord");
+  applyTheme(localStorage.getItem("anymousdex-theme") || "nord");
 
   // ------------------------------------------------------------------ //
   // Configurações
@@ -73,7 +73,7 @@
   }
 
   function syncSettingsInputs() {
-    const S = window.NordexSettings;
+    const S = window.AdexSettings;
     termFont.value = S.get("termFontSize");
     termFontVal.textContent = `${S.get("termFontSize")}px`;
     cursorBlink.checked = S.get("cursorBlink");
@@ -91,41 +91,94 @@
 
   termFont.addEventListener("input", () => {
     termFontVal.textContent = `${termFont.value}px`;
-    NordexSettings.set("termFontSize", parseFloat(termFont.value));
+    AdexSettings.set("termFontSize", parseFloat(termFont.value));
   });
-  cursorBlink.addEventListener("change", () => NordexSettings.set("cursorBlink", cursorBlink.checked));
+  cursorBlink.addEventListener("change", () => AdexSettings.set("cursorBlink", cursorBlink.checked));
   scrollback.addEventListener("change", () =>
-    NordexSettings.set("scrollback", Math.max(500, parseInt(scrollback.value, 10) || 5000))
+    AdexSettings.set("scrollback", Math.max(500, parseInt(scrollback.value, 10) || 5000))
   );
   homepage.addEventListener("change", () =>
-    NordexSettings.set("homepage", homepage.value.trim() || "https://duckduckgo.com")
+    AdexSettings.set("homepage", homepage.value.trim() || "https://duckduckgo.com")
   );
   editorFont.addEventListener("input", () => {
     editorFontVal.textContent = `${editorFont.value}px`;
-    NordexSettings.set("editorFontSize", parseInt(editorFont.value, 10));
+    AdexSettings.set("editorFontSize", parseInt(editorFont.value, 10));
   });
   themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
   $("settings-reset").addEventListener("click", () => {
-    NordexSettings.reset();
+    AdexSettings.reset();
     syncSettingsInputs();
   });
 
   syncSettingsInputs();
 
   // ------------------------------------------------------------------ //
+  // Papel de parede
+  // ------------------------------------------------------------------ //
+
+  function applyWallpaper() {
+    const wp = AdexSettings.get("wallpaper");
+    const area = $("desktop-area");
+    if (wp) {
+      area.classList.add("custom-wall");
+      area.style.backgroundImage = `url("${wp}")`;
+    } else {
+      area.classList.remove("custom-wall");
+      area.style.backgroundImage = "";
+    }
+  }
+
+  function downscaleImage(dataUrl, maxW = 1920, maxH = 1200, quality = 0.85) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  $("set-wallpaper").addEventListener("click", async () => {
+    const res = await window.anymousdex.dialog.openImage();
+    if (!res || !res.dataUrl) return;
+    const compressed = await downscaleImage(res.dataUrl);
+    if (compressed) {
+      AdexSettings.set("wallpaper", compressed);
+      applyWallpaper();
+    }
+  });
+
+  $("set-wallpaper-reset").addEventListener("click", () => {
+    AdexSettings.set("wallpaper", null);
+    applyWallpaper();
+  });
+
+  AdexSettings.onChange((key) => {
+    if (key === "wallpaper" || key === "*") applyWallpaper();
+  });
+
+  applyWallpaper();
+
+  // ------------------------------------------------------------------ //
   // Controles da janela (na barra de tarefas)
   // ------------------------------------------------------------------ //
 
-  $("btn-min").addEventListener("click", () => window.nordex.window.minimize());
-  $("btn-max").addEventListener("click", () => window.nordex.window.maximize());
-  $("btn-close").addEventListener("click", () => window.nordex.window.close());
+  $("btn-min").addEventListener("click", () => window.anymousdex.window.minimize());
+  $("btn-max").addEventListener("click", () => window.anymousdex.window.maximize());
+  $("btn-close").addEventListener("click", () => window.anymousdex.window.close());
 
   // ------------------------------------------------------------------ //
   // Abas do terminal
   // ------------------------------------------------------------------ //
 
-  $("tab-add").addEventListener("click", () => window.NordexTerm.newTab());
+  $("tab-add").addEventListener("click", () => window.AdexTerm.newTab());
 
   // ------------------------------------------------------------------ //
   // Atalhos
@@ -134,7 +187,7 @@
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "F11") {
       ev.preventDefault();
-      window.nordex.window.fullscreen();
+      window.anymousdex.window.fullscreen();
       return;
     }
 
@@ -147,24 +200,24 @@
       const k = ev.key.toLowerCase();
       if (k === "t") {
         ev.preventDefault();
-        window.NordexDesktop.openApp("terminal");
-        window.NordexTerm.newTab();
+        window.AdexDesktop.openApp("terminal");
+        window.AdexTerm.newTab();
       } else if (k === "w") {
         ev.preventDefault();
-        const tab = window.NordexTerm.activeTab;
-        if (tab) window.NordexTerm.closeTab(tab);
+        const tab = window.AdexTerm.activeTab;
+        if (tab) window.AdexTerm.closeTab(tab);
       }
       return;
     }
 
     if (ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
-      if (ev.key === "1") window.NordexDesktop.openApp("terminal");
-      else if (ev.key === "2") window.NordexDesktop.openApp("browser");
-      else if (ev.key === "3") window.NordexDesktop.openApp("editor");
+      if (ev.key === "1") window.AdexDesktop.openApp("terminal");
+      else if (ev.key === "2") window.AdexDesktop.openApp("browser");
+      else if (ev.key === "3") window.AdexDesktop.openApp("editor");
       else if (ev.key === "4") openSettings();
       else if (ev.key.toLowerCase() === "k") {
         ev.preventDefault();
-        window.NordexDesktop.focusSearch();
+        window.AdexDesktop.focusSearch();
       }
     }
   });
@@ -176,19 +229,31 @@
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => window.NordexTerm.refitActive(), 80);
+    resizeTimer = setTimeout(() => window.AdexTerm.refitActive(), 80);
   });
 
   // ------------------------------------------------------------------ //
   // Boot
   // ------------------------------------------------------------------ //
 
-  window.NordexDesktop.openApp("terminal");
-  window.NordexTerm.newTab();
+  window.AdexDesktop.openApp("terminal");
+  window.AdexTerm.newTab();
 
-  window.NordexShell = {
-    switchView: (name) => window.NordexDesktop.openApp(name),
-    openApp: (name) => window.NordexDesktop.openApp(name),
+  // ------------------------------------------------------------------ //
+  // Splash de inicialização
+  // ------------------------------------------------------------------ //
+
+  const splash = $("splash");
+  if (splash) {
+    setTimeout(() => {
+      splash.classList.add("done");
+      setTimeout(() => splash.remove(), 700);
+    }, 2000);
+  }
+
+  window.AdexShell = {
+    switchView: (name) => window.AdexDesktop.openApp(name),
+    openApp: (name) => window.AdexDesktop.openApp(name),
     openSettings,
     closeSettings,
   };

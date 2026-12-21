@@ -179,9 +179,9 @@
     }
   }
 
-  window.nordex.stats.on(renderStats);
+  window.anymousdex.stats.on(renderStats);
 
-  window.nordex.stats.staticInfo().then((info) => {
+  window.anymousdex.stats.staticInfo().then((info) => {
     if (!info) return;
     if (info.cpuBrand) cpuBrand.textContent = info.cpuBrand;
     if (info.hostname) hostinfo.textContent = `${info.hostname} · ${info.distro}`;

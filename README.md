@@ -39,7 +39,7 @@ npm install
 npm start
 ```
 
-Ou use o atalho instalado: `anymousdex` no terminal (alias `nordex` também funciona),
+Ou use o atalho instalado: `anymousdex` no terminal,
 ou o ícone no menu de aplicativos.
 
 ## Build
@@ -78,15 +78,15 @@ src/js/files.js      navegador de arquivos
 src/js/browser.js    navegador embutido
 src/js/editor.js     editor de texto
 src/js/app.js        relógio, temas, dock, configurações, atalhos
-assets/nordex.svg    ícone do app
+assets/anymousdex.svg    ícone do app
 ```
 
 ## Menu de aplicativos
 
 Instalado em:
-- `~/.local/bin/nordex` - launcher
-- `~/.local/share/applications/nordex.desktop` - entrada do menu
-- `~/.local/share/icons/hicolor/scalable/apps/nordex.svg` - ícone
+- `~/.local/bin/anymousdex` - launcher
+- `~/.local/share/applications/anymousdex.desktop` - entrada do menu
+- `~/.local/share/icons/hicolor/scalable/apps/anymousdex.svg` - ícone
 
 ## Licença
 

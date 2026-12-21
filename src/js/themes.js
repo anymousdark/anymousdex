@@ -1,7 +1,7 @@
 /* Temas do app + tema correspondente do xterm.
-   window.NORDEX_THEMES é lido por terminal.js/app.js. */
+   window.ADEX_THEMES é lido por terminal.js/app.js. */
 
-window.NORDEX_THEMES = {
+window.ADEX_THEMES = {
   nord: {
     label: "Nord",
     swatch: "#88c0d0",
