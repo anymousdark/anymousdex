@@ -727,12 +727,152 @@
     else openApp(icon.dataset.app);
   }
 
+  const iconsWrap = $("desktop-icons");
+  const DESK_POS_KEY = "anymousdex-desktop-icon-positions";
+  const DESK_HIDE_KEY = "anymousdex-desktop-icons-hidden";
+  const DESK_SIZE_KEY = "anymousdex-desktop-icon-size";
+
+  function readJSON(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "null");
+      return value && typeof value === "object" ? value : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  let deskPositions = readJSON(DESK_POS_KEY, {});
+  let deskIconsHidden = localStorage.getItem(DESK_HIDE_KEY) === "1";
+  let deskIconSize = localStorage.getItem(DESK_SIZE_KEY) || "medium";
+
+  const deskIconKey = (icon) => icon.dataset.app || icon.dataset.place || icon.textContent.trim();
+
+  function applyDeskIconPrefs() {
+    iconsWrap.classList.toggle("hidden", deskIconsHidden);
+    iconsWrap.classList.remove("icons-small", "icons-medium", "icons-large");
+    iconsWrap.classList.add(`icons-${deskIconSize}`);
+  }
+
+  function layoutDeskIcons() {
+    const icons = [...iconsWrap.querySelectorAll(".desk-icon")];
+    const naturals = new Map();
+    for (const icon of icons) naturals.set(icon, { x: icon.offsetLeft, y: icon.offsetTop });
+    for (const icon of icons) {
+      const key = deskIconKey(icon);
+      if (!deskPositions[key]) deskPositions[key] = naturals.get(icon);
+      const pos = deskPositions[key];
+      icon.classList.add("positioned");
+      icon.style.left = `${pos.x}px`;
+      icon.style.top = `${pos.y}px`;
+    }
+    localStorage.setItem(DESK_POS_KEY, JSON.stringify(deskPositions));
+  }
+
+  function resetDeskIcons() {
+    deskPositions = {};
+    localStorage.removeItem(DESK_POS_KEY);
+    for (const icon of iconsWrap.querySelectorAll(".desk-icon")) {
+      icon.classList.remove("positioned");
+      icon.style.left = "";
+      icon.style.top = "";
+    }
+    void iconsWrap.offsetWidth;
+    layoutDeskIcons();
+  }
+
+  function setDeskIconSize(size) {
+    deskIconSize = size;
+    localStorage.setItem(DESK_SIZE_KEY, size);
+    applyDeskIconPrefs();
+    resetDeskIcons();
+  }
+
+  function toggleDeskIcons() {
+    deskIconsHidden = !deskIconsHidden;
+    localStorage.setItem(DESK_HIDE_KEY, deskIconsHidden ? "1" : "0");
+    applyDeskIconPrefs();
+  }
+
+  function saveDeskPositions() {
+    localStorage.setItem(DESK_POS_KEY, JSON.stringify(deskPositions));
+  }
+
+  applyDeskIconPrefs();
+  layoutDeskIcons();
+
+  let deskDrag = null;
+
   for (const icon of document.querySelectorAll(".desk-icon")) {
-    icon.addEventListener("click", () => {
+    icon.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      deskDrag = {
+        icon,
+        id: ev.pointerId,
+        sx: ev.clientX,
+        sy: ev.clientY,
+        ox: parseFloat(icon.style.left) || 0,
+        oy: parseFloat(icon.style.top) || 0,
+        moved: false,
+      };
+      try {
+        icon.setPointerCapture(ev.pointerId);
+      } catch (err) {
+        /* ignora */
+      }
+    });
+
+    icon.addEventListener("pointermove", (ev) => {
+      if (!deskDrag || deskDrag.icon !== icon || ev.pointerId !== deskDrag.id) return;
+      const dx = ev.clientX - deskDrag.sx;
+      const dy = ev.clientY - deskDrag.sy;
+      if (!deskDrag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!deskDrag.moved) {
+        deskDrag.moved = true;
+        icon.classList.add("dragging");
+      }
+      ev.preventDefault();
+      const maxX = iconsWrap.clientWidth - icon.offsetWidth;
+      const maxY = iconsWrap.clientHeight - icon.offsetHeight;
+      icon.style.left = `${Math.max(0, Math.min(maxX, deskDrag.ox + dx))}px`;
+      icon.style.top = `${Math.max(0, Math.min(maxY, deskDrag.oy + dy))}px`;
+    });
+
+    const endDrag = () => {
+      if (!deskDrag || deskDrag.icon !== icon) return;
+      if (deskDrag.moved) {
+        const snap = 8;
+        const x = Math.max(0, Math.round((parseFloat(icon.style.left) || 0) / snap) * snap);
+        const y = Math.max(0, Math.round((parseFloat(icon.style.top) || 0) / snap) * snap);
+        icon.style.left = `${x}px`;
+        icon.style.top = `${y}px`;
+        deskPositions[deskIconKey(icon)] = { x, y };
+        saveDeskPositions();
+        icon.dataset.suppressClick = "1";
+        setTimeout(() => delete icon.dataset.suppressClick, 250);
+      }
+      icon.classList.remove("dragging");
+      deskDrag = null;
+    };
+
+    icon.addEventListener("pointerup", endDrag);
+    icon.addEventListener("pointercancel", endDrag);
+
+    icon.addEventListener("click", (ev) => {
+      if (icon.dataset.suppressClick) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
       document.querySelectorAll(".desk-icon.selected").forEach((i) => i.classList.remove("selected"));
       icon.classList.add("selected");
     });
-    icon.addEventListener("dblclick", () => openDeskIcon(icon));
+    icon.addEventListener("dblclick", (ev) => {
+      if (icon.dataset.suppressClick) {
+        ev.preventDefault();
+        return;
+      }
+      openDeskIcon(icon);
+    });
     icon.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") openDeskIcon(icon);
     });
@@ -844,6 +984,17 @@
     { label: "Monitor do Sistema", icon: "icon-monitor", run: () => openApp("monitor") },
     { label: "Exibir tarefas", icon: "icon-tasks", run: () => toggleTaskView(true) },
     { sep: true },
+    {
+      label: () => (deskIconsHidden ? "Mostrar ícones da área de trabalho" : "Ocultar ícones da área de trabalho"),
+      icon: "icon-monitor",
+      check: () => !deskIconsHidden,
+      run: toggleDeskIcons,
+    },
+    { label: "Ícones grandes", icon: "icon-images", check: () => deskIconSize === "large", run: () => setDeskIconSize("large") },
+    { label: "Ícones médios", icon: "icon-images", check: () => deskIconSize === "medium", run: () => setDeskIconSize("medium") },
+    { label: "Ícones pequenos", icon: "icon-images", check: () => deskIconSize === "small", run: () => setDeskIconSize("small") },
+    { label: "Organizar ícones", icon: "icon-ui-refresh", run: resetDeskIcons },
+    { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
     { label: "Bloquear tela", icon: "icon-lock", run: () => window.AdexFlyouts && window.AdexFlyouts.lock() },
     { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
@@ -854,11 +1005,14 @@
   }
 
   function showCtx(x, y) {
-    ctx.innerHTML = CTX_ITEMS.map((item, i) =>
-      item.sep
-        ? '<div class="ctx-sep"></div>'
-        : `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${item.label}</span></button>`
-    ).join("");
+    ctx.innerHTML = CTX_ITEMS.map((item, i) => {
+      if (item.sep) return '<div class="ctx-sep"></div>';
+      const label = typeof item.label === "function" ? item.label() : item.label;
+      const check = item.check
+        ? `<svg class="ic ctx-check${item.check() ? "" : " empty"}"><use href="#icon-ui-check"/></svg>`
+        : "";
+      return `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${label}</span>${check}</button>`;
+    }).join("");
     ctx.classList.remove("hidden");
     const r = ctx.getBoundingClientRect();
     ctx.style.left = Math.min(x, window.innerWidth - r.width - 6) + "px";
@@ -875,6 +1029,7 @@
     if (
       ev.target.closest(".win") ||
       ev.target.closest("#taskbar") ||
+      ev.target.closest("#widgets") ||
       ev.target.closest("#start-menu") ||
       ev.target.closest("#settings-overlay") ||
       ev.target.closest(".flyout-panel") ||

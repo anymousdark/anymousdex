@@ -26,10 +26,14 @@ que funcionam de verdade.
 - Cantos retos, azul de destaque `#0078d4`, papel de parede Hero do Windows 10
 
 **Área de trabalho**
-- Ícones de atalho (duplo clique abre; Enter também)
-- **Widgets**: relógio/data, desempenho (CPU, RAM, rede) e notas rápidas (ligar/desligar nas Configurações)
+- Ícones de atalho (duplo clique abre; Enter também), **arrastáveis** com posição salva,
+  redimensionáveis (pequeno/médio/grande), ocultáveis e reorganizáveis pelo menu de contexto
+- **Widgets opcionais** (desligados por padrão, ligar nas Configurações): relógio/data com
+  progresso do dia, desempenho (CPU, RAM, disco, rede, temperatura e tempo ligado), ações
+  rápidas (apps + bloquear) e notas rápidas com contador/indicador de salvamento; cada
+  widget recolhe/expande com animação e o estado é salvo
 - Papéis de parede embutidos: Hero (Windows 10), Fluxo, Aurora, Montanhas — ou imagem própria
-- Menu de contexto no botão direito
+- Menu de contexto no botão direito (com Exibir ícones, tamanhos e organizar)
 - Tela de boot estilo Windows 10
 
 **Barra de tarefas + menu iniciar**

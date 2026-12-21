@@ -112,14 +112,19 @@ img.ic {
 
 #desktop-icons {
   position: absolute;
-  inset: 8px auto 8px 8px;
+  inset: 8px;
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 0;
   z-index: 1;
+  pointer-events: none;
   -webkit-app-region: no-drag;
+}
+
+#desktop-icons.hidden {
+  display: none;
 }
 
 .desk-icon {
@@ -137,13 +142,41 @@ img.ic {
   line-height: 1.25;
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  pointer-events: auto;
+  touch-action: none;
   transition: background 0.1s, border-color 0.1s;
+}
+
+.desk-icon.positioned {
+  position: absolute;
+  margin: 0;
 }
 
 .desk-icon .ic {
   width: 40px;
   height: 40px;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  transition: transform 0.12s ease;
+}
+
+#desktop-icons.icons-small .desk-icon .ic {
+  width: 30px;
+  height: 30px;
+}
+
+#desktop-icons.icons-large .desk-icon .ic {
+  width: 52px;
+  height: 52px;
+}
+
+.desk-icon.dragging {
+  z-index: 4;
+  opacity: 0.85;
+  cursor: grabbing;
+}
+
+.desk-icon.dragging .ic {
+  transform: scale(1.06);
 }
 
 .desk-icon:hover {
@@ -170,48 +203,45 @@ img.ic {
   gap: 10px;
   z-index: 1;
   -webkit-app-region: no-drag;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 
 #widgets.hidden {
-  display: none;
+  opacity: 0;
+  transform: translateX(18px);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .widget {
+  position: relative;
   border-radius: 0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   font-family: var(--font-ui);
+  cursor: default;
+  animation: widgetIn 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.w-clock {
-  background: #0078d4;
-  color: #ffffff;
-  padding: 14px 16px 12px;
+.widget:nth-child(2) { animation-delay: 0.05s; }
+.widget:nth-child(3) { animation-delay: 0.1s; }
+.widget:nth-child(4) { animation-delay: 0.15s; }
+
+.widget:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
-.w-clock-time {
-  font-size: 46px;
-  font-weight: 300;
-  line-height: 1;
-}
-
-.w-clock-date {
-  margin-top: 8px;
-  font-size: 13px;
-  text-transform: capitalize;
-}
-
-.w-clock-week {
-  margin-top: 2px;
-  font-size: 11px;
-  opacity: 0.85;
-}
-
-.w-sys {
-  background: var(--bg-panel);
-  color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  padding: 12px 14px;
+@keyframes widgetIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .widget-head {
@@ -224,6 +254,123 @@ img.ic {
   margin-bottom: 8px;
 }
 
+.widget-body {
+  overflow: hidden;
+  max-height: 420px;
+  opacity: 1;
+  transition: max-height 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.18s ease,
+    margin 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.widget.collapsed .widget-body {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+}
+
+.widget-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: inherit;
+  opacity: 0.55;
+  border-radius: 2px;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.widget-toggle:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.widget-toggle .ic {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.22s ease;
+}
+
+.widget.collapsed .widget-toggle .ic {
+  transform: rotate(180deg);
+}
+
+/* --- relógio ------------------------------------------------------- */
+
+.w-clock {
+  background: #0078d4;
+  color: #ffffff;
+  padding: 14px 16px 12px;
+}
+
+.w-clock-head {
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.w-clock-time {
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 1;
+  transform-origin: left center;
+}
+
+.w-clock-time.tick {
+  animation: clockTick 0.35s ease-out;
+}
+
+@keyframes clockTick {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.w-clock .widget-body {
+  margin-top: 8px;
+}
+
+.w-clock-date {
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.w-clock-week {
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.w-day {
+  height: 3px;
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.w-day i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ffffff;
+  transition: width 0.8s linear;
+}
+
+/* --- desempenho ---------------------------------------------------- */
+
+.w-sys {
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  padding: 12px 14px;
+}
+
 .w-dim {
   font-weight: 400;
   font-size: 10.5px;
@@ -231,7 +378,8 @@ img.ic {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 130px;
+  max-width: 110px;
+  margin-left: auto;
 }
 
 .w-row {
@@ -259,15 +407,20 @@ img.ic {
   height: 100%;
   width: 0%;
   background: var(--accent-fill);
-  transition: width 0.4s ease;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .w-bar i.alt {
   background: var(--ok);
 }
 
+.w-bar i.disk {
+  background: #d9822b;
+}
+
 #w-cpu-pct,
-#w-ram-pct {
+#w-ram-pct,
+#w-disk-pct {
   width: 40px;
   text-align: right;
   font-weight: 600;
@@ -281,32 +434,100 @@ img.ic {
   color: var(--dim);
 }
 
+/* --- ações rápidas ------------------------------------------------- */
+
+.w-quick {
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  padding: 12px 14px;
+}
+
+.w-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.w-quick-btn {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border: 1px solid transparent;
+  transition: background 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+}
+
+.w-quick-btn:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.w-quick-btn:active {
+  transform: scale(0.94);
+}
+
+.w-quick-btn .ic {
+  width: 24px;
+  height: 24px;
+}
+
+/* --- notas rápidas ------------------------------------------------- */
+
 .w-note {
   background: #fff6b7;
   color: #2b2b2b;
 }
 
 .w-note .widget-head {
-  padding: 8px 10px 2px 12px;
+  padding: 8px 8px 2px 12px;
   margin-bottom: 0;
   color: #6b5a00;
 }
 
-#w-note-clear {
-  color: #8a7a2a;
-  font-size: 11px;
-  padding: 2px 5px;
+.w-note-tools {
+  display: flex;
+  align-items: center;
+  gap: 1px;
 }
 
-#w-note-clear:hover {
+.w-note-saved {
+  font-size: 9.5px;
+  font-weight: 400;
+  color: #8a7a2a;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.w-note-saved.show {
+  opacity: 0.9;
+  transform: none;
+}
+
+#w-note-clear,
+#w-note-open {
+  color: #8a7a2a;
+  padding: 2px 5px;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+#w-note-clear:hover,
+#w-note-open:hover {
   color: #4a3f00;
+  background: rgba(107, 90, 0, 0.1);
+}
+
+.w-note .widget-toggle {
+  color: #6b5a00;
 }
 
 #w-note-area {
   display: block;
   width: 100%;
-  height: 88px;
-  padding: 4px 12px 10px;
+  height: 84px;
+  padding: 4px 12px 6px;
   border: none;
   outline: none;
   resize: none;
@@ -316,6 +537,27 @@ img.ic {
   font-size: 12px;
   line-height: 1.45;
   user-select: text;
+}
+
+.w-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 8px;
+  font-size: 9.5px;
+  color: #8a7a2a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget,
+  .widget-body,
+  .w-bar i,
+  .w-day i,
+  .widget-toggle .ic,
+  #widgets {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1944,20 +2186,34 @@ webview#browser-view {
 /* Menu de contexto                                                    */
 /* ------------------------------------------------------------------ */
 
-#ctx-menu {
+#ctx-menu,
+#desktop-ctx {
   position: fixed;
   z-index: 2000;
   min-width: 208px;
+  max-width: 320px;
   padding: 3px 0;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
   font-family: var(--font-ui);
   font-size: 12px;
+  animation: menuPop 0.12s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-#ctx-menu.hidden {
+#ctx-menu.hidden,
+#desktop-ctx.hidden {
   display: none;
+}
+
+.ctx-check {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+
+.ctx-check.empty {
+  visibility: hidden;
 }
 
 .ctx-item {

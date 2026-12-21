@@ -293,22 +293,64 @@
 
     <!-- ============================ WIDGETS =========================== -->
     <div id="widgets">
-      <div class="widget w-clock" id="widget-clock">
-        <div class="w-clock-time" id="w-clock-time">--:--</div>
-        <div class="w-clock-date" id="w-clock-date">carregando…</div>
-        <div class="w-clock-week" id="w-clock-week"></div>
+      <div class="widget w-clock" id="widget-clock" data-widget="clock">
+        <div class="widget-head w-clock-head">
+          <div class="w-clock-time" id="w-clock-time">--:--</div>
+          <button class="widget-toggle" data-widget-toggle="clock" title="Recolher widget"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+        </div>
+        <div class="widget-body">
+          <div class="w-clock-date" id="w-clock-date">carregando…</div>
+          <div class="w-clock-week" id="w-clock-week"></div>
+          <div class="w-day" title="Progresso do dia"><i id="w-day-progress"></i></div>
+        </div>
       </div>
 
-      <div class="widget w-sys" id="widget-sys">
-        <div class="widget-head"><span>Desempenho</span><span class="w-dim" id="w-sys-host"></span></div>
-        <div class="w-row"><span class="w-label">CPU</span><div class="w-bar"><i id="w-cpu-bar"></i></div><b id="w-cpu-pct">--%</b></div>
-        <div class="w-row"><span class="w-label">Memória</span><div class="w-bar"><i id="w-ram-bar" class="alt"></i></div><b id="w-ram-pct">--%</b></div>
-        <div class="w-row w-row-sub"><span id="w-ram-text">--</span><span id="w-net-text"></span></div>
+      <div class="widget w-sys" id="widget-sys" data-widget="sys">
+        <div class="widget-head">
+          <span>Desempenho</span>
+          <span class="w-dim" id="w-sys-host"></span>
+          <button class="widget-toggle" data-widget-toggle="sys" title="Recolher widget"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+        </div>
+        <div class="widget-body">
+          <div class="w-row"><span class="w-label">CPU</span><div class="w-bar"><i id="w-cpu-bar"></i></div><b id="w-cpu-pct">--%</b></div>
+          <div class="w-row"><span class="w-label">Memória</span><div class="w-bar"><i id="w-ram-bar" class="alt"></i></div><b id="w-ram-pct">--%</b></div>
+          <div class="w-row"><span class="w-label">Disco</span><div class="w-bar"><i id="w-disk-bar" class="disk"></i></div><b id="w-disk-pct">--%</b></div>
+          <div class="w-row w-row-sub"><span id="w-ram-text">--</span><span id="w-net-text"></span></div>
+          <div class="w-row w-row-sub"><span id="w-temp">--</span><span id="w-uptime"></span></div>
+        </div>
       </div>
 
-      <div class="widget w-note" id="widget-note">
-        <div class="widget-head"><span>Notas rápidas</span><button id="w-note-clear" title="Limpar"><svg class="ic"><use href="#icon-ui-close"/></svg></button></div>
-        <textarea id="w-note-area" placeholder="Escreva uma anotação… (salva sozinho)" spellcheck="false"></textarea>
+      <div class="widget w-quick" id="widget-quick" data-widget="quick">
+        <div class="widget-head">
+          <span>Ações rápidas</span>
+          <button class="widget-toggle" data-widget-toggle="quick" title="Recolher widget"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+        </div>
+        <div class="widget-body">
+          <div class="w-quick-grid">
+            <button class="w-quick-btn" data-quick-app="files" title="Explorador de Arquivos"><img data-icon="files" data-icon-size="24" alt="" draggable="false"></button>
+            <button class="w-quick-btn" data-quick-app="terminal" title="Terminal"><img data-icon="terminal" data-icon-size="24" alt="" draggable="false"></button>
+            <button class="w-quick-btn" data-quick-app="browser" title="Navegador"><img data-icon="browser" data-icon-size="24" alt="" draggable="false"></button>
+            <button class="w-quick-btn" data-quick-app="editor" title="Editor"><img data-icon="editor" data-icon-size="24" alt="" draggable="false"></button>
+            <button class="w-quick-btn" data-quick-app="settings" title="Configurações"><img data-icon="settings" data-icon-size="24" alt="" draggable="false"></button>
+            <button class="w-quick-btn" data-quick-action="lock" title="Bloquear tela"><svg class="ic"><use href="#icon-lock"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget w-note" id="widget-note" data-widget="note">
+        <div class="widget-head">
+          <span>Notas rápidas</span>
+          <span class="w-note-tools">
+            <span class="w-note-saved" id="w-note-saved"></span>
+            <button id="w-note-open" title="Abrir no app Notas"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+            <button id="w-note-clear" title="Limpar"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+            <button class="widget-toggle" data-widget-toggle="note" title="Recolher widget"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+          </span>
+        </div>
+        <div class="widget-body">
+          <textarea id="w-note-area" placeholder="Escreva uma anotação… (salva sozinho)" spellcheck="false"></textarea>
+          <div class="w-note-foot"><span id="w-note-count">0 caracteres</span><span>salva sozinho</span></div>
+        </div>
       </div>
     </div>
 

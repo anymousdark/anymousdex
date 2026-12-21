@@ -10,7 +10,6 @@
     if (window.AdexSettings) {
       const current = AdexSettings.get("wallpaper");
       if (!current || current.startsWith("preset:")) AdexSettings.set("wallpaper", "preset:hero");
-      AdexSettings.set("showWidgets", true);
     }
   }
 
@@ -18,6 +17,12 @@
   if (!localStorage.getItem("adex-visual-v4")) {
     localStorage.setItem("adex-visual-v4", "1");
     localStorage.setItem("anymousdex-theme", "dark");
+  }
+
+  // Migração visual v5 (uma única vez): widgets desligados por padrão.
+  if (!localStorage.getItem("adex-visual-v5")) {
+    localStorage.setItem("adex-visual-v5", "1");
+    if (window.AdexSettings) AdexSettings.set("showWidgets", false);
   }
 
   // ------------------------------------------------------------------ //

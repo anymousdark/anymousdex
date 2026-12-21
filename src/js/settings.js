@@ -9,7 +9,7 @@ window.AdexSettings = (() => {
     homepage: "https://duckduckgo.com",
     editorFontSize: 13,
     wallpaper: "preset:hero",
-    showWidgets: true,
+    showWidgets: false,
   };
 
   const KEY = "anymousdex-settings";
