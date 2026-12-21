@@ -1,5 +1,6 @@
-/* Ambiente de trabalho: janelas arrastáveis/redimensionáveis, barra de
-   tarefas, menu iniciar, exibir tarefas e ícones da área de trabalho. */
+/* Ambiente de trabalho: janelas arrastáveis/redimensionáveis (8 alças),
+   encaixe (snap) estilo Windows 10, barra de tarefas, menu iniciar,
+   exibir tarefas e ícones da área de trabalho. */
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -9,6 +10,7 @@
   const startBtn = $("start-btn");
   const searchInput = $("taskbar-search");
   const desktopArea = $("desktop-area");
+  const snapPreview = $("snap-preview");
 
   const APPS = {
     terminal: { title: "Terminal", icon: "icon-terminal", w: 950, h: 600 },
@@ -22,11 +24,17 @@
     images: { title: "Imagens", icon: "icon-images", w: 720, h: 540 },
   };
 
+  const MIN_W = 340;
+  const MIN_H = 220;
+  const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
+
   const wins = new Map(); // app -> { app, el, taskBtn, minimized, maximized, prevRect }
   let zCounter = 10;
   let cascade = 0;
   let activeApp = null;
 
+  const appIcon = (app, size, cls) =>
+    window.AdexIcons ? window.AdexIcons.img(app, size, cls) : "";
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const layerRect = () => layer.getBoundingClientRect();
 
@@ -69,16 +77,22 @@
       const area = layerRect();
       const saved = loadGeometry(app);
       if (saved) {
-        el.style.left = saved.left + "px";
-        el.style.top = saved.top + "px";
-        el.style.width = saved.width + "px";
-        el.style.height = saved.height + "px";
+        const ww = clamp(parseFloat(saved.width) || conf.w, MIN_W, Math.max(MIN_W, area.width));
+        const wh = clamp(parseFloat(saved.height) || conf.h, MIN_H, Math.max(MIN_H, area.height));
+        const x = clamp(parseFloat(saved.left) || 0, -ww + 120, Math.max(0, area.width - 120));
+        const y = clamp(parseFloat(saved.top) || 0, 0, Math.max(0, area.height - 32));
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.width = ww + "px";
+        el.style.height = wh + "px";
       } else {
-        const x = clamp(110 + cascade * 38, 0, Math.max(0, area.width - conf.w - 10));
-        const y = clamp(24 + cascade * 30, 0, Math.max(0, area.height - conf.h - 10));
+        const ww = Math.min(conf.w, Math.max(MIN_W, area.width - 16));
+        const wh = Math.min(conf.h, Math.max(MIN_H, area.height - 16));
+        const x = clamp(110 + cascade * 38, 0, Math.max(0, area.width - ww - 10));
+        const y = clamp(24 + cascade * 30, 0, Math.max(0, area.height - wh - 10));
         cascade = (cascade + 1) % 6;
-        el.style.width = Math.min(conf.w, Math.max(340, area.width - 16)) + "px";
-        el.style.height = Math.min(conf.h, Math.max(220, area.height - 16)) + "px";
+        el.style.width = ww + "px";
+        el.style.height = wh + "px";
         el.style.left = x + "px";
         el.style.top = y + "px";
       }
@@ -112,6 +126,7 @@
     w.minimized = false;
     w.maximized = false;
     w.el.classList.remove("maximized", "minimized", "focused");
+    syncMaxButton(w);
     if (activeApp === app) activeApp = null;
     updateTaskbar();
   }
@@ -123,6 +138,19 @@
     w.el.classList.add("minimized");
     if (activeApp === app) activeApp = null;
     updateTaskbar();
+  }
+
+  function syncMaxButton(w) {
+    const btn = w.el.querySelector('[data-win-action="maximize"]');
+    if (!btn) return;
+    if (w.maximized) {
+      btn.title = "Restaurar";
+      btn.innerHTML =
+        '<svg viewBox="0 0 10 10" class="wsvg"><rect x="2.5" y="0.5" width="7" height="7"/><path d="M2.5 2.5H0.5v7h7v-2"/></svg>';
+    } else {
+      btn.title = "Maximizar";
+      btn.innerHTML = '<svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg>';
+    }
   }
 
   function toggleMaximize(w) {
@@ -142,7 +170,9 @@
         Object.assign(w.el.style, w.prevRect);
       }
     }
+    syncMaxButton(w);
     afterShow(w.app);
+    updateTaskbar();
   }
 
   function updateTaskbar() {
@@ -169,7 +199,7 @@
     grid.innerHTML = running
       .map(
         (w) => `<button class="tv-card" data-app="${w.app}">
-          <svg class="ic"><use href="#${APPS[w.app].icon}"/></svg>
+          ${appIcon(w.app, 40)}
           <span>${APPS[w.app].title}</span>
         </button>`
       )
@@ -204,7 +234,7 @@
   }
 
   // ------------------------------------------------------------------ //
-  // Configuração de cada janela
+  // Configuração de cada janela (alças de redimensionamento etc.)
   // ------------------------------------------------------------------ //
 
   function setupWindow(w) {
@@ -213,8 +243,8 @@
 
     titlebar.addEventListener("pointerdown", (ev) => {
       if (ev.target.closest("button")) return;
+      if (ev.button !== undefined && ev.button !== 0) return;
       focusWin(w);
-      if (w.maximized) return;
       startDrag(w, ev);
     });
 
@@ -234,20 +264,30 @@
       });
     }
 
-    const handle = el.querySelector(".win-resize");
-    if (handle) {
+    // uma alça para cada borda e canto (n, s, e, w, ne, nw, se, sw)
+    for (const dir of RESIZE_DIRS) {
+      const handle = document.createElement("div");
+      handle.className = `rz rz-${dir}`;
+      handle.dataset.dir = dir;
+      handle.title = "";
       handle.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== undefined && ev.button !== 0) return;
         ev.preventDefault();
         ev.stopPropagation();
-        startResize(w, ev);
+        if (w.maximized) return;
+        focusWin(w);
+        startResize(w, dir, ev);
       });
+      el.appendChild(handle);
     }
 
-    // botão correspondente na barra de tarefas
+    syncMaxButton(w);
+
+    // botão correspondente na barra de tarefas (somente ícone)
     const btn = document.createElement("button");
     btn.className = "task-btn";
     btn.title = APPS[w.app].title;
-    btn.innerHTML = `<svg class="ic"><use href="#${APPS[w.app].icon}"/></svg><span>${APPS[w.app].title}</span>`;
+    btn.innerHTML = `${appIcon(w.app, 26, "tb-img")}<span>${APPS[w.app].title}</span>`;
     btn.addEventListener("click", () => {
       if (w.el.hidden || w.minimized) {
         w.el.hidden = false;
@@ -275,80 +315,249 @@
   }
 
   // ------------------------------------------------------------------ //
-  // Arrastar e redimensionar
+  // Arrastar, encaixar (snap) e redimensionar
   // ------------------------------------------------------------------ //
+
+  function zoneRect(zone, area) {
+    const hw = Math.round(area.width / 2);
+    const hh = Math.round(area.height / 2);
+    switch (zone) {
+      case "max":
+        return { left: 0, top: 0, width: area.width, height: area.height };
+      case "left":
+        return { left: 0, top: 0, width: hw, height: area.height };
+      case "right":
+        return { left: hw, top: 0, width: area.width - hw, height: area.height };
+      case "tl":
+        return { left: 0, top: 0, width: hw, height: hh };
+      case "tr":
+        return { left: hw, top: 0, width: area.width - hw, height: hh };
+      case "bl":
+        return { left: 0, top: hh, width: hw, height: area.height - hh };
+      case "br":
+        return { left: hw, top: hh, width: area.width - hw, height: area.height - hh };
+      default:
+        return null;
+    }
+  }
+
+  function snapZoneAt(e, area) {
+    const relX = e.clientX - area.left;
+    const relY = e.clientY - area.top;
+    if (relY <= 6) {
+      if (relX <= 56) return "tl";
+      if (relX >= area.width - 56) return "tr";
+      return "max";
+    }
+    if (relX <= 6) return relY >= area.height - 56 ? "bl" : "left";
+    if (relX >= area.width - 6) return relY >= area.height - 56 ? "br" : "right";
+    return null;
+  }
+
+  function showSnapPreview(zone, area) {
+    if (!snapPreview) return;
+    const r = zoneRect(zone, area);
+    if (!r) {
+      hideSnapPreview();
+      return;
+    }
+    snapPreview.style.left = r.left + "px";
+    snapPreview.style.top = r.top + "px";
+    snapPreview.style.width = r.width + "px";
+    snapPreview.style.height = r.height + "px";
+    snapPreview.dataset.zone = zone;
+    snapPreview.classList.remove("hidden");
+  }
+
+  function hideSnapPreview() {
+    if (!snapPreview) return;
+    snapPreview.classList.add("hidden");
+    delete snapPreview.dataset.zone;
+  }
+
+  function applySnap(w, zone) {
+    const area = layerRect();
+    const r = zoneRect(zone, area);
+    if (!r) return;
+    if (zone === "max") {
+      if (!w.maximized) toggleMaximize(w);
+      return;
+    }
+    if (w.maximized) {
+      w.maximized = false;
+      w.el.classList.remove("maximized");
+      w.prevRect = null;
+      syncMaxButton(w);
+    }
+    w.el.style.left = r.left + "px";
+    w.el.style.top = r.top + "px";
+    w.el.style.width = r.width + "px";
+    w.el.style.height = r.height + "px";
+    saveGeometry(w.app, w.el);
+    afterShow(w.app);
+    updateTaskbar();
+  }
 
   function startDrag(w, ev) {
     const el = w.el;
     const area = layerRect();
     const rect = el.getBoundingClientRect();
-    const offX = ev.clientX - rect.left;
-    const offY = ev.clientY - rect.top;
-    el.setPointerCapture(ev.pointerId);
+    const startClientX = ev.clientX;
+    const startClientY = ev.clientY;
+    const ratioX = clamp((ev.clientX - rect.left) / Math.max(1, rect.width), 0.05, 0.95);
+    let offX = ev.clientX - rect.left;
+    let offY = ev.clientY - rect.top;
+    let moved = false;
+    let lastZone = null;
+    let pointerId = ev.pointerId;
+    let captureTarget = ev.currentTarget;
 
-    const move = (e) => {
-      const x = clamp(e.clientX - area.left - offX, -rect.width + 120, area.width - 120);
-      const y = clamp(e.clientY - area.top - offY, 0, area.height - 46);
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-    };
-    const up = () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      maybeSnap(w, area);
-      saveGeometry(w.app, el);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-  }
-
-  function maybeSnap(w, area) {
-    const rect = w.el.getBoundingClientRect();
-    const top = rect.top - area.top;
-    const left = rect.left - area.left;
-    const threshold = 10;
-    if (top <= threshold && !w.maximized) {
-      toggleMaximize(w);
-    } else if (left <= threshold) {
-      snapHalf(w, "left");
-    } else if (left + rect.width >= area.width - threshold) {
-      snapHalf(w, "right");
+    try {
+      if (captureTarget && captureTarget.setPointerCapture && pointerId != null) {
+        captureTarget.setPointerCapture(pointerId);
+      }
+    } catch (err) {
+      /* eventos sintéticos podem não ter captura */
     }
-  }
 
-  function snapHalf(w, side) {
-    const area = layerRect();
-    if (w.maximized) {
+    const restoreFromMaximized = (e) => {
+      const prev = w.prevRect || {};
+      const rw = clamp(parseFloat(prev.width) || 800, MIN_W, Math.max(MIN_W, area.width));
+      const rh = clamp(parseFloat(prev.height) || 560, MIN_H, Math.max(MIN_H, area.height));
       w.el.classList.remove("maximized");
       w.maximized = false;
-    }
-    w.el.style.top = "0px";
-    w.el.style.height = area.height + "px";
-    w.el.style.width = area.width / 2 + "px";
-    w.el.style.left = (side === "left" ? 0 : area.width / 2) + "px";
-    afterShow(w.app);
-  }
-
-  function startResize(w, ev) {
-    const el = w.el;
-    const startX = ev.clientX;
-    const startY = ev.clientY;
-    const startW = el.offsetWidth;
-    const startH = el.offsetHeight;
-    el.setPointerCapture(ev.pointerId);
+      w.prevRect = null;
+      const left = clamp(e.clientX - area.left - rw * ratioX, 0, Math.max(0, area.width - rw));
+      const top = clamp(e.clientY - area.top - 16, 0, Math.max(0, area.height - rh));
+      el.style.width = rw + "px";
+      el.style.height = rh + "px";
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      offX = e.clientX - (area.left + left);
+      offY = e.clientY - (area.top + top);
+      syncMaxButton(w);
+    };
 
     const move = (e) => {
-      el.style.width = Math.max(340, startW + e.clientX - startX) + "px";
-      el.style.height = Math.max(220, startH + e.clientY - startY) + "px";
+      if (!moved) {
+        if (Math.hypot(e.clientX - startClientX, e.clientY - startClientY) < 4) return;
+        moved = true;
+        document.body.classList.add("dragging");
+        if (w.maximized) restoreFromMaximized(e);
+      }
+      if (w.maximized) return;
+      const x = clamp(e.clientX - area.left - offX, -el.offsetWidth + 120, area.width - 120);
+      const y = clamp(e.clientY - area.top - offY, 0, Math.max(0, area.height - 32));
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      const zone = snapZoneAt(e, area);
+      if (zone !== lastZone) {
+        lastZone = zone;
+        if (zone) showSnapPreview(zone, area);
+        else hideSnapPreview();
+      }
     };
-    const up = () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
+
+    const finish = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("blur", finish);
+      document.body.classList.remove("dragging");
+      try {
+        if (captureTarget && captureTarget.releasePointerCapture && pointerId != null) {
+          captureTarget.releasePointerCapture(pointerId);
+        }
+      } catch (err) {
+        /* ignora */
+      }
+      hideSnapPreview();
+      if (moved) {
+        if (lastZone) applySnap(w, lastZone);
+        else saveGeometry(w.app, el);
+      }
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    window.addEventListener("blur", finish);
+  }
+
+  function startResize(w, dir, ev) {
+    const el = w.el;
+    const area = layerRect();
+    const startX = ev.clientX;
+    const startY = ev.clientY;
+    const startLeft = el.offsetLeft;
+    const startTop = el.offsetTop;
+    const startW = el.offsetWidth;
+    const startH = el.offsetHeight;
+    const hasE = dir.includes("e");
+    const hasW = dir.includes("w");
+    const hasS = dir.includes("s");
+    const hasN = dir.includes("n");
+    const pointerId = ev.pointerId;
+    const captureTarget = ev.currentTarget;
+
+    document.body.classList.add("resizing");
+    try {
+      if (captureTarget && captureTarget.setPointerCapture && pointerId != null) {
+        captureTarget.setPointerCapture(pointerId);
+      }
+    } catch (err) {
+      /* eventos sintéticos podem não ter captura */
+    }
+
+    const move = (e) => {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      let left = startLeft;
+      let top = startTop;
+      let width = startW;
+      let height = startH;
+
+      if (hasE) width = clamp(startW + dx, MIN_W, Math.max(MIN_W, area.width - startLeft));
+      if (hasS) height = clamp(startH + dy, MIN_H, Math.max(MIN_H, area.height - startTop));
+      if (hasW) {
+        const right = startLeft + startW;
+        left = clamp(startLeft + dx, 0, Math.max(0, right - MIN_W));
+        width = right - left;
+      }
+      if (hasN) {
+        const bottom = startTop + startH;
+        top = clamp(startTop + dy, 0, Math.max(0, bottom - MIN_H));
+        height = bottom - top;
+      }
+
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      el.style.width = width + "px";
+      el.style.height = height + "px";
+    };
+
+    const finish = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("blur", finish);
+      document.body.classList.remove("resizing");
+      try {
+        if (captureTarget && captureTarget.releasePointerCapture && pointerId != null) {
+          captureTarget.releasePointerCapture(pointerId);
+        }
+      } catch (err) {
+        /* ignora */
+      }
       saveGeometry(w.app, el);
       afterShow(w.app);
     };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    window.addEventListener("blur", finish);
   }
 
   // ------------------------------------------------------------------ //
@@ -409,7 +618,10 @@
     }
   }
 
-  startBtn.addEventListener("click", () => toggleStart());
+  startBtn.addEventListener("click", () => {
+    if (window.AdexFlyouts && window.AdexFlyouts.closeAll) window.AdexFlyouts.closeAll();
+    toggleStart();
+  });
 
   document.addEventListener("pointerdown", (ev) => {
     if (startMenu.classList.contains("hidden")) return;
@@ -417,13 +629,6 @@
     if (startBtn.contains(ev.target) || searchInput === ev.target) return;
     toggleStart(false);
   });
-
-  for (const btn of document.querySelectorAll(".start-app")) {
-    btn.addEventListener("click", () => {
-      openApp(btn.dataset.app);
-      toggleStart(false);
-    });
-  }
 
   async function resolvePlacePath(id) {
     if (window.AdexFiles && window.AdexFiles.places.length) {
@@ -440,11 +645,31 @@
     return null;
   }
 
+  async function openPlace(id) {
+    openApp("files");
+    const path = await resolvePlacePath(id);
+    if (!path || !window.AdexFiles) return;
+    try {
+      if (window.AdexFiles.ready) await window.AdexFiles.ready;
+      await window.AdexFiles.navigate(path);
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  for (const btn of document.querySelectorAll(".start-app")) {
+    btn.addEventListener("click", () => {
+      toggleStart(false);
+      if (btn.dataset.place) openPlace(btn.dataset.place);
+      else openApp(btn.dataset.app);
+    });
+  }
+
   for (const btn of startMenu.querySelectorAll(".rail-btn[data-rail]")) {
     btn.addEventListener("click", async () => {
       const rail = btn.dataset.rail;
       if (rail === "power") {
-        window.anymousdex.window.close();
+        if (window.AdexFlyouts) window.AdexFlyouts.togglePowerMenu(btn);
         return;
       }
       if (rail === "settings") {
@@ -454,21 +679,17 @@
       }
       if (rail === "documents" || rail === "pictures") {
         toggleStart(false);
-        openApp("files");
-        const path = await resolvePlacePath(rail);
-        if (path && window.AdexFiles) window.AdexFiles.navigate(path);
+        openPlace(rail);
       }
     });
   }
 
   const startUser = $("start-user");
   if (startUser) {
-    startUser.addEventListener("click", async () => {
-      try {
-        const info = await window.anymousdex.stats.staticInfo();
-        if (info && info.hostname) startUser.title = `${info.hostname} · ${info.distro || ""}`;
-      } catch (err) {
-        /* ignora */
+    startUser.addEventListener("click", () => {
+      if (window.AdexFlyouts && window.AdexFlyouts.toggleUserMenu) {
+        window.AdexFlyouts.toggleUserMenu(startUser);
+        return;
       }
       toggleStart(false);
       openApp("settings");
@@ -501,14 +722,19 @@
   // Ícones da área de trabalho
   // ------------------------------------------------------------------ //
 
+  function openDeskIcon(icon) {
+    if (icon.dataset.place) openPlace(icon.dataset.place);
+    else openApp(icon.dataset.app);
+  }
+
   for (const icon of document.querySelectorAll(".desk-icon")) {
     icon.addEventListener("click", () => {
       document.querySelectorAll(".desk-icon.selected").forEach((i) => i.classList.remove("selected"));
       icon.classList.add("selected");
     });
-    icon.addEventListener("dblclick", () => openApp(icon.dataset.app));
+    icon.addEventListener("dblclick", () => openDeskIcon(icon));
     icon.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") openApp(icon.dataset.app);
+      if (ev.key === "Enter") openDeskIcon(icon);
     });
   }
 
@@ -531,7 +757,7 @@
     switcher.innerHTML = switcherList
       .map(
         (w, i) => `<div class="alt-tab-item ${i === switcherIndex ? "active" : ""}">
-          <svg class="ic"><use href="#${APPS[w.app].icon}"/></svg>
+          ${appIcon(w.app, 28)}
           <span>${APPS[w.app].title}</span>
         </div>`
       )
@@ -561,26 +787,39 @@
     }
   }
 
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Tab" && ev.altKey) {
-      ev.preventDefault();
-      if (!switcher) {
-        openSwitcher();
-      } else {
-        switcherIndex = (switcherIndex + (ev.shiftKey ? -1 : 1) + switcherList.length) % switcherList.length;
-        renderSwitcher();
+  // Captura antes do terminal (xterm) para atalhos globais funcionarem mesmo com o foco nele.
+  document.addEventListener(
+    "keydown",
+    (ev) => {
+      if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
+      if (ev.key === "Tab" && ev.altKey) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!switcher) {
+          openSwitcher();
+        } else {
+          switcherIndex = (switcherIndex + (ev.shiftKey ? -1 : 1) + switcherList.length) % switcherList.length;
+          renderSwitcher();
+        }
+      } else if (ev.key === "F4" && ev.altKey) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (activeApp) closeApp(activeApp);
+      } else if (ev.key === "Meta" && !ev.repeat) {
+        if (ev.altKey || ev.ctrlKey) return;
+        toggleStart();
+      } else if (ev.key === "Escape" && switcher) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeSwitcher(false);
+      } else if (ev.key === "Escape" && $("task-view-overlay")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleTaskView(false);
       }
-    } else if (ev.key === "F4" && ev.altKey) {
-      ev.preventDefault();
-      if (activeApp) closeApp(activeApp);
-    } else if (ev.key === "Meta" && !ev.repeat) {
-      toggleStart();
-    } else if (ev.key === "Escape" && switcher) {
-      closeSwitcher(false);
-    } else if (ev.key === "Escape" && $("task-view-overlay")) {
-      toggleTaskView(false);
-    }
-  });
+    },
+    true
+  );
 
   document.addEventListener("keyup", (ev) => {
     if (ev.key === "Alt" && switcher) closeSwitcher(true);
@@ -597,6 +836,7 @@
 
   const CTX_ITEMS = [
     { label: "Abrir Explorador de Arquivos", icon: "icon-files", run: () => openApp("files") },
+    { label: "Abrir Lixeira", icon: "icon-trash", run: () => openPlace("trash") },
     { label: "Novo terminal", icon: "icon-terminal", run: () => { openApp("terminal"); window.AdexTerm.newTab(); } },
     { label: "Abrir navegador", icon: "icon-browser", run: () => openApp("browser") },
     { label: "Abrir editor", icon: "icon-editor", run: () => openApp("editor") },
@@ -605,6 +845,7 @@
     { label: "Exibir tarefas", icon: "icon-tasks", run: () => toggleTaskView(true) },
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
+    { label: "Bloquear tela", icon: "icon-lock", run: () => window.AdexFlyouts && window.AdexFlyouts.lock() },
     { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
   ];
 
@@ -636,6 +877,10 @@
       ev.target.closest("#taskbar") ||
       ev.target.closest("#start-menu") ||
       ev.target.closest("#settings-overlay") ||
+      ev.target.closest(".flyout-panel") ||
+      ev.target.closest(".flyout-menu") ||
+      ev.target.closest("#toast-stack") ||
+      ev.target.closest("#lock-screen") ||
       ev.target.closest("#ctx-menu") ||
       ev.target.closest("#desktop-ctx")
     ) {
@@ -671,8 +916,18 @@
 
   window.AdexDesktop = {
     openApp,
+    openPlace,
     closeApp,
     minimizeApp,
+    toggleMaximize: (app) => {
+      const w = wins.get(app);
+      if (w) toggleMaximize(w);
+    },
+    snapWindow: (app, zone) => {
+      const w = wins.get(app);
+      if (w) applySnap(w, zone);
+    },
+    getWindow: (app) => wins.get(app) || null,
     focusApp: (app) => {
       const w = wins.get(app);
       if (w) focusWin(w);

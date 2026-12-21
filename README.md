@@ -1,10 +1,29 @@
 # AnymousDEX
 
 Ambiente de trabalho para desktop Linux (Electron) inspirado no **Windows 10**:
-janelas arrastáveis, barra de tarefas com busca, menu iniciar com tiles, widgets
-na área de trabalho e um conjunto de apps que funcionam de verdade.
+janelas arrastáveis e redimensionáveis, barra de tarefas com busca, menu iniciar
+com tiles, central de ações, widgets na área de trabalho e um conjunto de apps
+que funcionam de verdade.
+
+## Capturas
+
+| Área de trabalho | Menu Iniciar |
+| --- | --- |
+| ![Área de trabalho](docs/desktop.jpg) | ![Menu Iniciar](docs/menu-iniciar.jpg) |
+
+| Central de Ações |
+| --- |
+| ![Central de Ações](docs/central-de-acoes.jpg) |
 
 ## O que tem
+
+**Visual**
+- Tema **escuro como padrão** (estilo Windows 10 dark), com 4 temas planos:
+  Escuro (padrão), Claro, Nord e Sakura
+- **Ícones do Windows 10**: subconjunto do tema de ícones Windows 10 para Linux
+  do [B00merang Project](https://github.com/B00merang-Artwork/Windows-10),
+  embutido em `assets/icons/win10/` (créditos em `assets/icons/win10/README.md`)
+- Cantos retos, azul de destaque `#0078d4`, papel de parede Hero do Windows 10
 
 **Área de trabalho**
 - Ícones de atalho (duplo clique abre; Enter também)
@@ -14,16 +33,31 @@ na área de trabalho e um conjunto de apps que funcionam de verdade.
 - Tela de boot estilo Windows 10
 
 **Barra de tarefas + menu iniciar**
-- Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos com rótulo
-  e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
+- Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos **só com ícone**
+  (sem nomes) e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
+- Bandeja clicável: rede abre a Central de Ações, volume silencia/ativa o som,
+  escudo abre as Configurações, energia abre Suspender/Desligar/Reiniciar
 - Menu iniciar: trilho lateral (Documentos, Imagens, Configurações, Desligar),
-  lista de apps e **tiles coloridos**
+  lista de apps e **tiles coloridos** (tile do calendário ao vivo com dia e mês)
+- Menu do usuário (iniciais, Configurações, Bloquear, Sair)
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
+
+**Central de Ações, calendário e notificações**
+- Central de Ações com Wi-Fi, Bluetooth, Modo avião, Ponto de acesso, Localização e
+  Luz noturna; notificações com botão de limpar tudo e contador (badge) no sino
+- Luz noturna aplica uma camada quente na tela; modo avião desliga Wi-Fi/Bluetooth
+- Calendário completo (42 dias, mês anterior/próximo, dia atual, eventos e "Hoje")
+- Toasts de confirmação (volume, lixeira, modo avião etc.)
+
+**Tela de bloqueio**
+- `Ctrl+Alt+L` ou `Meta+L` bloqueia; relógio e data grandes; clique mostra o login,
+  digitar a senha e Enter (ou seta →) desbloqueia
+- Atalhos são ignorados enquanto bloqueado
 
 **Explorador de Arquivos**
 - Navegação com histórico (voltar/avançar/acima), barra de endereço editável e barra lateral de locais
 - Ordenação por nome, data, tipo e tamanho; busca por nome; itens ocultos
-- Nova pasta, renomear (F2), mover para a Lixeira (Delete), abrir no Editor ou no Visualizador de imagens
+- Nova pasta, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 
 **Terminal**
@@ -43,10 +77,11 @@ na área de trabalho e um conjunto de apps que funcionam de verdade.
 - Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede e top processos
 - Calculadora, Calendário, Notas (salvamento automático) e Visualizador de imagens
 
-**Visual**
-- 4 temas planos: Claro (padrão, azul Windows), Escuro, Nord e Sakura
-- Janelas com controles clássicos (minimizar/maximizar/fechar), arrastar, redimensionar,
-  encaixe nas bordas, maximizar no topo, `Alt+Tab` e `Alt+F4`
+**Janelas**
+- Arrastar, **redimensionar pelas 8 bordas/cantos com o cursor certo** (`ns/ew/nesw/nwse-resize`),
+  tamanho mínimo respeitado e geometria salva
+- Encaixe nas bordas, maximizar no topo (ou duplo clique), restaurar,
+  `Alt+Tab` (com ícones), `Alt+F4`, `F11` tela cheia
 
 ## Rodar
 
@@ -78,30 +113,36 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Ctrl+K` | Buscar apps na barra de tarefas |
 | `Ctrl+Shift+T` | novo terminal |
 | `Ctrl+Shift+W` | fechar aba do terminal |
+| `Super` (Meta) | abrir/fechar o menu iniciar |
+| `Ctrl+Alt+L` / `Meta+L` | bloquear a tela |
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
 | `F11` | tela cheia |
-| `Esc` | fechar configurações |
+| `Esc` | fechar flyouts, menu iniciar, Exibir Tarefas e Configurações |
 
 ## Estrutura
 
 ```
-main.js              processo principal (janela, PTY, telemetria, arquivos, diálogos)
-preload.js           ponte segura (contextBridge) entre main e renderer
-src/index.html       layout da interface
-src/css/themes.css   paletas dos 4 temas
-src/css/base.css     estilo geral (janelas, barra de tarefas, menu iniciar, apps)
-src/js/themes.js     temas do app + temas do xterm
-src/js/wallpapers.js papéis de parede SVG embutidos
-src/js/settings.js   configurações persistentes (localStorage)
-src/js/terminal.js   abas e instâncias do terminal
-src/js/telemetry.js  painéis de CPU/RAM/rede/processos
-src/js/files.js      Explorador de Arquivos
-src/js/widgets.js    widgets da área de trabalho
-src/js/browser.js    navegador embutido
-src/js/editor.js     editor de texto
-src/js/desktop.js    gerenciador de janelas, barra de tarefas, menu iniciar
-src/js/app.js        relógio, temas, configurações, atalhos, splash
-assets/anymousdex.svg    ícone do app
+main.js                    processo principal (janela, PTY, telemetria, arquivos, diálogos)
+preload.js                 ponte segura (contextBridge) entre main e renderer
+src/index.html             layout da interface (sprite SVG + ícones do tema)
+src/css/themes.css         paletas dos 4 temas (escuro padrão)
+src/css/base.css           estilo geral (janelas, barra de tarefas, menu iniciar, apps)
+src/js/icons.js            carrega os ícones do tema Windows 10 (AdexIcons)
+src/js/icons-data.js       manifesto de ícones por tamanho (gerado do assets)
+src/js/themes.js           temas do app + temas do xterm
+src/js/wallpapers.js       papéis de parede SVG embutidos
+src/js/settings.js         configurações persistentes (localStorage)
+src/js/terminal.js         abas e instâncias do terminal
+src/js/telemetry.js        painéis de CPU/RAM/rede/processos
+src/js/files.js            Explorador de Arquivos
+src/js/widgets.js          widgets da área de trabalho
+src/js/browser.js          navegador embutido
+src/js/editor.js           editor de texto
+src/js/desktop.js          gerenciador de janelas, barra de tarefas, menu iniciar
+src/js/flyouts.js          Central de Ações, calendário, bandeja, poder, usuário, tela de bloqueio
+src/js/app.js              relógio, temas, configurações, atalhos, splash
+assets/anymousdex.svg      ícone do app
+assets/icons/win10/        ícones do tema Windows 10 para Linux (ver README local)
 ```
 
 ## Menu de aplicativos
@@ -110,6 +151,12 @@ Instalado em:
 - `~/.local/bin/anymousdex` - launcher
 - `~/.local/share/applications/anymousdex.desktop` - entrada do menu
 - `~/.local/share/icons/hicolor/scalable/apps/anymousdex.svg` - ícone
+
+## Créditos
+
+- Ícones: [B00merang-Artwork/Windows-10](https://github.com/B00merang-Artwork/Windows-10)
+  (B00merang Project) - subconjunto usado na interface, detalhes em
+  `assets/icons/win10/README.md`.
 
 ## Licença
 

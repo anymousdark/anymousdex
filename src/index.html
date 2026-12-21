@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="daylight">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
@@ -13,58 +13,281 @@
 <body>
   <!-- sprite de ícones (coloridos, estilo Windows 10) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-    <symbol id="icon-start" viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h9.2v9.2H2zM12.8 2H22v9.2h-9.2zM2 12.8h9.2V22H2zM12.8 12.8H22V22h-9.2z"/></symbol>
-    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="11" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 5h13a1.5 1.5 0 0 1 1.5 1.5v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="icon-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.8 7.8 0 0 1 11 0M9.3 16a3.8 3.8 0 0 1 5.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></symbol>
+    <defs>
+      <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa9f5"/><stop offset="1" stop-color="#0a62bd"/></linearGradient>
+      <linearGradient id="g-blue-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8be0"/><stop offset="1" stop-color="#1258a8"/></linearGradient>
+      <linearGradient id="g-folder-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a81e"/><stop offset="1" stop-color="#cf8200"/></linearGradient>
+      <linearGradient id="g-folder-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+      <linearGradient id="g-slate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48586e"/><stop offset="1" stop-color="#25303f"/></linearGradient>
+      <linearGradient id="g-window" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e394b"/><stop offset="1" stop-color="#161c26"/></linearGradient>
+      <linearGradient id="g-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f5ff"/><stop offset="1" stop-color="#b9dcfb"/></linearGradient>
+      <linearGradient id="g-yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#ffbe2e"/></linearGradient>
+      <linearGradient id="g-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7fe8"/><stop offset="1" stop-color="#493cb5"/></linearGradient>
+      <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04552"/><stop offset="1" stop-color="#c50f1f"/></linearGradient>
+      <linearGradient id="g-gray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eef6"/><stop offset="1" stop-color="#9fb2c6"/></linearGradient>
+      <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc36f"/><stop offset="1" stop-color="#16833c"/></linearGradient>
+      <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e2f4ff"/></linearGradient>
+      <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b24a"/><stop offset="1" stop-color="#cf7c16"/></linearGradient>
+      <linearGradient id="g-magenta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e060cf"/><stop offset="1" stop-color="#a42a97"/></linearGradient>
+      <linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0c0"/><stop offset="1" stop-color="#0c8a80"/></linearGradient>
+    </defs>
+
+    <!-- barra de tarefas / sistema -->
+    <symbol id="icon-start" viewBox="0 0 24 24"><path fill="currentColor" d="M2 2.2h9.2v9.2H2zM12.8 2.2H22v9.2h-9.2zM2 12.8h9.2V22H2zM12.8 12.8H22V22h-9.2z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2l5.3 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="11.5" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.2 4.8h12.6a1.7 1.7 0 0 1 1.7 1.7v8.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M6.2 14.6L12 9.2l5.8 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-wifi" viewBox="0 0 24 24"><path d="M3.4 9.4a12.2 12.2 0 0 1 17.2 0M6.5 12.8a7.8 7.8 0 0 1 11 0M9.3 16a3.9 3.9 0 0 1 5.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.35" fill="currentColor"/></symbol>
+    <symbol id="icon-wifi-off" viewBox="0 0 24 24"><path d="M3.4 9.4a12.2 12.2 0 0 1 5.2-2.9M10.9 4.9a12.2 12.2 0 0 1 9.7 4.5M6.5 12.8a7.8 7.8 0 0 1 2.1-1.6M11.7 10a7.8 7.8 0 0 1 5.8 2.8M9.3 16a3.9 3.9 0 0 1 5.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.35" fill="currentColor"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.5a7.7 7.7 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-volume-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="icon-sleep" viewBox="0 0 24 24"><path d="M19.5 14.8A8 8 0 0 1 9.2 4.5 8 8 0 1 0 19.5 14.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 4.5h4l-4 4.5h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v4L4.5 16v1h15v-1l-2-3.5v-4A5.5 5.5 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 19.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="17" rx="2" fill="#1c1c1c" stroke="#8c8c8c" stroke-width=".8"/><path d="M6 9l3.6 3L6 15" fill="none" stroke="#f5f5f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15.4h5" fill="none" stroke="#4cc2ff" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="icon-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0f6cbd"/><ellipse cx="12" cy="12" rx="4.4" ry="10" fill="none" stroke="#9fd7ff" stroke-width="1.3"/><path d="M2.2 9h19.6M2.2 15h19.6" fill="none" stroke="#9fd7ff" stroke-width="1.3"/><circle cx="17.2" cy="7" r="2.4" fill="#5fd0a8"/></symbol>
-    <symbol id="icon-editor" viewBox="0 0 24 24"><rect x="4" y="2.5" width="14" height="19" rx="1.6" fill="#2b7cd3"/><rect x="6.8" y="6.4" width="8.4" height="1.5" rx=".5" fill="#cfe6ff"/><rect x="6.8" y="10" width="8.4" height="1.5" rx=".5" fill="#cfe6ff"/><rect x="6.8" y="13.6" width="5.6" height="1.5" rx=".5" fill="#cfe6ff"/><path d="M14.6 18.4l5.6-5.6 2.1 2.1-5.6 5.6-2.9.8z" fill="#ffc83d"/><path d="M19.2 13.8l2.1 2.1" fill="none" stroke="#c58f17" stroke-width=".8"/></symbol>
-    <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="13.5" rx="1.6" fill="#3b5b7a"/><rect x="3.6" y="5.1" width="16.8" height="10.3" rx=".6" fill="#eaf4ff"/><path d="M5.4 12.2l2.8-3 2.4 2.4 3-3.4 2.6 2.4" fill="none" stroke="#0078d4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="17.6" width="6" height="2" fill="#4b5a66"/><rect x="6.5" y="19.6" width="11" height="1.6" rx=".8" fill="#4b5a66"/></symbol>
-    <symbol id="icon-files" viewBox="0 0 24 24"><path fill="#e6a100" d="M2 6.2A1.7 1.7 0 0 1 3.7 4.5h5.1l2.1 2.4h9.4A1.7 1.7 0 0 1 22 8.6v9.7a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.3z"/><path fill="#ffc83d" d="M2 9.3h20v8.6a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 17.9z"/><path fill="#ffe08a" d="M2 9.3h20v1.5H2z"/></symbol>
-    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="#4a6b8c" stroke-width="2.4"/><path d="M12 2.5v3.6M12 17.9v3.6M2.5 12h3.6M17.9 12h3.6M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M18.7 5.3l-2.5 2.5M7.8 16.2l-2.5 2.5" fill="none" stroke="#4a6b8c" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#4a6b8c"/></symbol>
-    <symbol id="icon-calc" viewBox="0 0 24 24"><rect x="4.5" y="2" width="15" height="20" rx="1.8" fill="#5c6b7a"/><rect x="6.8" y="4.4" width="10.4" height="4" rx=".6" fill="#d6e6f5"/><g fill="#eef2f6"><rect x="6.8" y="10.2" width="2.7" height="2.4" rx=".4"/><rect x="10.65" y="10.2" width="2.7" height="2.4" rx=".4"/><rect x="14.5" y="10.2" width="2.7" height="2.4" rx=".4"/><rect x="6.8" y="13.8" width="2.7" height="2.4" rx=".4"/><rect x="10.65" y="13.8" width="2.7" height="2.4" rx=".4"/><rect x="14.5" y="13.8" width="2.7" height="2.4" rx=".4"/><rect x="6.8" y="17.4" width="2.7" height="2.4" rx=".4"/><rect x="10.65" y="17.4" width="2.7" height="2.4" rx=".4"/></g><rect x="14.5" y="17.4" width="2.7" height="2.4" rx=".4" fill="#4cc2ff"/></symbol>
-    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="18" rx="1.8" fill="#ffffff" stroke="#b9b9b9" stroke-width=".9"/><path d="M3 5.3A1.8 1.8 0 0 1 4.8 3.5h14.4A1.8 1.8 0 0 1 21 5.3v4.2H3z" fill="#e81123"/><g fill="#3b6ea5"><rect x="6.5" y="12" width="2.8" height="2"/><rect x="10.6" y="12" width="2.8" height="2"/><rect x="14.7" y="12" width="2.8" height="2"/><rect x="6.5" y="15.6" width="2.8" height="2"/><rect x="10.6" y="15.6" width="2.8" height="2"/></g><rect x="14.7" y="15.6" width="2.8" height="2" fill="#e81123"/></symbol>
-    <symbol id="icon-notes" viewBox="0 0 24 24"><path d="M4 2.5h16v13.2L14.7 21H4z" fill="#ffc83d"/><path d="M14.7 21v-5.3H20z" fill="#e0a51f"/><path d="M7 7.5h10M7 11h10M7 14.5h6" fill="none" stroke="#8a6a12" stroke-width="1.3" stroke-linecap="round"/></symbol>
-    <symbol id="icon-images" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1.8" fill="#5b4b8a"/><rect x="4.1" y="5.6" width="15.8" height="12.8" fill="#bfe3ff"/><circle cx="8.4" cy="9.4" r="1.6" fill="#ffb900"/><path d="M4.1 18.4l5-6 3 3 2.6-2.8 5.2 5.8z" fill="#3f8f4f"/></symbol>
+    <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M19.8 12a7.8 7.8 0 1 1-2.3-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.8 4.2v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-night" viewBox="0 0 24 24"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z" fill="currentColor"/><circle cx="17.2" cy="5.4" r="1" fill="currentColor"/><circle cx="20.2" cy="8.2" r=".7" fill="currentColor"/></symbol>
+    <symbol id="icon-bluetooth" viewBox="0 0 24 24"><path d="M6.5 7.5L17 16.5 12 21V3l5 4.5L6.5 16.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-plane" viewBox="0 0 24 24"><path d="M21.2 15.6v-2.1l-7.7-4.8V3.4a1.5 1.5 0 0 0-3 0v5.3L2.8 13.5v2.1l7.7-2.3v5.4l-2.1 1.6v1.6l3.6-1 3.6 1v-1.6l-2.1-1.6v-5.4z" fill="currentColor"/></symbol>
+    <symbol id="icon-hotspot" viewBox="0 0 24 24"><circle cx="12" cy="10.2" r="2" fill="currentColor"/><path d="M8.6 6.8a5 5 0 0 0 0 6.8M15.4 6.8a5 5 0 0 1 0 6.8M5.9 4.1a9 9 0 0 0 0 12.2M18.1 4.1a9 9 0 0 1 0 12.2M12 12.2V20M9.2 20.6h5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24"><path d="M12 2.6a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12.3 6.5 12.3s6.5-7.4 6.5-12.3A6.5 6.5 0 0 0 12 2.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="9.1" r="2.3" fill="currentColor"/></symbol>
+    <symbol id="icon-accessibility" viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="1.9" fill="currentColor"/><path d="M4.8 8.4c4.8 1.4 9.6 1.4 14.4 0M12 9.2v4.9M12 14.1l-3.6 6.4M12 14.1l3.6 6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-project" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 20.5h5M12 17v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 13.8a3.7 3.7 0 0 1 3.7 3.7M6 10.3a7.2 7.2 0 0 1 7.2 7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/><path d="M8 10V7.4a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="14.6" r="1.7" fill="#202020"/><rect x="11.2" y="15.2" width="1.6" height="3.2" rx=".6" fill="#202020"/></symbol>
+    <symbol id="icon-signout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 12h10M15.5 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.4 2.4 4.5-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+    <!-- apps -->
+    <symbol id="icon-terminal" viewBox="0 0 24 24">
+      <rect x="2" y="3.2" width="20" height="17.6" rx="2.2" fill="url(#g-window)"/>
+      <path d="M2 5.4A2.2 2.2 0 0 1 4.2 3.2h15.6A2.2 2.2 0 0 1 22 5.4v1.8H2z" fill="#3a465a"/>
+      <rect x="4.2" y="4.5" width="3" height="1" rx=".5" fill="#5b6a80"/>
+      <path d="M5.6 10.2l3.4 2.9-3.4 2.9" fill="none" stroke="#f5f8fc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 16.2h5.4" fill="none" stroke="#4cc2ff" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-browser" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-blue)"/>
+      <ellipse cx="12" cy="12" rx="4.3" ry="9.6" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"/>
+      <path d="M2.6 9.2h18.8M2.6 14.8h18.8" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"/>
+      <path d="M12 2.4a9.6 9.6 0 0 1 8.6 5.4c-2.4-1.6-5.4-2.4-8.6-2.4-3.4 0-6.5.9-8.8 2.6A9.6 9.6 0 0 1 12 2.4z" fill="#ffffff" fill-opacity=".2"/>
+    </symbol>
+    <symbol id="icon-editor" viewBox="0 0 24 24">
+      <rect x="4" y="2.2" width="15.2" height="19.6" rx="2" fill="url(#g-blue-deep)"/>
+      <rect x="6.2" y="4.6" width="10.6" height="14.2" rx="1" fill="#fbfdff"/>
+      <rect x="7.6" y="7" width="7.8" height="1.3" rx=".65" fill="#9cc9f0"/>
+      <rect x="7.6" y="10" width="7.8" height="1.3" rx=".65" fill="#9cc9f0"/>
+      <rect x="7.6" y="13" width="5.2" height="1.3" rx=".65" fill="#b9d8f5"/>
+      <g transform="rotate(45 17 13)">
+        <rect x="15.4" y="5.6" width="3.2" height="11.4" rx=".6" fill="#ffc83d"/>
+        <rect x="15.4" y="5.6" width="3.2" height="2.6" rx=".6" fill="#f28a1a"/>
+        <path d="M15.4 17l1.6 4.4 1.6-4.4z" fill="#f0cfa0"/>
+        <path d="M16.4 19.9l.6 1.5.6-1.5z" fill="#333333"/>
+      </g>
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24">
+      <rect x="2" y="3.4" width="20" height="13.6" rx="1.8" fill="url(#g-slate)"/>
+      <rect x="3.7" y="5.1" width="16.6" height="10.2" rx=".7" fill="url(#g-screen)"/>
+      <path d="M5.2 14.2l2.8-3.3 2.4 2.3 3.2-3.8 2.8 2.6 1.4-1.5v3.7z" fill="#2b88d8" opacity=".8"/>
+      <path d="M5.2 14.2l2.8-3.3 2.4 2.3 3.2-3.8 2.8 2.6 1.4-1.5" fill="none" stroke="#0b5cab" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="9.2" y="17" width="5.6" height="2.2" fill="#34465c"/>
+      <rect x="6.4" y="19.2" width="11.2" height="1.8" rx=".9" fill="#34465c"/>
+    </symbol>
+    <symbol id="icon-files" viewBox="0 0 24 24">
+      <path d="M2 6.3A1.8 1.8 0 0 1 3.8 4.5h5l2.1 2.3h9.3A1.8 1.8 0 0 1 22 8.6v1.1H2z" fill="url(#g-folder-back)"/>
+      <path d="M2 9.2h20v9.3a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 18.5z" fill="url(#g-folder-front)"/>
+      <path d="M2 9.2h20v1.3H2z" fill="#ffe391" opacity=".85"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <g fill="url(#g-blue)">
+        <rect x="10.5" y="1.8" width="3" height="5" rx="1"/>
+        <rect x="10.5" y="17.2" width="3" height="5" rx="1"/>
+        <rect x="1.8" y="10.5" width="5" height="3" rx="1"/>
+        <rect x="17.2" y="10.5" width="5" height="3" rx="1"/>
+        <rect x="10.5" y="1.8" width="3" height="5" rx="1" transform="rotate(45 12 12)"/>
+        <rect x="10.5" y="17.2" width="3" height="5" rx="1" transform="rotate(45 12 12)"/>
+        <rect x="1.8" y="10.5" width="5" height="3" rx="1" transform="rotate(45 12 12)"/>
+        <rect x="17.2" y="10.5" width="5" height="3" rx="1" transform="rotate(45 12 12)"/>
+      </g>
+      <circle cx="12" cy="12" r="6.6" fill="url(#g-blue)"/>
+      <circle cx="12" cy="12" r="3.6" fill="#123a63"/>
+      <circle cx="12" cy="12" r="1.7" fill="#eaf6ff"/>
+    </symbol>
+    <symbol id="icon-calc" viewBox="0 0 24 24">
+      <rect x="4.2" y="1.8" width="15.6" height="20.4" rx="2.2" fill="url(#g-slate)"/>
+      <rect x="6.4" y="4.2" width="11.2" height="4.4" rx=".8" fill="url(#g-screen)"/>
+      <g fill="#e8eef6">
+        <rect x="6.4" y="10.4" width="3" height="2.6" rx=".5"/>
+        <rect x="10.5" y="10.4" width="3" height="2.6" rx=".5"/>
+        <rect x="6.4" y="14.2" width="3" height="2.6" rx=".5"/>
+        <rect x="10.5" y="14.2" width="3" height="2.6" rx=".5"/>
+        <rect x="6.4" y="18" width="3" height="2.6" rx=".5"/>
+        <rect x="10.5" y="18" width="3" height="2.6" rx=".5"/>
+      </g>
+      <rect x="14.6" y="10.4" width="3" height="2.6" rx=".5" fill="#a6e1ff"/>
+      <rect x="14.6" y="14.2" width="3" height="2.6" rx=".5" fill="#a6e1ff"/>
+      <rect x="14.6" y="18" width="3" height="2.6" rx=".5" fill="#4cc2ff"/>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="3.6" width="18" height="17.6" rx="1.8" fill="#ffffff" stroke="#c8d2dc" stroke-width=".8"/>
+      <path d="M3 5.4A1.8 1.8 0 0 1 4.8 3.6h14.4A1.8 1.8 0 0 1 21 5.4v3.8H3z" fill="url(#g-red)"/>
+      <rect x="7" y="1.9" width="1.8" height="4.2" rx=".9" fill="#8fa0b3"/>
+      <rect x="15.2" y="1.9" width="1.8" height="4.2" rx=".9" fill="#8fa0b3"/>
+      <g fill="#3b6ea5">
+        <rect x="6.2" y="11.6" width="2.9" height="2.1" rx=".3"/>
+        <rect x="10.55" y="11.6" width="2.9" height="2.1" rx=".3"/>
+        <rect x="14.9" y="11.6" width="2.9" height="2.1" rx=".3"/>
+        <rect x="6.2" y="15.2" width="2.9" height="2.1" rx=".3"/>
+        <rect x="10.55" y="15.2" width="2.9" height="2.1" rx=".3"/>
+      </g>
+      <rect x="14.9" y="15.2" width="2.9" height="2.1" rx=".3" fill="#e81123"/>
+    </symbol>
+    <symbol id="icon-notes" viewBox="0 0 24 24">
+      <path d="M4.2 2.6h15.6v12.6l-6 6.2H4.2z" fill="url(#g-yellow)"/>
+      <path d="M19.8 15.2l-6 6.2v-4.4a1.8 1.8 0 0 1 1.8-1.8z" fill="#e59a00"/>
+      <path d="M7.4 7.2h9.2M7.4 10.4h9.2M7.4 13.6h5.8" fill="none" stroke="#8a6210" stroke-width="1.3" stroke-linecap="round"/>
+      <rect x="4.2" y="2.6" width="15.6" height="2" rx="1" fill="#ffe89a"/>
+    </symbol>
+    <symbol id="icon-images" viewBox="0 0 24 24">
+      <rect x="2.4" y="3.6" width="19.2" height="16.8" rx="2" fill="url(#g-purple)"/>
+      <rect x="4.2" y="5.4" width="15.6" height="13.2" rx=".9" fill="url(#g-sky)"/>
+      <circle cx="8.4" cy="9.3" r="1.7" fill="#ffc83d"/>
+      <path d="M4.2 18.6l4.6-5.8 3.2 3.2 2.8-3.4 5 6z" fill="#2f9e6b"/>
+      <path d="M9.6 18.6l3.4-4.3 2.2 2.2 1.7-1.9 2.9 4z" fill="#1c7a50"/>
+    </symbol>
+    <symbol id="icon-pc" viewBox="0 0 24 24">
+      <rect x="2" y="3.6" width="20" height="13.2" rx="1.8" fill="url(#g-slate)"/>
+      <rect x="3.7" y="5.3" width="16.6" height="9.8" rx=".6" fill="url(#g-blue)"/>
+      <path d="M5.8 13.6l3.3-4.2 2.7 2.6 3.4-4.4 3.1 3.6v2.4z" fill="#ffffff" opacity=".3"/>
+      <rect x="9.4" y="16.8" width="5.2" height="2.2" fill="#39485c"/>
+      <rect x="6.2" y="18.8" width="11.6" height="2" rx="1" fill="#45576e"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M6 7.4h12l-1 12.2a1.8 1.8 0 0 1-1.8 1.6H8.8A1.8 1.8 0 0 1 7 19.6z" fill="url(#g-gray)" stroke="#7f93a8" stroke-width=".7"/>
+      <rect x="4.6" y="5.3" width="14.8" height="2.6" rx="1" fill="#5b7086"/>
+      <rect x="9.2" y="2.6" width="5.6" height="2.4" rx="1" fill="#5b7086"/>
+      <path d="M12 10.8l2.9 5H9.1z" fill="none" stroke="#1d8a4a" stroke-width="1.45" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M12 3l9 7.8h-2.6v9.2h-4.8v-5.6h-3.2V20H5.6v-9.2H3z" fill="url(#g-blue)"/>
+      <rect x="10.6" y="14.4" width="2.8" height="5.6" fill="#eaf6ff"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-green)"/>
+      <path d="M12 6.2v8.2m0 0l-3.2-3.2M12 14.4l3.2-3.2M7.2 18h9.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-music" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-purple)"/>
+      <path d="M10.2 16.8V8.2l6.2-1.5v8.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="8.5" cy="16.8" r="1.9" fill="#ffffff"/>
+      <circle cx="14.7" cy="15.3" r="1.9" fill="#ffffff"/>
+    </symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24">
+      <rect x="2.4" y="4.4" width="19.2" height="15.2" rx="2.2" fill="url(#g-magenta)"/>
+      <path d="M10 8.5l5.8 3.5-5.8 3.5z" fill="#ffffff"/>
+    </symbol>
+
+    <symbol id="icon-folder" viewBox="0 0 24 24">
+      <path d="M2 6.3A1.8 1.8 0 0 1 3.8 4.5h5l2.1 2.3h9.3A1.8 1.8 0 0 1 22 8.6v1.1H2z" fill="url(#g-folder-back)"/>
+      <path d="M2 9.2h20v9.3a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 18.5z" fill="url(#g-folder-front)"/>
+      <path d="M2 9.2h20v1.3H2z" fill="#ffe391" opacity=".85"/>
+    </symbol>
+    <symbol id="icon-desktop" viewBox="0 0 24 24">
+      <rect x="2" y="3.6" width="20" height="13.2" rx="1.8" fill="url(#g-slate)"/>
+      <rect x="3.7" y="5.3" width="16.6" height="9.8" rx=".6" fill="url(#g-blue)"/>
+      <path d="M5.8 13.6l3.3-4.2 2.7 2.6 3.4-4.4 3.1 3.6v2.4z" fill="#ffffff" opacity=".3"/>
+      <rect x="9.4" y="16.8" width="5.2" height="2.2" fill="#39485c"/>
+      <rect x="6.2" y="18.8" width="11.6" height="2" rx="1" fill="#45576e"/>
+    </symbol>
+
+    <!-- tipos de arquivo (Explorador) -->
+    <symbol id="icon-file-text" viewBox="0 0 24 24">
+      <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#ffffff" stroke="#9aa5b1" stroke-width="1"/>
+      <path d="M14 2.5V7h4.5" fill="#d9e2ec" stroke="#9aa5b1" stroke-width="1"/>
+      <path d="M8.8 11.5h6.4M8.8 14.3h6.4M8.8 17.1h4.2" fill="none" stroke="#7d8b99" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-file-code" viewBox="0 0 24 24">
+      <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#ffffff" stroke="#9aa5b1" stroke-width="1"/>
+      <path d="M14 2.5V7h4.5" fill="#d9e2ec" stroke="#9aa5b1" stroke-width="1"/>
+      <path d="M9.8 11.8l-2.1 2.5 2.1 2.5M14.2 11.8l2.1 2.5-2.1 2.5M12.9 11.2l-1.8 6.2" fill="none" stroke="#0078d4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-file-pdf" viewBox="0 0 24 24">
+      <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#e81123"/>
+      <path d="M14 2.5V7h4.5" fill="#f5a3a9"/>
+      <path d="M8.4 15.6h7.2M8.4 12.4h4.2" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-file-archive" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="15" rx="1.8" fill="url(#g-orange)"/>
+      <rect x="3" y="5" width="18" height="4" rx="1.8" fill="#a8641a"/>
+      <rect x="10.6" y="9.5" width="2.8" height="6.2" rx=".4" fill="#f7e3c0"/>
+      <rect x="11.4" y="11" width="1.2" height="1.6" fill="#8f5f29"/>
+    </symbol>
+    <symbol id="icon-file-generic" viewBox="0 0 24 24">
+      <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#ffffff" stroke="#9aa5b1" stroke-width="1"/>
+      <path d="M14 2.5V7h4.5" fill="#d9e2ec" stroke="#9aa5b1" stroke-width="1"/>
+    </symbol>
+
+    <!-- glifos monocromáticos da barra lateral do menu Iniciar -->
+    <symbol id="icon-rail-docs" viewBox="0 0 24 24">
+      <path d="M6 2.6h7.8L18.5 7v14.4H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M13.8 2.6V7h4.7M9 11.8h6.2M9 15.2h6.2M9 18.6h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-rail-pics" viewBox="0 0 24 24">
+      <rect x="3" y="4.6" width="18" height="14.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="8.1" cy="9.4" r="1.5" fill="currentColor"/>
+      <path d="M4.4 17.8l4.6-4.8 3.1 2.9 2.7-2.8 4.9 4.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-ui-arrow-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-arrow-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-arrow-up" viewBox="0 0 24 24"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-arrow-down" viewBox="0 0 24 24"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-refresh" viewBox="0 0 24 24"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-backspace" viewBox="0 0 24 24"><path d="M9 6h10.5A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5H9L3 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5M17 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-rail-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M19.4 13.5l1.8.7-1.6 2.9-1.9-.6a7.9 7.9 0 0 1-1.8 1.8l.6 1.9-2.9 1.6-.7-1.8a7.6 7.6 0 0 1-1.8 0l-.7 1.8-2.9-1.6.6-1.9a7.9 7.9 0 0 1-1.8-1.8l-1.9.6-1.6-2.9 1.8-.7a7.6 7.6 0 0 1 0-1.8l-1.8-.7 1.6-2.9 1.9.6a7.9 7.9 0 0 1 1.8-1.8l-.6-1.9L10.7 2l.7 1.8a7.6 7.6 0 0 1 1.8 0l.7-1.8 2.9 1.6-.6 1.9a7.9 7.9 0 0 1 1.8 1.8l1.9-.6 1.6 2.9-1.8.7a7.6 7.6 0 0 1 0 1.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" transform="translate(0.4 0.3) scale(0.97)"/>
+    </symbol>
   </svg>
 
   <div id="desktop-area">
     <!-- ============================ ÍCONES ============================ -->
     <div id="desktop-icons">
+      <button class="desk-icon" data-place="root" title="Abrir Este Computador">
+        <img class="ic" data-icon="computer" data-icon-size="48" alt="" draggable="false"><span>Este Computador</span>
+      </button>
+      <button class="desk-icon" data-place="trash" title="Abrir Lixeira">
+        <img class="ic" data-icon="trash" data-icon-size="48" alt="" draggable="false"><span>Lixeira</span>
+      </button>
       <button class="desk-icon" data-app="files" title="Abrir Explorador de Arquivos">
-        <svg class="ic"><use href="#icon-files"/></svg><span>Explorador de Arquivos</span>
+        <img class="ic" data-icon="files" data-icon-size="48" alt="" draggable="false"><span>Explorador de Arquivos</span>
       </button>
       <button class="desk-icon" data-app="terminal" title="Abrir Terminal">
-        <svg class="ic"><use href="#icon-terminal"/></svg><span>Terminal</span>
+        <img class="ic" data-icon="terminal" data-icon-size="48" alt="" draggable="false"><span>Terminal</span>
       </button>
       <button class="desk-icon" data-app="browser" title="Abrir Navegador">
-        <svg class="ic"><use href="#icon-browser"/></svg><span>Navegador</span>
+        <img class="ic" data-icon="browser" data-icon-size="48" alt="" draggable="false"><span>Navegador</span>
       </button>
       <button class="desk-icon" data-app="editor" title="Abrir Editor">
-        <svg class="ic"><use href="#icon-editor"/></svg><span>Editor</span>
+        <img class="ic" data-icon="editor" data-icon-size="48" alt="" draggable="false"><span>Editor</span>
       </button>
       <button class="desk-icon" data-app="monitor" title="Abrir Monitor do Sistema">
-        <svg class="ic"><use href="#icon-monitor"/></svg><span>Monitor</span>
+        <img class="ic" data-icon="monitor" data-icon-size="48" alt="" draggable="false"><span>Monitor</span>
       </button>
       <button class="desk-icon" data-app="calc" title="Abrir Calculadora">
-        <svg class="ic"><use href="#icon-calc"/></svg><span>Calculadora</span>
+        <img class="ic" data-icon="calc" data-icon-size="48" alt="" draggable="false"><span>Calculadora</span>
       </button>
       <button class="desk-icon" data-app="calendar" title="Abrir Calendário">
-        <svg class="ic"><use href="#icon-calendar"/></svg><span>Calendário</span>
+        <img class="ic" data-icon="calendar" data-icon-size="48" alt="" draggable="false"><span>Calendário</span>
       </button>
       <button class="desk-icon" data-app="notes" title="Abrir Notas">
-        <svg class="ic"><use href="#icon-notes"/></svg><span>Notas</span>
+        <img class="ic" data-icon="notes" data-icon-size="48" alt="" draggable="false"><span>Notas</span>
       </button>
       <button class="desk-icon" data-app="images" title="Abrir Visualizador de imagens">
-        <svg class="ic"><use href="#icon-images"/></svg><span>Imagens</span>
+        <img class="ic" data-icon="images" data-icon-size="48" alt="" draggable="false"><span>Imagens</span>
       </button>
       <button class="desk-icon" data-app="settings" title="Abrir Configurações">
-        <svg class="ic"><use href="#icon-settings"/></svg><span>Configurações</span>
+        <img class="ic" data-icon="settings" data-icon-size="48" alt="" draggable="false"><span>Configurações</span>
       </button>
     </div>
 
@@ -84,7 +307,7 @@
       </div>
 
       <div class="widget w-note" id="widget-note">
-        <div class="widget-head"><span>Notas rápidas</span><button id="w-note-clear" title="Limpar">✕</button></div>
+        <div class="widget-head"><span>Notas rápidas</span><button id="w-note-clear" title="Limpar"><svg class="ic"><use href="#icon-ui-close"/></svg></button></div>
         <textarea id="w-note-area" placeholder="Escreva uma anotação… (salva sozinho)" spellcheck="false"></textarea>
       </div>
     </div>
@@ -94,7 +317,7 @@
 
       <section class="win" data-app="terminal" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-terminal"/></svg>
+          <img class="ic win-icon" data-icon="terminal" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Terminal</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -111,12 +334,11 @@
             <div id="terminal-stack"></div>
           </section>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="browser" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-browser"/></svg>
+          <img class="ic win-icon" data-icon="browser" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Navegador</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -127,21 +349,20 @@
         <div class="win-body">
           <section id="view-browser" class="view active">
             <div class="app-toolbar">
-              <button class="tbtn" id="bw-back" title="Voltar">←</button>
-              <button class="tbtn" id="bw-forward" title="Avançar">→</button>
-              <button class="tbtn" id="bw-reload" title="Recarregar">⟳</button>
+              <button class="tbtn" id="bw-back" title="Voltar"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+              <button class="tbtn" id="bw-forward" title="Avançar"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              <button class="tbtn" id="bw-reload" title="Recarregar"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
               <input id="bw-url" type="text" placeholder="https://…" spellcheck="false" autocomplete="off" />
               <button class="tbtn accent" id="bw-go">Ir</button>
             </div>
             <webview id="browser-view" src="about:blank" partition="persist:anymousdex-browser"></webview>
           </section>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="editor" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-editor"/></svg>
+          <img class="ic win-icon" data-icon="editor" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Editor</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -161,12 +382,11 @@
             <div id="editor-host"></div>
           </section>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="monitor" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-monitor"/></svg>
+          <img class="ic win-icon" data-icon="monitor" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Monitor do Sistema</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -194,8 +414,8 @@
 
             <section class="panel">
               <h2>REDE <span class="dim" id="net-iface"></span></h2>
-              <div class="net-row"><span class="net-label">▼ RX</span><span id="net-rx">--</span></div>
-              <div class="net-row"><span class="net-label">▲ TX</span><span id="net-tx">--</span></div>
+              <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-down"/></svg>RX</span><span id="net-rx">--</span></div>
+              <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg>TX</span><span id="net-tx">--</span></div>
               <canvas id="net-spark" width="280" height="38"></canvas>
             </section>
 
@@ -210,13 +430,12 @@
             </section>
           </aside>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <!-- ===================== EXPLORADOR DE ARQUIVOS ===================== -->
       <section class="win" data-app="files" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-files"/></svg>
+          <img class="ic win-icon" data-icon="files" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Explorador de Arquivos</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -227,14 +446,14 @@
         <div class="win-body">
           <div class="explorer" id="explorer">
             <div class="exp-nav">
-              <button class="exp-nbtn" id="exp-back" title="Voltar (Alt+←)" disabled>←</button>
-              <button class="exp-nbtn" id="exp-fwd" title="Avançar (Alt+→)" disabled>→</button>
-              <button class="exp-nbtn" id="exp-up" title="Acima (Alt+↑)">↑</button>
-              <button class="exp-nbtn" id="exp-refresh" title="Atualizar (F5)">⟳</button>
+              <button class="exp-nbtn" id="exp-back" title="Voltar (Alt+←)" disabled><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+              <button class="exp-nbtn" id="exp-fwd" title="Avançar (Alt+→)" disabled><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              <button class="exp-nbtn" id="exp-up" title="Acima (Alt+↑)"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+              <button class="exp-nbtn" id="exp-refresh" title="Atualizar (F5)"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
               <div class="exp-address">
                 <svg class="ic exp-addr-ic"><use href="#icon-files"/></svg>
                 <input id="exp-path" type="text" spellcheck="false" autocomplete="off" />
-                <button id="exp-go" title="Ir para o caminho">➜</button>
+                <button id="exp-go" title="Ir para o caminho"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
               </div>
               <input id="exp-search" type="search" placeholder="Pesquisar" spellcheck="false" autocomplete="off" />
             </div>
@@ -267,12 +486,11 @@
             </div>
           </div>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="calc" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-calc"/></svg>
+          <img class="ic win-icon" data-icon="calc" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Calculadora</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -302,17 +520,16 @@
               <button data-k="+" class="op">+</button>
               <button data-k="0">0</button>
               <button data-k=".">.</button>
-              <button data-k="back" class="fn">⌫</button>
+              <button data-k="back" class="fn"><svg class="ic"><use href="#icon-ui-backspace"/></svg></button>
               <button data-k="=" class="op eq">=</button>
             </div>
           </div>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="calendar" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-calendar"/></svg>
+          <img class="ic win-icon" data-icon="calendar" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Calendário</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -323,9 +540,9 @@
         <div class="win-body">
           <div class="calendar">
             <div class="cal-header">
-              <button class="tbtn" id="cal-prev">‹</button>
+              <button class="tbtn" id="cal-prev"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
               <span id="cal-title">--</span>
-              <button class="tbtn" id="cal-next">›</button>
+              <button class="tbtn" id="cal-next"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
             </div>
             <div class="cal-weekdays">
               <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
@@ -333,12 +550,11 @@
             <div class="cal-grid" id="cal-grid"></div>
           </div>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="notes" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-notes"/></svg>
+          <img class="ic win-icon" data-icon="notes" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Notas</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -352,12 +568,11 @@
             <div class="notes-footer"><span id="notes-status" class="dim"></span></div>
           </div>
         </div>
-        <div class="win-resize"></div>
       </section>
 
       <section class="win" data-app="images" hidden>
         <header class="win-titlebar">
-          <svg class="ic win-icon"><use href="#icon-images"/></svg>
+          <img class="ic win-icon" data-icon="images" data-icon-size="16" alt="" draggable="false">
           <span class="win-title">Imagens</span>
           <div class="win-controls">
             <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
@@ -374,49 +589,58 @@
             <div class="images-stage" id="images-stage"><span class="dim">nenhuma imagem aberta</span></div>
           </div>
         </div>
-        <div class="win-resize"></div>
       </section>
 
     </div>
 
+    <!-- pré-visualização de encaixe (snap) -->
+    <div id="snap-preview" class="snap-preview hidden"></div>
+
     <!-- ========================= MENU INICIAR ========================= -->
     <div id="start-menu" class="hidden">
       <div class="start-rail">
-        <button class="rail-btn" id="start-user" title="Usuário"><svg class="ic"><use href="#icon-user"/></svg></button>
+        <button class="rail-btn" id="start-user" title="Usuário"><span class="rail-avatar" id="rail-avatar">A</span></button>
         <div class="rail-spacer"></div>
-        <button class="rail-btn" data-rail="documents" title="Documentos"><svg class="ic"><use href="#icon-editor"/></svg></button>
-        <button class="rail-btn" data-rail="pictures" title="Imagens"><svg class="ic"><use href="#icon-images"/></svg></button>
-        <button class="rail-btn" data-rail="settings" title="Configurações"><svg class="ic"><use href="#icon-settings"/></svg></button>
-        <button class="rail-btn" data-rail="power" title="Fechar AnymousDEX"><svg class="ic"><use href="#icon-power"/></svg></button>
+        <button class="rail-btn" data-rail="documents" title="Documentos"><svg class="ic"><use href="#icon-rail-docs"/></svg></button>
+        <button class="rail-btn" data-rail="pictures" title="Imagens"><svg class="ic"><use href="#icon-rail-pics"/></svg></button>
+        <button class="rail-btn" data-rail="settings" title="Configurações"><svg class="ic"><use href="#icon-rail-gear"/></svg></button>
+        <button class="rail-btn" data-rail="power" title="Energia"><svg class="ic"><use href="#icon-power"/></svg></button>
       </div>
       <div class="start-list">
         <div class="start-list-title">Todos os aplicativos</div>
         <div class="start-apps">
-          <button class="start-app" data-app="files" data-label="Explorador de Arquivos"><span class="sa-icon"><svg class="ic"><use href="#icon-files"/></svg></span><span class="sa-name">Explorador de Arquivos</span></button>
-          <button class="start-app" data-app="terminal" data-label="Terminal"><span class="sa-icon"><svg class="ic"><use href="#icon-terminal"/></svg></span><span class="sa-name">Terminal</span></button>
-          <button class="start-app" data-app="browser" data-label="Navegador"><span class="sa-icon"><svg class="ic"><use href="#icon-browser"/></svg></span><span class="sa-name">Navegador</span></button>
-          <button class="start-app" data-app="editor" data-label="Editor"><span class="sa-icon"><svg class="ic"><use href="#icon-editor"/></svg></span><span class="sa-name">Editor</span></button>
-          <button class="start-app" data-app="monitor" data-label="Monitor do Sistema"><span class="sa-icon"><svg class="ic"><use href="#icon-monitor"/></svg></span><span class="sa-name">Monitor do Sistema</span></button>
-          <button class="start-app" data-app="calc" data-label="Calculadora"><span class="sa-icon"><svg class="ic"><use href="#icon-calc"/></svg></span><span class="sa-name">Calculadora</span></button>
-          <button class="start-app" data-app="calendar" data-label="Calendário"><span class="sa-icon"><svg class="ic"><use href="#icon-calendar"/></svg></span><span class="sa-name">Calendário</span></button>
-          <button class="start-app" data-app="notes" data-label="Notas"><span class="sa-icon"><svg class="ic"><use href="#icon-notes"/></svg></span><span class="sa-name">Notas</span></button>
-          <button class="start-app" data-app="images" data-label="Imagens"><span class="sa-icon"><svg class="ic"><use href="#icon-images"/></svg></span><span class="sa-name">Imagens</span></button>
-          <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><svg class="ic"><use href="#icon-settings"/></svg></span><span class="sa-name">Configurações</span></button>
+          <button class="start-app" data-place="root" data-label="Este Computador"><span class="sa-icon"><img class="ic" data-icon="computer" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Este Computador</span></button>
+          <button class="start-app" data-place="trash" data-label="Lixeira"><span class="sa-icon"><img class="ic" data-icon="trash" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Lixeira</span></button>
+          <button class="start-app" data-app="files" data-label="Explorador de Arquivos"><span class="sa-icon"><img class="ic" data-icon="files" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Explorador de Arquivos</span></button>
+          <button class="start-app" data-app="terminal" data-label="Terminal"><span class="sa-icon"><img class="ic" data-icon="terminal" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Terminal</span></button>
+          <button class="start-app" data-app="browser" data-label="Navegador"><span class="sa-icon"><img class="ic" data-icon="browser" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Navegador</span></button>
+          <button class="start-app" data-app="editor" data-label="Editor"><span class="sa-icon"><img class="ic" data-icon="editor" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Editor</span></button>
+          <button class="start-app" data-app="monitor" data-label="Monitor do Sistema"><span class="sa-icon"><img class="ic" data-icon="monitor" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Monitor do Sistema</span></button>
+          <button class="start-app" data-app="calc" data-label="Calculadora"><span class="sa-icon"><img class="ic" data-icon="calc" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Calculadora</span></button>
+          <button class="start-app" data-app="calendar" data-label="Calendário"><span class="sa-icon"><img class="ic" data-icon="calendar" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Calendário</span></button>
+          <button class="start-app" data-app="notes" data-label="Notas"><span class="sa-icon"><img class="ic" data-icon="notes" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Notas</span></button>
+          <button class="start-app" data-app="images" data-label="Imagens"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Imagens</span></button>
+          <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
       </div>
       <div class="start-tiles">
         <div class="tiles-title">AnymousDEX</div>
         <div class="tiles-grid">
-          <button class="tile tile-wide tile-blue start-app" data-app="files" data-label="Explorador de Arquivos"><svg class="ic"><use href="#icon-files"/></svg><span class="tile-label">Explorador de Arquivos</span></button>
-          <button class="tile tile-blue start-app" data-app="browser" data-label="Navegador"><svg class="ic"><use href="#icon-browser"/></svg><span class="tile-label">Navegador</span></button>
-          <button class="tile tile-dark start-app" data-app="terminal" data-label="Terminal"><svg class="ic"><use href="#icon-terminal"/></svg><span class="tile-label">Terminal</span></button>
-          <button class="tile tile-indigo start-app" data-app="editor" data-label="Editor"><svg class="ic"><use href="#icon-editor"/></svg><span class="tile-label">Editor</span></button>
-          <button class="tile tile-teal start-app" data-app="monitor" data-label="Monitor do Sistema"><svg class="ic"><use href="#icon-monitor"/></svg><span class="tile-label">Monitor</span></button>
-          <button class="tile tile-gray start-app" data-app="calc" data-label="Calculadora"><svg class="ic"><use href="#icon-calc"/></svg><span class="tile-label">Calculadora</span></button>
-          <button class="tile tile-magenta start-app" data-app="calendar" data-label="Calendário"><svg class="ic"><use href="#icon-calendar"/></svg><span class="tile-label">Calendário</span></button>
-          <button class="tile tile-orange start-app" data-app="notes" data-label="Notas"><svg class="ic"><use href="#icon-notes"/></svg><span class="tile-label">Notas</span></button>
-          <button class="tile tile-purple start-app" data-app="images" data-label="Imagens"><svg class="ic"><use href="#icon-images"/></svg><span class="tile-label">Imagens</span></button>
-          <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><svg class="ic"><use href="#icon-settings"/></svg><span class="tile-label">Configurações</span></button>
+          <button class="tile tile-wide tile-blue start-app" data-app="files" data-label="Explorador de Arquivos"><img class="ic" data-icon="files" data-icon-size="46" alt="" draggable="false"><span class="tile-label">Explorador de Arquivos</span></button>
+          <button class="tile tile-navy start-app" data-app="browser" data-label="Navegador"><img class="ic" data-icon="browser" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Navegador</span></button>
+          <button class="tile tile-dark start-app" data-app="terminal" data-label="Terminal"><img class="ic" data-icon="terminal" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Terminal</span></button>
+          <button class="tile tile-indigo start-app" data-app="editor" data-label="Editor"><img class="ic" data-icon="editor" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Editor</span></button>
+          <button class="tile tile-teal start-app" data-app="monitor" data-label="Monitor do Sistema"><img class="ic" data-icon="monitor" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Monitor</span></button>
+          <button class="tile tile-gray start-app" data-app="calc" data-label="Calculadora"><img class="ic" data-icon="calc" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Calculadora</span></button>
+          <button class="tile tile-magenta tile-cal start-app" data-app="calendar" data-label="Calendário">
+            <span class="cal-tile-day" id="tile-cal-day">--</span>
+            <span class="cal-tile-month" id="tile-cal-month">---</span>
+            <span class="tile-label">Calendário</span>
+          </button>
+          <button class="tile tile-orange start-app" data-app="notes" data-label="Notas"><img class="ic" data-icon="notes" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Notas</span></button>
+          <button class="tile tile-purple start-app" data-app="images" data-label="Imagens"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Imagens</span></button>
+          <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
+          <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
         </div>
       </div>
     </div>
@@ -428,29 +652,104 @@
       </button>
       <div class="tb-search">
         <svg class="ic tb-search-ic"><use href="#icon-search"/></svg>
-        <input id="taskbar-search" type="text" placeholder="Pesquisar na área de trabalho" spellcheck="false" autocomplete="off" />
+        <input id="taskbar-search" type="text" placeholder="Pesquisar na Web e no Windows" spellcheck="false" autocomplete="off" />
       </div>
       <button id="task-view" title="Exibir tarefas"><svg class="ic"><use href="#icon-tasks"/></svg></button>
       <div id="taskbar-apps"></div>
       <div class="tray">
-        <span class="tray-ic" id="status-dot" title="Status do sistema"></span>
-        <span class="tray-ic" title="Rede"><svg class="ic"><use href="#icon-wifi"/></svg></span>
-        <span class="tray-ic" title="Volume"><svg class="ic"><use href="#icon-volume"/></svg></span>
-        <div class="tray-clock" title="Relógio">
+        <button class="tray-ic" id="tray-chevron" title="Mostrar ícones ocultos"><svg class="ic"><use href="#icon-chevron"/></svg></button>
+        <button class="tray-ic" id="tray-net" title="Rede"><svg class="ic"><use href="#icon-wifi"/></svg></button>
+        <button class="tray-ic" id="tray-vol" title="Volume"><svg class="ic"><use href="#icon-volume"/></svg></button>
+        <span class="tray-lang" title="Português (Brasil)">POR</span>
+        <button class="tray-clock" id="tray-clock" title="Relógio e calendário">
           <span id="tray-time">--:--</span>
           <span id="tray-date">--/--/----</span>
-        </div>
-        <span class="tray-ic" title="Central de Ações"><svg class="ic"><use href="#icon-bell"/></svg></span>
+        </button>
+        <button class="tray-ic tray-bell" id="tray-bell" title="Central de Ações">
+          <svg class="ic"><use href="#icon-bell"/></svg>
+          <span id="bell-badge" class="hidden"></span>
+        </button>
       </div>
       <button id="show-desktop" title="Mostrar área de trabalho"></button>
     </footer>
   </div>
 
+  <!-- ======================= CENTRAL DE AÇÕES ======================== -->
+  <aside id="action-center" class="flyout-panel hidden" aria-label="Central de Ações">
+    <div class="ac-top">
+      <div class="ac-head"><span>Notificações</span><button id="ac-clear-all" class="ac-link">Limpar tudo</button></div>
+      <div id="ac-notif-list" class="ac-notif-list"></div>
+    </div>
+    <div class="ac-quick">
+      <div class="ac-quick-title">Ações rápidas</div>
+      <div id="quick-actions" class="qa-grid"></div>
+    </div>
+  </aside>
+
+  <!-- ======================= CALENDÁRIO / RELÓGIO ==================== -->
+  <aside id="calendar-flyout" class="flyout-panel hidden" aria-label="Calendário">
+    <div class="cf-clock" id="cf-time">--:--</div>
+    <div class="cf-date" id="cf-date">…</div>
+    <div class="cf-head">
+      <span id="cf-title">…</span>
+      <div class="cf-nav">
+        <button id="cf-prev" title="Mês anterior"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+        <button id="cf-today" title="Ir para hoje">Hoje</button>
+        <button id="cf-next" title="Próximo mês"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+      </div>
+    </div>
+    <div class="cal-weekdays">
+      <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
+    </div>
+    <div class="cf-grid" id="cf-grid"></div>
+    <div class="cf-events">
+      <svg class="ic"><use href="#icon-calendar"/></svg>
+      <div><b>Nenhum evento hoje</b><span>Você está em dia.</span></div>
+    </div>
+  </aside>
+
+  <!-- ========================= MENUS / TOASTS ======================== -->
+  <aside id="tray-menu" class="flyout-menu hidden" aria-label="Ícones do sistema">
+    <div class="tray-menu-status">
+      <span class="tm-dot"></span>
+      <div><b id="tray-host">Este computador</b><span id="tray-uptime">Sistema online</span></div>
+    </div>
+    <div class="tray-menu-icons">
+      <button type="button" data-tray-action="net" title="Rede — abrir Central de Ações"><svg class="ic"><use href="#icon-wifi"/></svg></button>
+      <button type="button" data-tray-action="vol" title="Volume — silenciar/ativar som"><svg class="ic"><use href="#icon-volume"/></svg></button>
+      <button type="button" data-tray-action="security" title="Segurança — abrir Configurações"><svg class="ic"><use href="#icon-shield"/></svg></button>
+      <button type="button" data-tray-action="power" title="Energia — Suspender, Desligar ou Reiniciar"><svg class="ic"><use href="#icon-power"/></svg></button>
+    </div>
+    <div class="tray-menu-foot" id="tray-distro"></div>
+  </aside>
+  <div id="power-menu" class="flyout-menu hidden"></div>
+  <div id="user-menu" class="flyout-menu hidden"></div>
+  <div id="toast-stack"></div>
+
+  <!-- ========================= TELA DE BLOQUEIO ====================== -->
+  <div id="lock-screen" class="hidden">
+    <div class="lock-clock-wrap">
+      <div class="lock-time" id="lock-time">--:--</div>
+      <div class="lock-date" id="lock-date">…</div>
+      <div class="lock-hint">Clique em qualquer lugar para desbloquear</div>
+    </div>
+    <div class="lock-login hidden" id="lock-login">
+      <div class="lock-avatar" id="lock-avatar">A</div>
+      <div class="lock-user" id="lock-user">Usuário</div>
+      <div class="lock-input-row">
+        <input type="password" id="lock-pass" placeholder="Senha" autocomplete="off" />
+        <button id="lock-enter" title="Entrar"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+      </div>
+      <div class="lock-hint">Pressione Enter para entrar</div>
+    </div>
+  </div>
+  <div id="night-light-overlay"></div>
+
   <!-- ============================ CONFIGURAÇÕES ========================= -->
   <div id="settings-overlay" class="overlay hidden">
     <div class="settings-card">
       <header>
-        <h3>Configurações</h3>
+        <h3><img class="ic" data-icon="settings" data-icon-size="22" alt="" draggable="false">Configurações</h3>
         <button class="wbtn danger" id="settings-close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
       </header>
       <div class="settings-body">
@@ -491,6 +790,7 @@
         </label>
       </div>
       <footer>
+        <button class="tbtn" id="settings-lock">Bloquear tela</button>
         <button class="tbtn" id="settings-reset">Restaurar padrões</button>
       </footer>
     </div>
@@ -519,6 +819,8 @@
   <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
   <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
   <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
+  <script src="js/icons-data.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/wallpapers.js"></script>
   <script src="js/settings.js"></script>
@@ -533,6 +835,7 @@
   <script src="js/images.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
+  <script src="js/flyouts.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

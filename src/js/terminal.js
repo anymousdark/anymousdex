@@ -54,7 +54,7 @@
 
     const tabEl = document.createElement("button");
     tabEl.className = "tab";
-    tabEl.innerHTML = `<span class="tab-title">terminal ${tab.id}</span><span class="tab-close" title="Fechar">✕</span>`;
+    tabEl.innerHTML = `<span class="tab-title">terminal ${tab.id}</span><span class="tab-close" title="Fechar"><svg class="ic"><use href="#icon-ui-close"/></svg></span>`;
     tabEl.querySelector(".tab-close").addEventListener("click", (ev) => {
       ev.stopPropagation();
       closeTab(tab);

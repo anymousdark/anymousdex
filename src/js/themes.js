@@ -3,7 +3,7 @@
 
 window.ADEX_THEMES = {
   daylight: {
-    label: "Claro (padrão)",
+    label: "Claro",
     swatch: "#0078d4",
     xterm: {
       background: "#ffffff",
@@ -30,7 +30,7 @@ window.ADEX_THEMES = {
     },
   },
   dark: {
-    label: "Escuro",
+    label: "Escuro (padrão)",
     swatch: "#4cc2ff",
     xterm: {
       background: "#1f1f1f",

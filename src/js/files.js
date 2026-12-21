@@ -55,16 +55,25 @@
     exe: "Aplicativo", msi: "Instalador", iso: "Imagem de disco", appimage: "Aplicativo",
   };
 
-  const PLACE_ICONS = {
-    home: `<svg class="ic" viewBox="0 0 24 24"><path fill="#0078d4" d="M12 3l9 8h-2.6v9h-4.9v-5.6h-3V20H5.6v-9H3z"/></svg>`,
-    desktop: `<svg class="ic"><use href="#icon-monitor"/></svg>`,
-    documents: `<svg class="ic"><use href="#icon-editor"/></svg>`,
-    downloads: `<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#107c10"/><path d="M12 6.5v7.4m0 0l-3-3m3 3l3-3M7.6 17.4h8.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    pictures: `<svg class="ic"><use href="#icon-images"/></svg>`,
-    music: `<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8764b8"/><path d="M10.4 16.6V8.2l6-1.5v8.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.8" cy="16.6" r="1.9" fill="#fff"/><circle cx="14.8" cy="15.1" r="1.9" fill="#fff"/></svg>`,
-    videos: `<svg class="ic" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="#c239b3"/><path d="M10 8.6l5.6 3.4L10 15.4z" fill="#fff"/></svg>`,
-    root: `<svg class="ic" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12" rx="1.5" fill="#4a6b8c"/><rect x="4" y="5.5" width="16" height="9" fill="#bfe3ff"/><rect x="9" y="17.4" width="6" height="1.8" fill="#4a6b8c"/><rect x="6.5" y="19.4" width="11" height="1.6" rx=".8" fill="#4a6b8c"/></svg>`,
+  const PLACE_ICON_KEYS = {
+    home: "home",
+    desktop: "desktop",
+    documents: "documents",
+    downloads: "downloads",
+    pictures: "pictures",
+    music: "music",
+    videos: "videos",
+    trash: "trash",
+    root: "computer",
   };
+
+  function icon(key, size) {
+    if (window.AdexIcons) return window.AdexIcons.img(key, size || 16);
+    return "";
+  }
+
+  const PLACE_ICONS = {};
+  for (const [id, key] of Object.entries(PLACE_ICON_KEYS)) PLACE_ICONS[id] = icon(key, 16);
 
   let places = [];
   let currentDir = null;
@@ -78,6 +87,10 @@
   let loadToken = 0;
   let activeNav = 0;
   let initialized = false;
+  let markReady;
+  const ready = new Promise((resolve) => {
+    markReady = resolve;
+  });
 
   // ------------------------------------------------------------------ //
   // Utilidades
@@ -144,29 +157,20 @@
   }
 
   function fileIcon(entry) {
-    if (entry.dir) {
-      return `<svg viewBox="0 0 24 24"><path fill="#e6a100" d="M2 6.2A1.7 1.7 0 0 1 3.7 4.5h5.1l2.1 2.4h9.4A1.7 1.7 0 0 1 22 8.6v9.7a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.3z"/><path fill="#ffc83d" d="M2 9.3h20v8.6a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 17.9z"/><path fill="#ffe08a" d="M2 9.3h20v1.5H2z"/></svg>`;
-    }
+    if (entry.dir) return icon("folder", 16);
     const ext = extOf(entry.name);
-    if (IMAGE_EXT.has(ext)) {
-      return `<svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1.8" fill="#5b4b8a"/><rect x="4.1" y="5.6" width="15.8" height="12.8" fill="#bfe3ff"/><circle cx="8.4" cy="9.4" r="1.6" fill="#ffb900"/><path d="M4.1 18.4l5-6 3 3 2.6-2.8 5.2 5.8z" fill="#3f8f4f"/></svg>`;
-    }
-    if (AUDIO_EXT.has(ext)) {
-      return `<svg viewBox="0 0 24 24"><path d="M9 17.5V6.5l9-2.2v11" fill="none" stroke="#8764b8" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="2.6" fill="#8764b8"/><circle cx="16" cy="15.3" r="2.6" fill="#8764b8"/></svg>`;
-    }
-    if (VIDEO_EXT.has(ext)) {
-      return `<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="#c239b3"/><path d="M10 8.6l5.6 3.4L10 15.4z" fill="#fff"/></svg>`;
-    }
-    if (ARCHIVE_EXT.has(ext)) {
-      return `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="1.5" fill="#b07a3c"/><rect x="3" y="5" width="18" height="4" fill="#8f5f29"/><rect x="10.6" y="9.5" width="2.8" height="6" fill="#f3e2c4"/></svg>`;
-    }
-    if (ext === "pdf") {
-      return `<svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#e81123"/><path d="M14 2.5V7h4.5" fill="#f5a3a9"/><rect x="8" y="13" width="8" height="1.6" fill="#fff"/><rect x="8" y="16" width="5" height="1.6" fill="#fff"/></svg>`;
-    }
-    if (CODE_EXT.has(ext)) {
-      return `<svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#ffffff" stroke="#9aa5b1" stroke-width=".9"/><path d="M14 2.5V7h4.5" fill="#d9e2ec" stroke="#9aa5b1" stroke-width=".9"/><path d="M9.6 12l-2 2.4 2 2.4M14.4 12l2 2.4-2 2.4" fill="none" stroke="#0078d4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    }
-    return `<svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#ffffff" stroke="#9aa5b1" stroke-width="1"/><path d="M14 2.5V7h4.5" fill="#d9e2ec" stroke="#9aa5b1" stroke-width="1"/><path d="M8.8 11.5h6.4M8.8 14.3h6.4M8.8 17.1h4.2" fill="none" stroke="#9aa5b1" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+    if (IMAGE_EXT.has(ext)) return icon("mime-image", 16);
+    if (AUDIO_EXT.has(ext)) return icon("mime-audio", 16);
+    if (VIDEO_EXT.has(ext)) return icon("mime-video", 16);
+    if (ARCHIVE_EXT.has(ext)) return icon("mime-archive", 16);
+    if (ext === "pdf") return icon("mime-pdf", 16);
+    if (ext === "html" || ext === "htm") return icon("mime-html", 16);
+    if (CODE_EXT.has(ext)) return icon("mime-code", 16);
+    if (ext === "doc" || ext === "docx" || ext === "odt" || ext === "rtf") return icon("mime-doc", 16);
+    if (ext === "xls" || ext === "xlsx" || ext === "ods" || ext === "csv") return icon("mime-sheet", 16);
+    if (ext === "sh" || ext === "run" || ext === "bin" || ext === "exe" || ext === "AppImage") return icon("mime-exec", 16);
+    if (ext === "txt" || ext === "md" || ext === "log") return icon("mime-text", 16);
+    return icon("mime-generic", 16);
   }
 
   function setStatus(msg) {
@@ -350,13 +354,21 @@
     updateStatusCount();
   }
 
+  function dirLabel() {
+    if (!currentDir) return "";
+    if (isRoot(currentDir)) return "Este Computador";
+    const trash = places.find((p) => p.id === "trash");
+    if (trash && currentDir === trash.path) return "Lixeira";
+    return baseName(currentDir);
+  }
+
   function setFolderTitle() {
     if (!winTitle) return;
     if (!currentDir) {
       winTitle.textContent = "Explorador de Arquivos";
       return;
     }
-    winTitle.textContent = isRoot(currentDir) ? "Este Computador" : `${baseName(currentDir)} — Explorador de Arquivos`;
+    winTitle.textContent = `${dirLabel()} — Explorador de Arquivos`;
   }
 
   // ------------------------------------------------------------------ //
@@ -400,7 +412,7 @@
     selected = null;
     filterText = "";
     searchInput.value = "";
-    searchInput.placeholder = `Pesquisar em ${isRoot(currentDir) ? "Este Computador" : baseName(currentDir)}`;
+    searchInput.placeholder = `Pesquisar em ${dirLabel()}`;
 
     if (push) {
       history = history.slice(0, histIdx + 1);
@@ -508,6 +520,9 @@
     selected = null;
     await reload();
     setStatus(`"${name}" movido para a Lixeira`);
+    if (window.AdexFlyouts && window.AdexFlyouts.notify) {
+      window.AdexFlyouts.notify({ title: "Lixeira", body: `"${name}" foi movido para a Lixeira.`, icon: "icon-trash" });
+    }
   }
 
   function startRename(name) {
@@ -750,11 +765,13 @@
     renderSidebar();
     const home = places.find((p) => p.id === "home");
     await navigate(home ? home.path : "/", { push: false });
+    markReady();
   }
 
   init();
 
   window.AdexFiles = {
+    ready,
     navigate,
     refresh: () => reload(),
     onShow: () => {

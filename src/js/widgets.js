@@ -70,7 +70,7 @@
       ramText.textContent = `${fmtBytes(used)} de ${fmtBytes(s.mem.total)}`;
     }
     if (s.net) {
-      netText.textContent = `▼ ${fmtRate(s.net.rx)}  ▲ ${fmtRate(s.net.tx)}`;
+      netText.textContent = `RX ${fmtRate(s.net.rx)}  TX ${fmtRate(s.net.tx)}`;
     } else {
       netText.textContent = "";
     }

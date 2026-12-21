@@ -31,6 +31,8 @@ chmod 755 "$PKG/opt/$NAME/runtime/electron"
 # --- app ---
 cp "$APP_DIR/main.js" "$APP_DIR/preload.js" "$APP_DIR/package.json" "$PKG/opt/$NAME/app/"
 cp -a "$APP_DIR/src" "$PKG/opt/$NAME/app/src"
+mkdir -p "$PKG/opt/$NAME/app/assets"
+cp -a "$APP_DIR/assets/icons" "$PKG/opt/$NAME/app/assets/icons"
 mkdir -p "$PKG/opt/$NAME/app/node_modules/@xterm"
 cp -a "$APP_DIR/node_modules/@xterm/." "$PKG/opt/$NAME/app/node_modules/@xterm/"
 cp -a "$APP_DIR/node_modules/codemirror" "$PKG/opt/$NAME/app/node_modules/"

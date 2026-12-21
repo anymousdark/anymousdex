@@ -1,0 +1,736 @@
+/* Central de Ações, ações rápidas, notificações (toasts), calendário da bandeja,
+   menus de energia/usuário, ícones ocultos e tela de bloqueio — estilo Windows 10. */
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // ------------------------------------------------------------------ //
+  // Painéis flutuantes (somente um aberto por vez)
+  // ------------------------------------------------------------------ //
+
+  const PANELS = {
+    actionCenter: { el: () => $("action-center"), btn: () => $("tray-bell") },
+    calendar: { el: () => $("calendar-flyout"), btn: () => $("tray-clock") },
+    tray: { el: () => $("tray-menu"), btn: () => $("tray-chevron") },
+    power: { el: () => $("power-menu"), btn: null },
+    user: { el: () => $("user-menu"), btn: () => $("start-user") },
+  };
+
+  let openPanel = null;
+  let locked = false;
+  let loginShown = false;
+  let sysInfo = null;
+
+  function closePanel(id) {
+    const p = PANELS[id];
+    if (!p) return;
+    const el = p.el();
+    if (el) el.classList.add("hidden");
+    const btn = p.btn && p.btn();
+    if (btn) btn.classList.remove("open");
+    if (openPanel === id) openPanel = null;
+  }
+
+  function closeAll(except) {
+    for (const id of Object.keys(PANELS)) {
+      if (id !== except) closePanel(id);
+    }
+  }
+
+  function togglePanel(id, force) {
+    const p = PANELS[id];
+    if (!p) return;
+    const el = p.el();
+    if (!el) return;
+    const isOpen = !el.classList.contains("hidden") && openPanel === id;
+    const show = force != null ? force : !isOpen;
+    if (!show) {
+      closePanel(id);
+      return;
+    }
+    closeAll(id);
+    if (id === "actionCenter") {
+      markAllRead();
+      renderQuickActions();
+      renderNotifications();
+    } else if (id === "calendar") {
+      calView = new Date(calView.getFullYear(), calView.getMonth(), 1);
+      renderCalendarFlyout();
+    } else if (id === "tray") {
+      populateTrayMenu();
+    }
+    el.classList.remove("hidden");
+    const btn = p.btn && p.btn();
+    if (btn) btn.classList.add("open");
+    openPanel = id;
+  }
+
+  function toggleActionCenter(force) {
+    togglePanel("actionCenter", force);
+  }
+
+  // ------------------------------------------------------------------ //
+  // Ações rápidas
+  // ------------------------------------------------------------------ //
+
+  const QUICK_DEFAULT = {
+    wifi: true,
+    bluetooth: false,
+    plane: false,
+    hotspot: false,
+    night: false,
+    location: true,
+    accessibility: false,
+    project: false,
+  };
+
+  const QUICK_ACTIONS = [
+    { id: "wifi", label: "Wi-Fi", icon: "icon-wifi" },
+    { id: "bluetooth", label: "Bluetooth", icon: "icon-bluetooth" },
+    { id: "plane", label: "Modo avião", icon: "icon-plane" },
+    { id: "hotspot", label: "Rede móvel", icon: "icon-hotspot" },
+    { id: "night", label: "Modo noturno", icon: "icon-night" },
+    { id: "location", label: "Localização", icon: "icon-location" },
+    { id: "accessibility", label: "Acessibilidade", icon: "icon-accessibility" },
+    { id: "project", label: "Projetar", icon: "icon-project" },
+  ];
+
+  let quick = loadQuick();
+
+  function loadQuick() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("anymousdex-quick-actions") || "null");
+      if (saved && typeof saved === "object") return { ...QUICK_DEFAULT, ...saved };
+    } catch (err) {
+      /* usa padrões */
+    }
+    return { ...QUICK_DEFAULT };
+  }
+
+  function persistQuick() {
+    localStorage.setItem("anymousdex-quick-actions", JSON.stringify(quick));
+  }
+
+  function applyQuickEffects() {
+    document.body.classList.toggle("night-light", Boolean(quick.night));
+    const netBtn = $("tray-net");
+    if (netBtn) {
+      const use = netBtn.querySelector("use");
+      if (use) {
+        use.setAttribute("href", quick.plane ? "#icon-plane" : quick.wifi ? "#icon-wifi" : "#icon-wifi-off");
+      }
+      netBtn.title = quick.plane ? "Rede: modo avião" : quick.wifi ? "Rede: Wi-Fi conectado" : "Rede: sem conexão";
+    }
+  }
+
+  function renderQuickActions() {
+    const grid = $("quick-actions");
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (const qa of QUICK_ACTIONS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "qa-tile" + (quick[qa.id] ? " active" : "");
+      btn.dataset.qa = qa.id;
+      btn.setAttribute("aria-pressed", quick[qa.id] ? "true" : "false");
+      btn.title = `${qa.label}: ${quick[qa.id] ? "ativado" : "desativado"}`;
+      btn.innerHTML = `<svg class="ic"><use href="#${qa.icon}"/></svg><span>${qa.label}</span>`;
+      btn.addEventListener("click", () => toggleQuickAction(qa.id));
+      grid.appendChild(btn);
+    }
+  }
+
+  function toggleQuickAction(id) {
+    if (!(id in QUICK_DEFAULT)) return;
+    const next = !quick[id];
+    quick[id] = next;
+
+    if (id === "plane" && next) {
+      quick.wifi = false;
+      quick.bluetooth = false;
+      quick.hotspot = false;
+    }
+    if ((id === "wifi" || id === "bluetooth" || id === "hotspot") && next) {
+      quick.plane = false;
+    }
+
+    persistQuick();
+    applyQuickEffects();
+    renderQuickActions();
+
+    const labels = {
+      plane: ["Modo avião", next ? "Modo avião ativado. Wi-Fi e Bluetooth foram desligados." : "Modo avião desativado."],
+      night: ["Modo noturno", next ? "Modo noturno ativado. A luz azul foi reduzida." : "Modo noturno desativado."],
+      project: ["Projeção", next ? "Tela duplicada neste computador." : "Projeção encerrada."],
+    };
+    if (labels[id]) {
+      notify({ title: labels[id][0], body: labels[id][1], icon: id === "night" ? "icon-night" : id === "plane" ? "icon-plane" : "icon-project" });
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Notificações (central de ações + toasts)
+  // ------------------------------------------------------------------ //
+
+  const notifications = [];
+  let nextNotifId = 1;
+
+  function fmtNotifTime(date) {
+    const diff = Date.now() - date.getTime();
+    if (diff < 60000) return "agora";
+    return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function updateBadge() {
+    const badge = $("bell-badge");
+    if (!badge) return;
+    const unread = notifications.filter((n) => !n.read).length;
+    badge.textContent = unread > 9 ? "9+" : String(unread);
+    badge.classList.toggle("hidden", unread === 0);
+  }
+
+  function renderNotifications() {
+    const list = $("ac-notif-list");
+    if (!list) return;
+    if (!notifications.length) {
+      list.innerHTML = `<div class="ac-empty">Sem notificações</div>`;
+    } else {
+      list.innerHTML = notifications
+        .map(
+          (n) => `<div class="ac-notif" data-id="${n.id}">
+            <svg class="ic"><use href="#${n.icon || "icon-bell"}"/></svg>
+            <div class="ac-notif-main">
+              <div class="ac-notif-title">${escapeHtml(n.title)}</div>
+              <div class="ac-notif-body">${escapeHtml(n.body)}</div>
+              <div class="ac-notif-time">${fmtNotifTime(n.time)}</div>
+            </div>
+            <button class="ac-notif-close" data-close="${n.id}" title="Dispensar"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+          </div>`
+        )
+        .join("");
+    }
+    updateBadge();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  function markAllRead() {
+    let changed = false;
+    for (const n of notifications) {
+      if (!n.read) {
+        n.read = true;
+        changed = true;
+      }
+    }
+    if (changed) updateBadge();
+  }
+
+  function notify(opts) {
+    const item = {
+      id: nextNotifId++,
+      title: opts.title || "Notificação",
+      body: opts.body || "",
+      icon: opts.icon || "icon-bell",
+      time: new Date(),
+      read: false,
+    };
+    notifications.unshift(item);
+    if (notifications.length > 30) notifications.length = 30;
+    renderNotifications();
+    if (!opts.silent) showToast(item);
+    return item.id;
+  }
+
+  function showToast(item) {
+    const stack = $("toast-stack");
+    if (!stack) return;
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.dataset.id = item.id;
+    toast.innerHTML = `<div class="toast-ic"><svg class="ic"><use href="#${item.icon}"/></svg></div>
+      <div class="toast-main"><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.body)}</span></div>
+      <button class="toast-close" title="Dispensar"><svg class="ic"><use href="#icon-ui-close"/></svg></button>`;
+    const dismiss = () => {
+      if (!toast.isConnected) return;
+      toast.classList.add("out");
+      setTimeout(() => toast.remove(), 220);
+    };
+    toast.querySelector(".toast-close").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      dismiss();
+    });
+    toast.addEventListener("click", () => {
+      dismiss();
+      togglePanel("actionCenter", true);
+    });
+    stack.appendChild(toast);
+    while (stack.children.length > 3) stack.firstElementChild.remove();
+    setTimeout(dismiss, 5200);
+  }
+
+  // ------------------------------------------------------------------ //
+  // Calendário / relógio da bandeja
+  // ------------------------------------------------------------------ //
+
+  let calView = new Date();
+  let calSelected = null;
+
+  function isoDay(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function renderCalendarFlyout() {
+    const timeEl = $("cf-time");
+    const dateEl = $("cf-date");
+    const titleEl = $("cf-title");
+    const grid = $("cf-grid");
+    if (!grid) return;
+    const now = new Date();
+    if (timeEl) timeEl.textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    }
+    if (titleEl) {
+      titleEl.textContent = calView.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    }
+
+    const year = calView.getFullYear();
+    const month = calView.getMonth();
+    const first = new Date(year, month, 1);
+    const startOffset = first.getDay();
+    const start = new Date(year, month, 1 - startOffset);
+    const frag = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const muted = d.getMonth() !== month;
+      const classes = ["cf-day"];
+      if (muted) classes.push("muted");
+      if (sameDay(d, now)) classes.push("today");
+      if (calSelected && sameDay(d, calSelected)) classes.push("selected");
+      frag.push(`<button class="${classes.join(" ")}" data-date="${isoDay(d)}">${d.getDate()}</button>`);
+    }
+    grid.innerHTML = frag.join("");
+
+    const events = document.querySelector("#calendar-flyout .cf-events");
+    if (events) {
+      const target = calSelected || now;
+      const label = target.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      events.innerHTML = `<svg class="ic"><use href="#icon-calendar"/></svg>
+        <div><b>Nenhum evento em ${label}</b><span>Você está em dia.</span></div>`;
+    }
+  }
+
+  function openDay(dateStr) {
+    const [y, m, d] = dateStr.split("-").map((n) => parseInt(n, 10));
+    const picked = new Date(y, m - 1, d);
+    calSelected = picked;
+    if (picked.getMonth() !== calView.getMonth() || picked.getFullYear() !== calView.getFullYear()) {
+      calView = new Date(picked.getFullYear(), picked.getMonth(), 1);
+    }
+    renderCalendarFlyout();
+  }
+
+  // ------------------------------------------------------------------ //
+  // Bandeja: menu de ícones ocultos, volume, rede
+  // ------------------------------------------------------------------ //
+
+  let muted = localStorage.getItem("anymousdex-volume-muted") === "1";
+
+  function applyMuted() {
+    const btn = $("tray-vol");
+    if (btn) {
+      const use = btn.querySelector("use");
+      if (use) use.setAttribute("href", muted ? "#icon-volume-mute" : "#icon-volume");
+      btn.title = muted ? "Volume: mudo" : "Volume";
+      btn.classList.toggle("muted", muted);
+    }
+    const menuUse = document.querySelector('.tray-menu-icons [data-tray-action="vol"] use');
+    if (menuUse) menuUse.setAttribute("href", muted ? "#icon-volume-mute" : "#icon-volume");
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    localStorage.setItem("anymousdex-volume-muted", muted ? "1" : "0");
+    applyMuted();
+    if (muted) showToast({ id: 0, title: "Volume", body: "Som silenciado.", icon: "icon-volume-mute" });
+  }
+
+  function populateTrayMenu() {
+    const host = $("tray-host");
+    const uptime = $("tray-uptime");
+    const distro = $("tray-distro");
+    if (host) host.textContent = sysInfo && sysInfo.hostname ? sysInfo.hostname : "Este computador";
+    if (uptime) uptime.textContent = "Sistema online";
+    if (distro) distro.textContent = sysInfo ? [sysInfo.distro, sysInfo.arch].filter(Boolean).join(" · ") : "";
+  }
+
+  // ------------------------------------------------------------------ //
+  // Menu de energia e menu do usuário
+  // ------------------------------------------------------------------ //
+
+  function buildPowerMenu() {
+    const menu = $("power-menu");
+    if (!menu) return;
+    menu.innerHTML = `
+      <button class="fm-item" data-power="sleep"><svg class="ic"><use href="#icon-sleep"/></svg><span>Suspender</span></button>
+      <button class="fm-item" data-power="shutdown"><svg class="ic"><use href="#icon-power"/></svg><span>Desligar</span></button>
+      <button class="fm-item" data-power="restart"><svg class="ic"><use href="#icon-restart"/></svg><span>Reiniciar</span></button>`;
+    for (const btn of menu.querySelectorAll(".fm-item")) {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.power;
+        closeAll();
+        if (action === "sleep") window.anymousdex.window.minimize();
+        else if (action === "shutdown") window.anymousdex.window.close();
+        else if (action === "restart") window.anymousdex.app.relaunch();
+      });
+    }
+  }
+
+  function togglePowerMenu() {
+    if (window.AdexDesktop) window.AdexDesktop.toggleStart(false);
+    buildPowerMenu();
+    togglePanel("power");
+  }
+
+  function buildUserMenu() {
+    const menu = $("user-menu");
+    if (!menu) return;
+    const name = sysInfo && sysInfo.username ? sysInfo.username : "Usuário";
+    const initial = name.slice(0, 1).toUpperCase();
+    menu.innerHTML = `
+      <div class="um-head">
+        <span class="um-avatar">${escapeHtml(initial)}</span>
+        <div><b>${escapeHtml(name)}</b><span>${escapeHtml((sysInfo && sysInfo.hostname) || "Conta local")}</span></div>
+      </div>
+      <div class="fm-sep"></div>
+      <button class="fm-item" data-user="settings"><svg class="ic"><use href="#icon-rail-gear"/></svg><span>Configurações</span></button>
+      <button class="fm-item" data-user="lock"><svg class="ic"><use href="#icon-lock"/></svg><span>Bloquear</span></button>
+      <button class="fm-item" data-user="signout"><svg class="ic"><use href="#icon-signout"/></svg><span>Sair</span></button>`;
+    for (const btn of menu.querySelectorAll(".fm-item")) {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.user;
+        closeAll();
+        if (action === "settings") {
+          if (window.AdexDesktop) window.AdexDesktop.openApp("settings");
+        } else if (action === "lock") {
+          lock();
+        } else if (action === "signout") {
+          window.anymousdex.window.close();
+        }
+      });
+    }
+  }
+
+  function toggleUserMenu() {
+    toggleStartSafe(false);
+    buildUserMenu();
+    togglePanel("user");
+  }
+
+  function toggleStartSafe(force) {
+    if (window.AdexDesktop && window.AdexDesktop.toggleStart) window.AdexDesktop.toggleStart(force);
+  }
+
+  // ------------------------------------------------------------------ //
+  // Tela de bloqueio / login
+  // ------------------------------------------------------------------ //
+
+  function updateLockClock() {
+    const timeEl = $("lock-time");
+    const dateEl = $("lock-date");
+    if (!timeEl || !dateEl) return;
+    const now = new Date();
+    timeEl.textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    dateEl.textContent = now.toLocaleDateString("pt-BR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  }
+
+  function showLogin() {
+    if (!locked || loginShown) return;
+    loginShown = true;
+    const login = $("lock-login");
+    if (login) login.classList.remove("hidden");
+    const screen = $("lock-screen");
+    if (screen) screen.classList.add("login-shown");
+    const pass = $("lock-pass");
+    if (pass) {
+      pass.value = "";
+      setTimeout(() => pass.focus(), 30);
+    }
+  }
+
+  function lock() {
+    if (locked) return;
+    closeAll();
+    toggleStartSafe(false);
+    if (window.AdexDesktop && window.AdexDesktop.toggleTaskView) window.AdexDesktop.toggleTaskView(false);
+    locked = true;
+    loginShown = false;
+    document.body.classList.add("locked");
+    const ls = $("lock-screen");
+    if (!ls) return;
+    const wall =
+      window.AdexWallpapers && window.AdexSettings ? window.AdexWallpapers.resolve(window.AdexSettings.get("wallpaper")) : null;
+    ls.style.backgroundImage = wall ? `url("${wall}")` : "";
+    const login = $("lock-login");
+    if (login) login.classList.add("hidden");
+    ls.classList.remove("login-shown");
+    ls.classList.remove("hidden");
+    updateLockClock();
+    const pass = $("lock-pass");
+    if (pass) pass.value = "";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+
+  function unlock() {
+    if (!locked) return;
+    locked = false;
+    loginShown = false;
+    document.body.classList.remove("locked");
+    const ls = $("lock-screen");
+    if (ls) {
+      ls.classList.add("hidden");
+      ls.classList.remove("login-shown");
+    }
+    const login = $("lock-login");
+    if (login) login.classList.add("hidden");
+    const pass = $("lock-pass");
+    if (pass) pass.value = "";
+  }
+
+  // ------------------------------------------------------------------ //
+  // Info do sistema (nome de usuário, host etc.)
+  // ------------------------------------------------------------------ //
+
+  function applySysInfo(info) {
+    if (!info) return;
+    sysInfo = info;
+    const name = info.username || "Usuário";
+    const initial = name.slice(0, 1).toUpperCase();
+    const railAvatar = $("rail-avatar");
+    if (railAvatar) railAvatar.textContent = initial;
+    const lockAvatar = $("lock-avatar");
+    if (lockAvatar) lockAvatar.textContent = initial;
+    const lockUser = $("lock-user");
+    if (lockUser) lockUser.textContent = name;
+    const startUser = $("start-user");
+    if (startUser) startUser.title = `${name} · ${info.hostname || ""}`.trim();
+    populateTrayMenu();
+  }
+
+  async function loadSysInfo() {
+    try {
+      const info = await window.anymousdex.stats.staticInfo();
+      applySysInfo(info);
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Eventos
+  // ------------------------------------------------------------------ //
+
+  const trayBell = $("tray-bell");
+  if (trayBell) trayBell.addEventListener("click", () => toggleActionCenter());
+
+  const trayClock = $("tray-clock");
+  if (trayClock) trayClock.addEventListener("click", () => togglePanel("calendar"));
+
+  const trayChevron = $("tray-chevron");
+  if (trayChevron) trayChevron.addEventListener("click", () => togglePanel("tray"));
+
+  const trayNet = $("tray-net");
+  if (trayNet) trayNet.addEventListener("click", () => toggleActionCenter(true));
+
+  const trayVol = $("tray-vol");
+  if (trayVol) trayVol.addEventListener("click", toggleMute);
+
+  const trayMenuIcons = document.querySelector(".tray-menu-icons");
+  if (trayMenuIcons) {
+    trayMenuIcons.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-tray-action]");
+      if (!btn) return;
+      const action = btn.dataset.trayAction;
+      if (action === "net") {
+        togglePanel("actionCenter", true);
+      } else if (action === "vol") {
+        toggleMute();
+      } else if (action === "security") {
+        closeAll();
+        if (window.AdexDesktop) window.AdexDesktop.openApp("settings");
+      } else if (action === "power") {
+        closeAll();
+        togglePowerMenu();
+      }
+    });
+  }
+
+  const acClear = $("ac-clear-all");
+  if (acClear) {
+    acClear.addEventListener("click", () => {
+      notifications.length = 0;
+      renderNotifications();
+    });
+  }
+
+  const notifList = $("ac-notif-list");
+  if (notifList) {
+    notifList.addEventListener("click", (ev) => {
+      const closeBtn = ev.target.closest(".ac-notif-close");
+      if (!closeBtn) return;
+      const id = parseInt(closeBtn.dataset.close, 10);
+      const idx = notifications.findIndex((n) => n.id === id);
+      if (idx >= 0) notifications.splice(idx, 1);
+      renderNotifications();
+    });
+  }
+
+  const cfGrid = $("cf-grid");
+  if (cfGrid) {
+    cfGrid.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".cf-day");
+      if (btn) openDay(btn.dataset.date);
+    });
+  }
+  const cfPrev = $("cf-prev");
+  if (cfPrev) {
+    cfPrev.addEventListener("click", () => {
+      calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1);
+      renderCalendarFlyout();
+    });
+  }
+  const cfNext = $("cf-next");
+  if (cfNext) {
+    cfNext.addEventListener("click", () => {
+      calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1);
+      renderCalendarFlyout();
+    });
+  }
+  const cfToday = $("cf-today");
+  if (cfToday) {
+    cfToday.addEventListener("click", () => {
+      const now = new Date();
+      calView = new Date(now.getFullYear(), now.getMonth(), 1);
+      calSelected = now;
+      renderCalendarFlyout();
+    });
+  }
+
+  // Tela de bloqueio: clique mostra o login; Enter/clique em "→" entra.
+  const lockScreen = $("lock-screen");
+  if (lockScreen) {
+    lockScreen.addEventListener("click", (ev) => {
+      if (!locked || loginShown) return;
+      showLogin();
+    });
+  }
+  const lockEnter = $("lock-enter");
+  if (lockEnter) lockEnter.addEventListener("click", (ev) => { ev.stopPropagation(); unlock(); });
+  const lockPass = $("lock-pass");
+  if (lockPass) {
+    lockPass.addEventListener("click", (ev) => ev.stopPropagation());
+    lockPass.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        unlock();
+      }
+    });
+  }
+
+  // Fecha flyouts ao clicar fora / Escape
+  document.addEventListener("pointerdown", (ev) => {
+    if (!openPanel) return;
+    if (ev.target.closest(".flyout-panel, .flyout-menu, #tray-bell, #tray-clock, #tray-chevron, #tray-net, #start-user, .rail-btn[data-rail='power']")) {
+      return;
+    }
+    closeAll();
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (locked) {
+      if (!loginShown && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        showLogin();
+      }
+      return;
+    }
+    if (ev.key === "Escape") {
+      if (openPanel) {
+        ev.preventDefault();
+        closeAll();
+      }
+    } else if (ev.key === "Enter" && openPanel === "power") {
+      /* navegação por teclado fica a cargo dos botões focados */
+    }
+  });
+
+  // Relógio: atualiza flyout do calendário e tela de bloqueio
+  setInterval(() => {
+    if (openPanel === "calendar") {
+      const now = new Date();
+      const timeEl = $("cf-time");
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+    if (locked) updateLockClock();
+  }, 1000);
+
+  // ------------------------------------------------------------------ //
+  // Inicialização
+  // ------------------------------------------------------------------ //
+
+  applyQuickEffects();
+  applyMuted();
+  renderQuickActions();
+  notifications.unshift({
+    id: nextNotifId++,
+    title: "AnymousDEX",
+    body: "Sistema iniciado. Pressione Ctrl+Alt+L para bloquear a tela a qualquer momento.",
+    icon: "icon-start",
+    time: new Date(),
+    read: true,
+  });
+  renderNotifications();
+  renderCalendarFlyout();
+  updateLockClock();
+  loadSysInfo();
+
+  window.AdexFlyouts = {
+    notify,
+    toggleActionCenter,
+    togglePowerMenu,
+    toggleUserMenu,
+    toggleTrayMenu: (force) => togglePanel("tray", force),
+    toggleCalendar: (force) => togglePanel("calendar", force),
+    closeAll,
+    lock,
+    unlock,
+    isLocked: () => locked,
+    isLoginShown: () => loginShown,
+    showLogin,
+    getNotifications: () => notifications.slice(),
+    getQuickActions: () => ({ ...quick }),
+    toggleQuickAction,
+    setNightLight: (on) => {
+      quick.night = Boolean(on);
+      persistQuick();
+      applyQuickEffects();
+      renderQuickActions();
+    },
+  };
+})();

@@ -56,6 +56,11 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#0a2a52',
     frame: false,
+    // O redimensionamento é todo feito pelas alças da interface (estilo Win10);
+    // desligar o redimensionamento nativo evita que as bordas da janela do SO
+    // "engulam" cliques nas alças quando uma janela está encostada na borda.
+    resizable: false,
+    maximizable: false,
     show: false,
     title: 'AnymousDEX',
     webPreferences: {
@@ -116,9 +121,42 @@ function registerWindowIpc() {
     else mainWindow.maximize();
   });
   ipcMain.on('win:close', () => mainWindow && mainWindow.close());
+  ipcMain.on('app:relaunch', () => {
+    // Em modo de captura de testes não reinicia de verdade (evita instância órfã).
+    if (process.env.DEX_SHOT) {
+      console.log('[DEX_EXEC] app:relaunch ignorado em modo teste');
+      return;
+    }
+    for (const p of sessions.values()) {
+      try {
+        p.kill();
+      } catch (err) {
+        /* ignora */
+      }
+    }
+    sessions.clear();
+    app.relaunch();
+    app.exit(0);
+  });
+  let unfullscreenTimer = null;
   ipcMain.on('win:fullscreen', () => {
     if (!mainWindow) return;
-    mainWindow.setFullScreen(!mainWindow.isFullScreen());
+    clearTimeout(unfullscreenTimer);
+    if (mainWindow.isFullScreen()) {
+      mainWindow.setFullScreen(false);
+      // O redimensionamento nativo fica desligado (para não engolir as alças);
+      // reativa só durante a transição de tela cheia e desliga logo depois.
+      unfullscreenTimer = setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isFullScreen()) {
+          mainWindow.setResizable(false);
+          mainWindow.setMaximizable(false);
+        }
+      }, 700);
+    } else {
+      mainWindow.setResizable(true);
+      mainWindow.setMaximizable(true);
+      mainWindow.setFullScreen(true);
+    }
   });
 }
 
@@ -204,12 +242,20 @@ async function getStaticInfo() {
   if (staticInfo) return staticInfo;
   const cpu = await si.cpu();
   const osInfo = await si.osInfo();
+  let username = '';
+  try {
+    username = os.userInfo().username;
+  } catch (err) {
+    username = os.homedir().split(path.sep).filter(Boolean).pop() || 'usuario';
+  }
   staticInfo = {
     cpuBrand: `${cpu.manufacturer || ''} ${cpu.brand || ''}`.replace(/\s+/g, ' ').trim(),
     cores: cpu.cores,
     hostname: osInfo.hostname,
     distro: `${osInfo.distro || ''} ${osInfo.release || ''}`.trim() || osInfo.platform,
     arch: osInfo.arch,
+    username,
+    home: os.homedir(),
   };
   return staticInfo;
 }
@@ -333,6 +379,15 @@ function registerFilesIpc() {
     };
     const home = os.homedir();
     const make = (id, label, p) => ({ id, label, path: p, exists: fs.existsSync(p) });
+    // Lixeira freedesktop: garante que as pastas files/ e info/ existam.
+    const dataHome = process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+    const trashDir = path.join(dataHome, 'Trash');
+    try {
+      fs.mkdirSync(path.join(trashDir, 'files'), { recursive: true });
+      fs.mkdirSync(path.join(trashDir, 'info'), { recursive: true });
+    } catch (err) {
+      /* mantém mesmo se não conseguir criar */
+    }
     return [
       make('home', 'Início', home),
       make('desktop', 'Área de Trabalho', safe('desktop', path.join(home, 'Desktop'))),
@@ -341,6 +396,7 @@ function registerFilesIpc() {
       make('pictures', 'Imagens', safe('pictures', path.join(home, 'Pictures'))),
       make('music', 'Música', safe('music', path.join(home, 'Music'))),
       make('videos', 'Vídeos', safe('videos', path.join(home, 'Videos'))),
+      make('trash', 'Lixeira', path.join(trashDir, 'files')),
       make('root', 'Este Computador', path.parse(home).root),
     ];
   });

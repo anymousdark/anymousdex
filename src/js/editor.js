@@ -143,7 +143,7 @@
     dirty = false;
     setFileLabel();
     editor.setOption("mode", modeFor(currentPath));
-    setStatus("salvo ✓");
+    setStatus("salvo");
   }
 
   async function saveAs() {
@@ -158,7 +158,7 @@
     dirty = false;
     setFileLabel();
     editor.setOption("mode", modeFor(currentPath));
-    setStatus("salvo ✓");
+    setStatus("salvo");
   }
 
   $("ed-open").addEventListener("click", openDialog);

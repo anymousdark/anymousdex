@@ -1,72 +1,117 @@
-/* Paletas de tema - estilo Windows 10: planas, sem neon. */
+/* Paletas de tema - estilo Windows 10: planas, sem neon. Escuro é o padrão. */
 
 :root {
   --radius: 0px;
   --font-ui: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", "Inter", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", ui-monospace, monospace;
-  --taskbar-bg: #1f1f1f;
+  --taskbar-bg: #101010;
   --taskbar-text: #ffffff;
-  --taskbar-hover: rgba(255, 255, 255, 0.09);
-  --taskbar-active: rgba(255, 255, 255, 0.17);
+  --taskbar-hover: rgba(255, 255, 255, 0.08);
+  --taskbar-active: rgba(255, 255, 255, 0.14);
   --taskbar-line: #76b9ed;
+  --accent-fill: #0078d4;
+  --accent-fill-2: #1a86d9;
+  --on-accent: #ffffff;
+  --search-bg: #262626;
+  --search-text: #f3f3f3;
+  --search-border: #4d4d4d;
+  --search-icon: #d0d0d0;
 }
 
 [data-theme="daylight"] {
-  --bg: #eef1f5;
+  color-scheme: light;
+  --bg: #f3f3f3;
   --bg-panel: #ffffff;
-  --bg-elev: #f2f2f2;
-  --border: #cfcfcf;
+  --bg-elev: #e9e9e9;
+  --border: #cccccc;
   --win-border: #8f8f8f;
   --text: #1a1a1a;
   --dim: #5f6368;
   --accent: #0078d4;
   --accent-2: #106ebe;
-  --danger: #e81123;
+  --accent-fill: #0078d4;
+  --accent-fill-2: #106ebe;
+  --on-accent: #ffffff;
+  --danger: #c42b1c;
   --ok: #107c10;
   --taskbar-bg: #1f1f1f;
+  --taskbar-hover: rgba(255, 255, 255, 0.09);
+  --taskbar-active: rgba(255, 255, 255, 0.17);
+  --taskbar-line: #76b9ed;
+  --search-bg: #ffffff;
+  --search-text: #1a1a1a;
+  --search-border: #ffffff;
+  --search-icon: #444444;
 }
 
 [data-theme="dark"] {
-  --bg: #1f1f1f;
+  color-scheme: dark;
+  --bg: #202020;
   --bg-panel: #2b2b2b;
   --bg-elev: #383838;
-  --border: #4a4a4a;
+  --border: #484848;
   --win-border: #5a5a5a;
-  --text: #f3f3f3;
-  --dim: #a8a8a8;
+  --text: #ffffff;
+  --dim: #bdbdbd;
   --accent: #4cc2ff;
   --accent-2: #0091f8;
-  --danger: #ff5a5a;
+  --accent-fill: #0078d4;
+  --accent-fill-2: #1a86d9;
+  --on-accent: #ffffff;
+  --danger: #ff6b6b;
   --ok: #6ccb5f;
-  --taskbar-bg: #151515;
+  --taskbar-bg: #101010;
+  --taskbar-hover: rgba(255, 255, 255, 0.08);
+  --taskbar-active: rgba(255, 255, 255, 0.14);
+  --taskbar-line: #76b9ed;
+  --search-bg: #262626;
+  --search-text: #f3f3f3;
+  --search-border: #4d4d4d;
+  --search-icon: #d0d0d0;
 }
 
 [data-theme="nord"] {
+  color-scheme: dark;
   --bg: #2e3440;
   --bg-panel: #3b4252;
   --bg-elev: #434c5e;
   --border: #4c566a;
-  --win-border: #4c566a;
+  --win-border: #5a657c;
   --text: #eceff4;
-  --dim: #9aa5b8;
+  --dim: #a3adc0;
   --accent: #88c0d0;
   --accent-2: #81a1c1;
-  --danger: #bf616a;
+  --accent-fill: #5e81ac;
+  --accent-fill-2: #6f93bd;
+  --on-accent: #ffffff;
+  --danger: #d9737b;
   --ok: #a3be8c;
   --taskbar-bg: #242933;
+  --search-bg: #2e3440;
+  --search-text: #eceff4;
+  --search-border: #4c566a;
+  --search-icon: #c8d0de;
 }
 
 [data-theme="sakura"] {
+  color-scheme: dark;
   --bg: #241a20;
   --bg-panel: #2f2229;
   --bg-elev: #3b2b33;
   --border: #4a3540;
-  --win-border: #4a3540;
+  --win-border: #5a4150;
   --text: #f5e9ef;
-  --dim: #a98c9b;
-  --accent: #d97aa8;
-  --accent-2: #c06390;
+  --dim: #b396a5;
+  --accent: #e58fba;
+  --accent-2: #d97aa8;
+  --accent-fill: #b55886;
+  --accent-fill-2: #c76a98;
+  --on-accent: #ffffff;
   --danger: #e05263;
   --ok: #86c79a;
-  --taskbar-bg: #1c1318;
+  --taskbar-bg: #1a1116;
+  --search-bg: #2f2229;
+  --search-text: #f5e9ef;
+  --search-border: #4a3540;
+  --search-icon: #d8bfcc;
 }

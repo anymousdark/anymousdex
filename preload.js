@@ -41,4 +41,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     close: () => ipcRenderer.send('win:close'),
     fullscreen: () => ipcRenderer.send('win:fullscreen'),
   },
+  app: {
+    relaunch: () => ipcRenderer.send('app:relaunch'),
+  },
 });

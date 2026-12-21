@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  // Migração visual v3 (uma única vez): visual Windows 10 (tema claro, wallpaper hero, widgets).
+  // Migração visual v3 (uma única vez): visual Windows 10 (wallpaper hero, widgets).
   if (!localStorage.getItem("adex-visual-v3")) {
     localStorage.setItem("adex-visual-v3", "1");
     localStorage.setItem("anymousdex-theme", "daylight");
@@ -14,9 +14,27 @@
     }
   }
 
+  // Migração visual v4 (uma única vez): tema escuro como padrão.
+  if (!localStorage.getItem("adex-visual-v4")) {
+    localStorage.setItem("adex-visual-v4", "1");
+    localStorage.setItem("anymousdex-theme", "dark");
+  }
+
   // ------------------------------------------------------------------ //
   // Relógio da barra de tarefas
   // ------------------------------------------------------------------ //
+
+  function updateCalendarTile(now) {
+    const dayEl = $("tile-cal-day");
+    const monthEl = $("tile-cal-month");
+    if (dayEl) dayEl.textContent = String(now.getDate());
+    if (monthEl) {
+      monthEl.textContent = now
+        .toLocaleDateString("pt-BR", { month: "short" })
+        .replace(".", "")
+        .toUpperCase();
+    }
+  }
 
   function tickClock() {
     const now = new Date();
@@ -26,6 +44,7 @@
       month: "2-digit",
       year: "numeric",
     });
+    updateCalendarTile(now);
   }
 
   tickClock();
@@ -38,7 +57,7 @@
   const themeSelect = $("set-theme");
 
   function applyTheme(name) {
-    if (!window.ADEX_THEMES[name]) name = "daylight";
+    if (!window.ADEX_THEMES[name]) name = "dark";
     document.documentElement.dataset.theme = name;
     localStorage.setItem("anymousdex-theme", name);
     if (window.AdexTerm) window.AdexTerm.applyThemeToTerminals();
@@ -54,7 +73,7 @@
     }
   }
 
-  applyTheme(localStorage.getItem("anymousdex-theme") || "daylight");
+  applyTheme(localStorage.getItem("anymousdex-theme") || "dark");
 
   // ------------------------------------------------------------------ //
   // Configurações
@@ -117,10 +136,18 @@
   }
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
+  const settingsLock = $("settings-lock");
+  if (settingsLock) {
+    settingsLock.addEventListener("click", () => {
+      closeSettings();
+      if (window.AdexFlyouts) window.AdexFlyouts.lock();
+    });
+  }
+
   $("settings-reset").addEventListener("click", () => {
     AdexSettings.reset();
     syncSettingsInputs();
-    applyTheme("daylight");
+    applyTheme("dark");
     applyWallpaper();
   });
 
@@ -210,6 +237,15 @@
   // ------------------------------------------------------------------ //
 
   document.addEventListener("keydown", (ev) => {
+    if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
+
+    const keyLower = ev.key ? ev.key.toLowerCase() : "";
+    if ((ev.ctrlKey && ev.altKey && keyLower === "l") || (ev.metaKey && !ev.ctrlKey && !ev.altKey && keyLower === "l")) {
+      ev.preventDefault();
+      if (window.AdexFlyouts) window.AdexFlyouts.lock();
+      return;
+    }
+
     if (ev.key === "F11") {
       ev.preventDefault();
       window.anymousdex.window.fullscreen();
@@ -257,7 +293,9 @@
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => window.AdexTerm.refitActive(), 80);
+    resizeTimer = setTimeout(() => {
+      if (window.AdexTerm) window.AdexTerm.refitActive();
+    }, 80);
   });
 
   // ------------------------------------------------------------------ //
@@ -266,7 +304,7 @@
 
   window.AdexDesktop.openApp("files");
   window.AdexDesktop.openApp("terminal");
-  window.AdexTerm.newTab();
+  if (window.AdexTerm) window.AdexTerm.newTab();
 
   // ------------------------------------------------------------------ //
   // Splash de inicialização
