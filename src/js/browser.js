@@ -1,10 +1,26 @@
-/* Navegador embutido (webview) com barra de endereço, histórico e popups. */
+/* Navegador embutido (webview) com abas, favoritos, zoom, progresso e atalhos.
+   Cada aba cria a sua webview só quando é ativada (economia de memória). */
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const view = $("browser-view");
+  const slot = $("browser-slot");
   const urlInput = $("bw-url");
-  let homeLoaded = false;
+  const tabList = $("bw-tab-list");
+  const progress = $("bw-progress");
+  const bookmarksBar = $("bw-bookmarks");
+  const zoomBtn = $("bw-zoom");
+  const bookmarkBtn = $("bw-bookmark");
+  const BOOKMARK_KEY = "anymousdex-browser-bookmarks";
+
+  let tabs = [];
+  let tabSeq = 0;
+  let activeId = 0;
+
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const homepage = () => (window.AdexSettings ? AdexSettings.get("homepage") : "https://duckduckgo.com");
+  const activeTab = () => tabs.find((t) => t.id === activeId) || tabs[0] || null;
 
   function normalizeUrl(raw) {
     const url = (raw || "").trim();
@@ -14,59 +30,351 @@
     return `https://duckduckgo.com/?q=${encodeURIComponent(url)}`;
   }
 
-  function navigate(raw) {
-    const url = normalizeUrl(raw);
-    if (!url) return;
+  function safeUrl(view) {
+    try {
+      return view.getURL();
+    } catch (err) {
+      return "";
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Abas
+  // ------------------------------------------------------------------ //
+
+  function renderTabs() {
+    tabList.innerHTML = "";
+    for (const tab of tabs) {
+      const el = document.createElement("button");
+      el.className = "bw-tab" + (tab.id === activeId ? " active" : "");
+      el.title = tab.title || tab.url || "Nova guia";
+      el.innerHTML = `<span class="bw-tab-title">${escapeHtml(tab.title || "Nova guia")}</span>
+        <span class="bw-tab-close" title="Fechar aba"><svg class="ic"><use href="#icon-ui-close"/></svg></span>`;
+      el.addEventListener("click", (ev) => {
+        if (ev.target.closest(".bw-tab-close")) closeTab(tab);
+        else setActive(tab);
+      });
+      tabList.appendChild(el);
+      tab.btn = el;
+    }
+  }
+
+  function updateToolbar() {
+    const tab = activeTab();
+    const view = tab && tab.view;
+    let canBack = false;
+    let canFwd = false;
+    try {
+      canBack = Boolean(view && view.canGoBack());
+      canFwd = Boolean(view && view.canGoForward());
+    } catch (err) {
+      /* webview ainda não pronta */
+    }
+    $("bw-back").disabled = !canBack;
+    $("bw-forward").disabled = !canFwd;
+    zoomBtn.textContent = `${Math.round(((tab && tab.zoom) || 1) * 100)}%`;
+    const url = view ? safeUrl(view) : tab && tab.url;
+    bookmarkBtn.classList.toggle("active", Boolean(url && bookmarks.some((b) => b.url === url)));
+    progress.classList.toggle("loading", Boolean(tab && tab.loading));
+  }
+
+  function setActive(tab) {
+    if (!tab) return;
+    activeId = tab.id;
+    for (const t of tabs) {
+      if (t.view) t.view.style.display = t === tab ? "flex" : "none";
+    }
+    const url = tab.view ? safeUrl(tab.view) : tab.url;
+    urlInput.value = url === "about:blank" ? "" : url || "";
+    renderTabs();
+    updateToolbar();
+  }
+
+  function ensureView(tab) {
+    if (tab.view) return tab.view;
+    const view = document.createElement("webview");
+    view.id = `browser-view-${tab.id}`;
+    view.className = "browser-webview";
+    view.setAttribute("src", "about:blank");
+    view.setAttribute("partition", "persist:anymousdex-browser");
+    view.style.display = tab.id === activeId ? "flex" : "none";
+    slot.appendChild(view);
+
+    tab.view = view;
+    tab.ready = false;
+    tab.loading = false;
+
+    view.addEventListener("dom-ready", () => {
+      tab.ready = true;
+      try {
+        view.setZoomFactor(tab.zoom || 1);
+      } catch (err) {
+        /* ignora */
+      }
+      if (tab.pendingUrl) {
+        const url = tab.pendingUrl;
+        tab.pendingUrl = null;
+        load(tab, url);
+      }
+    });
+
+    view.addEventListener("did-start-loading", () => {
+      tab.loading = true;
+      if (tab.id === activeId) progress.classList.add("loading");
+    });
+
+    view.addEventListener("did-stop-loading", () => {
+      tab.loading = false;
+      if (tab.id === activeId) {
+        progress.classList.remove("loading");
+        updateToolbar();
+      }
+    });
+
+    view.addEventListener("did-navigate", (ev) => {
+      tab.url = ev.url;
+      if (tab.id === activeId) urlInput.value = ev.url;
+      updateToolbar();
+    });
+
+    view.addEventListener("did-navigate-in-page", (ev) => {
+      tab.url = ev.url;
+      if (tab.id === activeId) urlInput.value = ev.url;
+    });
+
+    view.addEventListener("page-title-updated", (ev) => {
+      if (!ev.title) return;
+      tab.title = ev.title;
+      if (tab.btn) {
+        tab.btn.title = ev.title;
+        const span = tab.btn.querySelector(".bw-tab-title");
+        if (span) span.textContent = ev.title;
+      }
+    });
+
+    return view;
+  }
+
+  function load(tab, url) {
+    const view = ensureView(tab);
+    tab.url = url;
     view.loadURL(url).catch(() => {
       /* erro de rede já aparece na própria página */
     });
   }
 
-  view.addEventListener("dom-ready", () => {
-    const current = view.getURL();
-    if (!homeLoaded && current === "about:blank") {
-      homeLoaded = true;
-      navigate(window.AdexSettings ? AdexSettings.get("homepage") : "https://duckduckgo.com");
+  function navigate(raw) {
+    const url = normalizeUrl(raw);
+    if (!url) return;
+    let tab = activeTab();
+    if (!tab) tab = newTab("", true);
+    if (!tab) return;
+    const view = ensureView(tab);
+    if (!tab.ready) tab.pendingUrl = url;
+    else
+      view.loadURL(url).catch(() => {
+        /* erro de rede já aparece na própria página */
+      });
+  }
+
+  function newTab(url, activate = true) {
+    const tab = {
+      id: ++tabSeq,
+      title: "Nova guia",
+      url: url || "",
+      zoom: 1,
+      view: null,
+      ready: false,
+      pendingUrl: null,
+      loading: false,
+      btn: null,
+    };
+    tabs.push(tab);
+    if (activate) {
+      activeId = tab.id;
+      ensureView(tab);
+      if (url) navigate(url);
+      setActive(tab);
+      if (!url) urlInput.focus();
+    } else {
+      renderTabs();
+    }
+    updateToolbar();
+    return tab;
+  }
+
+  function closeTab(tab) {
+    const idx = tabs.indexOf(tab);
+    if (idx === -1) return;
+    if (tab.view) tab.view.remove();
+    tabs.splice(idx, 1);
+    if (!tabs.length) {
+      newTab(homepage());
       return;
     }
-    homeLoaded = true;
-    urlInput.value = current;
-  });
+    if (activeId === tab.id) setActive(tabs[Math.max(0, idx - 1)]);
+    else renderTabs();
+  }
 
-  view.addEventListener("did-navigate", (e) => {
-    urlInput.value = e.url;
-  });
+  // ------------------------------------------------------------------ //
+  // Favoritos
+  // ------------------------------------------------------------------ //
 
-  view.addEventListener("did-navigate-in-page", (e) => {
-    urlInput.value = e.url;
-  });
+  let bookmarks = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(BOOKMARK_KEY) || "[]");
+    bookmarks = Array.isArray(stored) ? stored : [];
+  } catch (err) {
+    bookmarks = [];
+  }
 
-  view.addEventListener("page-title-updated", (e) => {
-    if (e.title) urlInput.title = e.title;
-  });
+  function persistBookmarks() {
+    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks));
+  }
 
-  urlInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
+  function renderBookmarks() {
+    bookmarksBar.innerHTML = "";
+    for (const bm of bookmarks) {
+      const btn = document.createElement("button");
+      btn.className = "bw-bookmark";
+      btn.title = bm.url;
+      btn.innerHTML = `<svg class="ic"><use href="#icon-ui-star"/></svg><span>${escapeHtml(bm.title || bm.url)}</span>`;
+      btn.addEventListener("click", () => navigate(bm.url));
+      btn.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        bookmarks = bookmarks.filter((b) => b.url !== bm.url);
+        persistBookmarks();
+        renderBookmarks();
+        updateToolbar();
+      });
+      bookmarksBar.appendChild(btn);
+    }
+  }
+
+  function toggleBookmark() {
+    const tab = activeTab();
+    if (!tab) return;
+    const url = tab.view ? safeUrl(tab.view) : tab.url;
+    if (!url || url === "about:blank") return;
+    const idx = bookmarks.findIndex((b) => b.url === url);
+    if (idx !== -1) bookmarks.splice(idx, 1);
+    else bookmarks.push({ url, title: tab.title || url });
+    persistBookmarks();
+    renderBookmarks();
+    updateToolbar();
+  }
+
+  // ------------------------------------------------------------------ //
+  // Zoom
+  // ------------------------------------------------------------------ //
+
+  function setZoom(delta) {
+    const tab = activeTab();
+    if (!tab) return;
+    tab.zoom = Math.max(0.5, Math.min(2, Math.round((((tab.zoom || 1) + delta) * 10)) / 10));
+    if (tab.view) {
+      try {
+        tab.view.setZoomFactor(tab.zoom);
+      } catch (err) {
+        /* ignora */
+      }
+    }
+    updateToolbar();
+  }
+
+  // ------------------------------------------------------------------ //
+  // Abertura / eventos
+  // ------------------------------------------------------------------ //
+
+  function onShow() {
+    if (!tabs.length) newTab(homepage());
+    else setActive(activeTab());
+  }
+
+  urlInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
       navigate(urlInput.value);
-      e.preventDefault();
+      ev.preventDefault();
+    } else if (ev.key === "Escape") {
+      const tab = activeTab();
+      urlInput.value = tab && tab.view ? safeUrl(tab.view) : "";
+      urlInput.blur();
     }
   });
 
   $("bw-go").addEventListener("click", () => navigate(urlInput.value));
+  $("bw-home").addEventListener("click", () => navigate(homepage()));
+  $("bw-new-tab").addEventListener("click", () => newTab(homepage()));
+  $("bw-bookmark").addEventListener("click", toggleBookmark);
+  zoomBtn.addEventListener("click", () => setZoom(1 - ((activeTab() && activeTab().zoom) || 1)));
   $("bw-back").addEventListener("click", () => {
-    if (view.canGoBack()) view.goBack();
+    const tab = activeTab();
+    if (tab && tab.view && tab.view.canGoBack()) tab.view.goBack();
   });
   $("bw-forward").addEventListener("click", () => {
-    if (view.canGoForward()) view.goForward();
+    const tab = activeTab();
+    if (tab && tab.view && tab.view.canGoForward()) tab.view.goForward();
   });
-  $("bw-reload").addEventListener("click", () => view.reload());
+  $("bw-reload").addEventListener("click", () => {
+    const tab = activeTab();
+    if (!tab) return;
+    if (tab.view) tab.view.reload();
+    else if (tab.url) navigate(tab.url);
+  });
 
-  // Links que abrem nova janela (target=_blank) vão pra mesma webview.
+  document.addEventListener("keydown", (ev) => {
+    const win = document.querySelector('.win[data-app="browser"]');
+    if (!win || win.hidden || !win.classList.contains("focused")) return;
+    const mod = ev.ctrlKey || ev.metaKey;
+    const key = ev.key.toLowerCase();
+    if (mod && key === "l") {
+      ev.preventDefault();
+      urlInput.focus();
+      urlInput.select();
+    } else if (mod && key === "t") {
+      ev.preventDefault();
+      newTab(homepage());
+    } else if (mod && key === "w") {
+      ev.preventDefault();
+      const tab = activeTab();
+      if (tab) closeTab(tab);
+    } else if (mod && ev.key === "Tab") {
+      ev.preventDefault();
+      const idx = tabs.findIndex((t) => t.id === activeId);
+      const next = tabs[(idx + (ev.shiftKey ? -1 : 1) + tabs.length) % tabs.length];
+      if (next) setActive(next);
+    } else if (mod && (ev.key === "+" || ev.key === "=")) {
+      ev.preventDefault();
+      setZoom(0.1);
+    } else if (mod && ev.key === "-") {
+      ev.preventDefault();
+      setZoom(-0.1);
+    } else if (mod && ev.key === "0") {
+      ev.preventDefault();
+      zoomBtn.click();
+    } else if (mod && key === "d") {
+      ev.preventDefault();
+      toggleBookmark();
+    } else if (ev.key === "F5" || (mod && key === "r")) {
+      ev.preventDefault();
+      $("bw-reload").click();
+    } else if (ev.altKey && ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      $("bw-back").click();
+    } else if (ev.altKey && ev.key === "ArrowRight") {
+      ev.preventDefault();
+      $("bw-forward").click();
+    }
+  });
+
+  // Links que abrem nova janela (target=_blank) vão para a mesma janela.
   if (window.anymousdex.browser) {
     window.anymousdex.browser.onOpenUrl((url) => {
       if (/^https?:\/\//i.test(url)) navigate(url);
     });
   }
 
-  window.AdexBrowser = { navigate };
+  renderBookmarks();
+  renderTabs();
+  window.AdexBrowser = { navigate, onShow };
 })();

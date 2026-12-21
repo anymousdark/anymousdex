@@ -243,6 +243,9 @@
     <symbol id="icon-ui-refresh" viewBox="0 0 24 24"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-backspace" viewBox="0 0 24 24"><path d="M9 6h10.5A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5H9L3 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5M17 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.3l-5.38 2.85 1.03-6L3.3 9.9l6-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-ui-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-undo" viewBox="0 0 24 24"><path d="M9 8H15.5a5.5 5.5 0 0 1 0 11H12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.5 4.5L9 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-save" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10L12 14.5 16.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -394,14 +397,23 @@
         </header>
         <div class="win-body">
           <section id="view-browser" class="view active">
-            <div class="app-toolbar">
-              <button class="tbtn" id="bw-back" title="Voltar"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
-              <button class="tbtn" id="bw-forward" title="Avançar"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
-              <button class="tbtn" id="bw-reload" title="Recarregar"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
+            <div class="bw-tabs">
+              <div class="bw-tab-list" id="bw-tab-list"></div>
+              <button class="bw-newtab" id="bw-new-tab" title="Nova aba (Ctrl+T)"><svg class="ic"><use href="#icon-ui-plus"/></svg></button>
+            </div>
+            <div class="app-toolbar bw-toolbar">
+              <button class="tbtn" id="bw-back" title="Voltar (Alt+←)"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+              <button class="tbtn" id="bw-forward" title="Avançar (Alt+→)"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              <button class="tbtn" id="bw-reload" title="Recarregar (F5)"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
+              <button class="tbtn" id="bw-home" title="Página inicial"><svg class="ic"><use href="#icon-ui-home"/></svg></button>
               <input id="bw-url" type="text" placeholder="https://…" spellcheck="false" autocomplete="off" />
+              <button class="tbtn" id="bw-bookmark" title="Favoritar (Ctrl+D)"><svg class="ic"><use href="#icon-ui-star"/></svg></button>
+              <button class="tbtn" id="bw-zoom" title="Zoom (Ctrl+0 restaura)">100%</button>
               <button class="tbtn accent" id="bw-go">Ir</button>
             </div>
-            <webview id="browser-view" src="about:blank" partition="persist:anymousdex-browser"></webview>
+            <div class="bw-progress" id="bw-progress"></div>
+            <div class="bw-bookmarks" id="bw-bookmarks"></div>
+            <div id="browser-slot"></div>
           </section>
         </div>
       </section>

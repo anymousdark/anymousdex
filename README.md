@@ -37,6 +37,8 @@ que funcionam de verdade.
 - Tela de boot estilo Windows 10
 
 **Barra de tarefas + menu iniciar**
+- **Desktops virtuais** no Exibir Tarefas (criar, trocar e ver quantas janelas em cada um;
+  `Ctrl+Super+←/→` alterna)
 - Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos **só com ícone**
   (sem nomes) e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
 - Bandeja clicável: rede abre a Central de Ações, volume silencia/ativa o som,
@@ -70,8 +72,11 @@ que funcionam de verdade.
 - `Ctrl+Shift+T` novo terminal · `Ctrl+Shift+W` fecha a aba
 
 **Navegador próprio**
-- Webview embutida com barra de endereço, voltar/avançar, recarregar
-- Página inicial configurável; popups (`target=_blank`) abrem na mesma janela
+- **Abas** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`), barra de endereço (`Ctrl+L`), voltar/avançar,
+  recarregar (`F5`), página inicial e barra de progresso
+- **Favoritos** (`Ctrl+D`; clique para abrir, botão direito remove)
+- **Zoom** (`Ctrl++`, `Ctrl+-`, `Ctrl+0` restaura)
+- Webview criada só quando usada (economia de memória); popups (`target=_blank`) abrem na mesma janela
 
 **Editor de texto**
 - CodeMirror com números de linha, realce de sintaxe (JS, HTML, CSS, Markdown,
@@ -113,6 +118,18 @@ ANIMOUSDEX_SHELL=1 anymousdex
 O pacote `.deb` instala uma **sessão de login** em `/usr/share/xsessions/anymousdex.desktop`:
 escolha "AnymousDEX" na tela de login e a interface inicia em tela cheia
 (com openbox junto, se disponível). Para sair, use o menu de energia da barra de tarefas.
+
+Para integrar na mão (sem o `.deb`):
+
+```bash
+./scripts/install-session.sh        # instala a sessão (precisa de sudo)
+./scripts/install-session.sh --now  # abre a interface agora, na sessão atual
+./scripts/install-session.sh --uninstall
+```
+
+O menu de aplicativos também ganha o atalho **"AnymousDEX (interface em tela cheia)"**.
+Em modo shell o app usa o **modo econômico de memória** por padrão (sem GPU e com
+heap limitado); use `--high-performance` para desligar.
 
 ![Interface em tela cheia](docs/interface.jpg)
 

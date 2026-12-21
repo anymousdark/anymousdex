@@ -4,7 +4,7 @@ window.AdexSettings = (() => {
   const DEFAULTS = {
     termFontSize: 13.5,
     cursorBlink: true,
-    scrollback: 5000,
+    scrollback: 2000,
     showSidebar: true,
     homepage: "https://duckduckgo.com",
     editorFontSize: 13,

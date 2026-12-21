@@ -21,7 +21,7 @@
   let drawing = false;
   let last = null;
   const undoStack = [];
-  const UNDO_MAX = 25;
+  const UNDO_MAX = 10;
 
   const setStatus = (msg) => {
     status.textContent = msg;

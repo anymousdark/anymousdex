@@ -54,6 +54,18 @@ const SHELL_MODE =
   (process.env.ANIMOUSDEX_SHELL === '1' || process.argv.includes('--shell')) &&
   !process.argv.includes('--windowed');
 
+// Modo econômico: menos memória/GPU. Ligado por padrão na interface (shell);
+// use --high-performance (ou ANIMOUSDEX_HIGH_PERF=1) para desligar.
+const LOW_MEMORY =
+  process.env.ANIMOUSDEX_LOW_MEMORY === '1' ||
+  process.argv.includes('--low-memory') ||
+  (SHELL_MODE && process.env.ANIMOUSDEX_HIGH_PERF !== '1' && !process.argv.includes('--high-performance'));
+
+if (LOW_MEMORY) {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
+}
+
 function createWindow() {
   const display = screen.getPrimaryDisplay();
   const bounds = display.bounds;

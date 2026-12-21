@@ -33,6 +33,9 @@
   let zCounter = 10;
   let cascade = 0;
   let activeApp = null;
+  let desktops = [{ id: 1, name: "Área de trabalho 1" }];
+  let activeDesktop = 1;
+  let desktopSeq = 1;
 
   const appIcon = (app, size, cls) =>
     window.AdexIcons ? window.AdexIcons.img(app, size, cls) : "";
@@ -71,7 +74,7 @@
     if (!w) {
       const el = document.querySelector(`.win[data-app="${app}"]`);
       if (!el) return;
-      w = { app, el, taskBtn: null, minimized: false, maximized: false, prevRect: null };
+      w = { app, el, taskBtn: null, minimized: false, maximized: false, prevRect: null, desktop: activeDesktop };
       setupWindow(w);
       wins.set(app, w);
 
@@ -99,6 +102,7 @@
       }
     }
 
+    w.desktop = activeDesktop;
     w.el.hidden = false;
     w.minimized = false;
     w.el.classList.remove("minimized");
@@ -124,6 +128,7 @@
       if (app === "editor" && window.AdexEditor) window.AdexEditor.refresh();
       if (app === "files" && window.AdexFiles && window.AdexFiles.onShow) window.AdexFiles.onShow();
       if (app === "paint" && window.AdexPaint) window.AdexPaint.refresh();
+      if (app === "browser" && window.AdexBrowser && window.AdexBrowser.onShow) window.AdexBrowser.onShow();
     });
   }
 
@@ -189,23 +194,68 @@
     updateTaskbar();
   }
 
+  function switchDesktop(id) {
+    if (!desktops.some((d) => d.id === id) || id === activeDesktop) return;
+    activeDesktop = id;
+    updateTaskbar();
+    const first = [...wins.values()].find((w) => w.desktop === id && !w.el.hidden && !w.minimized);
+    if (first) focusWin(first);
+    else {
+      activeApp = null;
+      updateTaskbar();
+    }
+    refreshTaskView();
+  }
+
+  function addDesktop() {
+    desktopSeq += 1;
+    desktops.push({ id: desktopSeq, name: `Área de trabalho ${desktopSeq}` });
+    activeDesktop = desktopSeq;
+    updateTaskbar();
+    refreshTaskView();
+  }
+
+  function switchDesktopRelative(delta) {
+    const idx = desktops.findIndex((d) => d.id === activeDesktop);
+    const next = desktops[(idx + delta + desktops.length) % desktops.length];
+    if (next) switchDesktop(next.id);
+  }
+
   function updateTaskbar() {
     for (const w of wins.values()) {
       if (!w.taskBtn) continue;
-      const running = !w.el.hidden;
+      const onCurrent = w.desktop === activeDesktop;
+      const running = !w.el.hidden && onCurrent;
       const focused = running && !w.minimized && activeApp === w.app;
+      w.taskBtn.classList.toggle("other-desktop", !onCurrent);
       w.taskBtn.classList.toggle("running", running);
       w.taskBtn.classList.toggle("focused", focused);
+      w.el.classList.toggle("other-desktop", !onCurrent);
       w.el.classList.toggle("focused", focused);
     }
+    refreshTaskView();
   }
 
   function refreshTaskView() {
     const overlay = $("task-view-overlay");
     if (!overlay || overlay.classList.contains("hidden")) return;
-    const running = [...wins.values()].filter((w) => !w.el.hidden);
+    const running = [...wins.values()].filter((w) => !w.el.hidden && w.desktop === activeDesktop);
     const grid = overlay.querySelector(".tv-grid");
     if (!grid) return;
+    const deskBar = overlay.querySelector(".tv-desktops");
+    if (deskBar) {
+      deskBar.innerHTML =
+        desktops
+          .map((d) => {
+            const count = [...wins.values()].filter((w) => w.desktop === d.id && !w.el.hidden).length;
+            return `<button class="tv-desk${d.id === activeDesktop ? " active" : ""}" data-desk="${d.id}">
+              <span class="tv-desk-name">${d.name}</span>
+              <span class="tv-desk-count">${count} ${count === 1 ? "janela" : "janelas"}</span>
+            </button>`;
+          })
+          .join("") +
+        `<button class="tv-desk tv-desk-add" title="Novo desktop"><svg class="ic"><use href="#icon-ui-plus"/></svg><span class="tv-desk-name">Novo</span></button>`;
+    }
     if (!running.length) {
       grid.innerHTML = `<div class="tv-empty">Nenhuma janela aberta</div>`;
       return;
@@ -234,9 +284,18 @@
       if (!overlay) {
         overlay = document.createElement("div");
         overlay.id = "task-view-overlay";
-        overlay.innerHTML = `<div class="tv-title">Exibir tarefas</div><div class="tv-grid"></div>`;
+        overlay.innerHTML = `<div class="tv-title">Exibir tarefas</div><div class="tv-grid"></div><div class="tv-desktops"></div>`;
         overlay.addEventListener("click", (ev) => {
-          if (ev.target === overlay) toggleTaskView(false);
+          if (ev.target === overlay) {
+            toggleTaskView(false);
+            return;
+          }
+          const desk = ev.target.closest("[data-desk]");
+          if (desk) {
+            switchDesktop(Number(desk.dataset.desk));
+            return;
+          }
+          if (ev.target.closest(".tv-desk-add")) addDesktop();
         });
         desktopArea.appendChild(overlay);
       }
@@ -920,7 +979,7 @@
   }
 
   function openSwitcher() {
-    switcherList = [...wins.values()].filter((w) => !w.el.hidden);
+    switcherList = [...wins.values()].filter((w) => !w.el.hidden && w.desktop === activeDesktop);
     if (!switcherList.length) return;
     switcherIndex = switcherList.length > 1 ? switcherList.length - 1 : 0;
     switcher = document.createElement("div");
@@ -962,7 +1021,7 @@
     } else {
       deskShown = new Set();
       for (const w of wins.values()) {
-        if (!w.el.hidden && !w.minimized) {
+        if (!w.el.hidden && !w.minimized && w.desktop === activeDesktop) {
           deskShown.add(w.app);
           minimizeApp(w.app);
         }
@@ -989,6 +1048,13 @@
       return true;
     }
     if (key.startsWith("arrow")) {
+      if (ev.ctrlKey) {
+        if (key === "arrowleft" || key === "arrowright") {
+          switchDesktopRelative(key === "arrowleft" ? -1 : 1);
+          return true;
+        }
+        return false;
+      }
       const w = activeApp ? wins.get(activeApp) : null;
       if (!w) return false;
       if (key === "arrowleft") applySnap(w, "left");
@@ -1020,7 +1086,7 @@
         ev.stopPropagation();
         if (activeApp) closeApp(activeApp);
       } else if (ev.key === "Meta" && !ev.repeat) {
-        if (ev.altKey || ev.ctrlKey) return;
+        if (ev.altKey) return;
         metaDown = true;
         metaUsed = false;
       } else if (metaDown && handleMetaCombo(ev)) {

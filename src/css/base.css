@@ -1961,7 +1961,13 @@ body.dragging webview { pointer-events: none; }
   border-color: var(--accent);
 }
 
-webview#browser-view {
+#browser-slot {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+webview.browser-webview {
   flex: 1 1 auto;
   display: flex;
   background: #ffffff;
@@ -3867,4 +3873,240 @@ body.night-light #night-light-overlay {
   border: 1px solid var(--border);
   background: none;
   cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Desktops virtuais (Exibir tarefas)                                   */
+/* ------------------------------------------------------------------ */
+
+.win.other-desktop {
+  display: none !important;
+}
+
+.task-btn.other-desktop {
+  display: none;
+}
+
+.tv-desktops {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.tv-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 128px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid transparent;
+  color: #dddddd;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+
+.tv-desk:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tv-desk.active {
+  background: rgba(0, 120, 212, 0.35);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tv-desk-name {
+  font-weight: 600;
+}
+
+.tv-desk-count {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.tv-desk-add {
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  gap: 4px;
+}
+
+.tv-desk-add .ic {
+  width: 14px;
+  height: 14px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Navegador: abas, favoritos, zoom e progresso                         */
+/* ------------------------------------------------------------------ */
+
+.bw-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 6px 0;
+  background: #252525;
+  flex: 0 0 auto;
+}
+
+.bw-tab-list {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bw-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.bw-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 110px;
+  max-width: 200px;
+  height: 28px;
+  padding: 0 8px;
+  background: #2f2f2f;
+  color: #bbbbbb;
+  border: 1px solid transparent;
+  border-bottom: none;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.bw-tab:hover {
+  background: #363636;
+}
+
+.bw-tab.active {
+  background: #3a3a3a;
+  color: #ffffff;
+}
+
+.bw-tab-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.bw-tab-close {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.6;
+}
+
+.bw-tab-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.bw-tab-close .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.bw-newtab {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #dddddd;
+  flex: 0 0 auto;
+}
+
+.bw-newtab:hover {
+  background: #3a3a3a;
+}
+
+.bw-newtab .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.bw-toolbar {
+  flex: 0 0 auto;
+}
+
+#bw-zoom {
+  min-width: 48px;
+  font-size: 10.5px;
+}
+
+#bw-bookmark.active {
+  color: #ffd23f;
+}
+
+.bw-progress {
+  height: 2px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: transparent;
+}
+
+.bw-progress.loading::after {
+  content: "";
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--accent-fill);
+  animation: bwProgress 1s linear infinite;
+}
+
+@keyframes bwProgress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(400%); }
+}
+
+.bw-bookmarks {
+  display: flex;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #2b2b2b;
+  border-bottom: 1px solid #1e1e1e;
+  overflow-x: auto;
+  flex: 0 0 auto;
+}
+
+.bw-bookmarks:empty {
+  display: none;
+}
+
+.bw-bookmark {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  color: #cfcfcf;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  white-space: nowrap;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.bw-bookmark:hover {
+  background: #3a3a3a;
+  color: #ffffff;
+}
+
+.bw-bookmark .ic {
+  width: 10px;
+  height: 10px;
+  color: #ffd23f;
 }
