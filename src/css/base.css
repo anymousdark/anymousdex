@@ -3622,3 +3622,90 @@ body.night-light #night-light-overlay {
     transition: background 0.1s ease, color 0.1s ease;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Mais animações (v0.6.2)                                             */
+/* ------------------------------------------------------------------ */
+
+.win.snapping {
+  transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* tiles do menu iniciar entram em cascata */
+  #start-menu:not(.hidden) .tile {
+    animation: tileIn 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  #start-menu:not(.hidden) .tile:nth-child(2) { animation-delay: 0.02s; }
+  #start-menu:not(.hidden) .tile:nth-child(3) { animation-delay: 0.04s; }
+  #start-menu:not(.hidden) .tile:nth-child(4) { animation-delay: 0.06s; }
+  #start-menu:not(.hidden) .tile:nth-child(5) { animation-delay: 0.08s; }
+  #start-menu:not(.hidden) .tile:nth-child(6) { animation-delay: 0.1s; }
+  #start-menu:not(.hidden) .tile:nth-child(7) { animation-delay: 0.12s; }
+  #start-menu:not(.hidden) .tile:nth-child(8) { animation-delay: 0.14s; }
+  #start-menu:not(.hidden) .tile:nth-child(9) { animation-delay: 0.16s; }
+  #start-menu:not(.hidden) .tile:nth-child(10) { animation-delay: 0.18s; }
+  #start-menu:not(.hidden) .tile:nth-child(11) { animation-delay: 0.2s; }
+  #start-menu:not(.hidden) .tile:nth-child(12) { animation-delay: 0.22s; }
+
+  @keyframes tileIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* linhas da lista de apps deslizam no hover */
+  .start-list .start-app {
+    transition: background 0.1s ease, transform 0.12s ease;
+  }
+
+  .start-list .start-app:hover {
+    transform: translateX(2px);
+  }
+
+  /* botão de app recém-aberto pulsa na barra de tarefas */
+  .task-btn.running {
+    animation: taskPulse 0.22s ease-out;
+  }
+
+  @keyframes taskPulse {
+    from { transform: scale(0.92); }
+    to { transform: none; }
+  }
+
+  /* indicador do menu iniciar */
+  #start-btn.active .ic {
+    animation: startBtnSpin 0.25s ease-out;
+  }
+
+  @keyframes startBtnSpin {
+    from { transform: scale(0.85); }
+    to { transform: none; }
+  }
+
+  /* central de ações: ícones dos botões rápidos */
+  .ac-qbtn .ic {
+    transition: transform 0.12s ease;
+  }
+
+  .ac-qbtn:hover .ic {
+    transform: scale(1.12);
+  }
+
+  /* linhas do explorador */
+  .exp-row {
+    transition: background 0.1s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win.snapping {
+    transition: none;
+  }
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=AnymousDEX
+Comment=Interface de desktop AnymousDEX em tela cheia
+Exec=/usr/bin/anymousdex-session
+TryExec=/usr/bin/anymousdex-session
+Type=Application
+DesktopNames=AnymousDEX

@@ -97,6 +97,23 @@ npm start
 Ou use o atalho instalado: `anymousdex` no terminal,
 ou o ícone no menu de aplicativos.
 
+## Interface real (modo shell)
+
+O AnymousDEX também roda como **interface de desktop em tela cheia**, ocupando a
+tela inteira como um ambiente de trabalho de verdade:
+
+```bash
+anymousdex --shell        # interface em tela cheia
+anymousdex --windowed     # força janela 1440x900 (desenvolvimento)
+ANIMOUSDEX_SHELL=1 anymousdex
+```
+
+O pacote `.deb` instala uma **sessão de login** em `/usr/share/xsessions/anymousdex.desktop`:
+escolha "AnymousDEX" na tela de login e a interface inicia em tela cheia
+(com openbox junto, se disponível). Para sair, use o menu de energia da barra de tarefas.
+
+![Interface em tela cheia](docs/interface.jpg)
+
 ## Build
 
 ```bash
@@ -118,6 +135,11 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Ctrl+Shift+T` | novo terminal |
 | `Ctrl+Shift+W` | fechar aba do terminal |
 | `Super` (Meta) | abrir/fechar o menu iniciar |
+| `Super+D` | mostrar/restaurar a área de trabalho |
+| `Super+E` | abrir o Explorador de Arquivos |
+| `Super+I` | abrir as Configurações |
+| `Super+Tab` | Exibir Tarefas |
+| `Super+←/→/↑/↓` | encaixar à esquerda/direita, maximizar, restaurar/minimizar |
 | `Ctrl+Alt+L` / `Meta+L` | bloquear a tela |
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
 | `F11` | tela cheia |
@@ -147,6 +169,8 @@ src/js/flyouts.js          Central de Ações, calendário, bandeja, poder, usu�
 src/js/app.js              relógio, temas, configurações, atalhos, splash
 assets/anymousdex.svg      ícone do app
 assets/icons/win10/        ícones do tema Windows 10 para Linux (ver README local)
+scripts/anymousdex-session.sh  inicia a sessão de interface (openbox + shell)
+scripts/anymousdex.desktop     entrada da sessão em /usr/share/xsessions
 ```
 
 ## Menu de aplicativos

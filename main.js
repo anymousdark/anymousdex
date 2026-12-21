@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -48,19 +48,41 @@ let activeSessionId = null;
 // Janela
 // ---------------------------------------------------------------------------
 
+// Modo interface (shell): ocupa a tela inteira como um desktop de verdade.
+// Ative com --shell ou ANIMOUSDEX_SHELL=1; use --windowed para forçar janela.
+const SHELL_MODE =
+  (process.env.ANIMOUSDEX_SHELL === '1' || process.argv.includes('--shell')) &&
+  !process.argv.includes('--windowed');
+
 function createWindow() {
+  const display = screen.getPrimaryDisplay();
+  const bounds = display.bounds;
+  const shellOptions = SHELL_MODE
+    ? {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+        skipTaskbar: true,
+        resizable: false,
+        maximizable: false,
+      }
+    : {
+        width: 1440,
+        height: 900,
+        minWidth: 960,
+        minHeight: 600,
+        // O redimensionamento é todo feito pelas alças da interface (estilo Win10);
+        // desligar o redimensionamento nativo evita que as bordas da janela do SO
+        // "engulam" cliques nas alças quando uma janela está encostada na borda.
+        resizable: false,
+        maximizable: false,
+      };
+
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 960,
-    minHeight: 600,
+    ...shellOptions,
     backgroundColor: '#0a2a52',
     frame: false,
-    // O redimensionamento é todo feito pelas alças da interface (estilo Win10);
-    // desligar o redimensionamento nativo evita que as bordas da janela do SO
-    // "engulam" cliques nas alças quando uma janela está encostada na borda.
-    resizable: false,
-    maximizable: false,
     show: false,
     title: 'AnymousDEX',
     webPreferences: {
@@ -82,6 +104,7 @@ function createWindow() {
     if (!/^(https?:\/\/|about:blank)/i.test(params.src || '')) event.preventDefault();
   });
 
+  if (SHELL_MODE) mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWindow.once('ready-to-show', () => mainWindow.show());
 

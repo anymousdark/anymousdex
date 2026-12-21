@@ -140,6 +140,11 @@
     updateTaskbar();
   }
 
+  function animateSnap(w) {
+    w.el.classList.add("snapping");
+    setTimeout(() => w.el.classList.remove("snapping"), 220);
+  }
+
   function syncMaxButton(w) {
     const btn = w.el.querySelector('[data-win-action="maximize"]');
     if (!btn) return;
@@ -170,6 +175,7 @@
         Object.assign(w.el.style, w.prevRect);
       }
     }
+    animateSnap(w);
     syncMaxButton(w);
     afterShow(w.app);
     updateTaskbar();
@@ -393,6 +399,7 @@
     w.el.style.top = r.top + "px";
     w.el.style.width = r.width + "px";
     w.el.style.height = r.height + "px";
+    animateSnap(w);
     saveGeometry(w.app, w.el);
     afterShow(w.app);
     updateTaskbar();
@@ -927,6 +934,65 @@
     }
   }
 
+  let metaDown = false;
+  let metaUsed = false;
+  let deskShown = null;
+
+  function toggleShowDesktop() {
+    if (deskShown) {
+      for (const app of deskShown) {
+        const w = wins.get(app);
+        if (w) {
+          w.el.hidden = false;
+          w.minimized = false;
+          w.el.classList.remove("minimized");
+        }
+      }
+      const first = [...deskShown][0];
+      if (first && wins.get(first)) focusWin(wins.get(first));
+      deskShown = null;
+    } else {
+      deskShown = new Set();
+      for (const w of wins.values()) {
+        if (!w.el.hidden && !w.minimized) {
+          deskShown.add(w.app);
+          minimizeApp(w.app);
+        }
+      }
+    }
+  }
+
+  function handleMetaCombo(ev) {
+    const key = ev.key.toLowerCase();
+    if (key === "d") {
+      toggleShowDesktop();
+      return true;
+    }
+    if (key === "e") {
+      openApp("files");
+      return true;
+    }
+    if (key === "i") {
+      openApp("settings");
+      return true;
+    }
+    if (key === "tab") {
+      toggleTaskView(true);
+      return true;
+    }
+    if (key.startsWith("arrow")) {
+      const w = activeApp ? wins.get(activeApp) : null;
+      if (!w) return false;
+      if (key === "arrowleft") applySnap(w, "left");
+      else if (key === "arrowright") applySnap(w, "right");
+      else if (key === "arrowup") applySnap(w, "max");
+      else if (w.maximized) toggleMaximize(w);
+      else minimizeApp(w.app);
+      return true;
+    }
+    return false;
+  }
+
   // Captura antes do terminal (xterm) para atalhos globais funcionarem mesmo com o foco nele.
   document.addEventListener(
     "keydown",
@@ -947,7 +1013,15 @@
         if (activeApp) closeApp(activeApp);
       } else if (ev.key === "Meta" && !ev.repeat) {
         if (ev.altKey || ev.ctrlKey) return;
-        toggleStart();
+        metaDown = true;
+        metaUsed = false;
+      } else if (metaDown && handleMetaCombo(ev)) {
+        metaUsed = true;
+        ev.preventDefault();
+        ev.stopPropagation();
+      } else if (metaDown && ev.key.toLowerCase() === "l") {
+        // deixa o atalho global de bloqueio (app.js) cuidar
+        metaUsed = true;
       } else if (ev.key === "Escape" && switcher) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -962,6 +1036,12 @@
   );
 
   document.addEventListener("keyup", (ev) => {
+    if (ev.key === "Meta") {
+      const used = metaUsed;
+      metaDown = false;
+      metaUsed = false;
+      if (!used && !ev.altKey && !ev.ctrlKey && !ev.shiftKey) toggleStart();
+    }
     if (ev.key === "Alt" && switcher) closeSwitcher(true);
   });
 
