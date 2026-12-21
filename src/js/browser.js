@@ -15,6 +15,7 @@
   let tabs = [];
   let tabSeq = 0;
   let activeId = 0;
+  const closedTabs = [];
 
   const escapeHtml = (value) =>
     String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -206,6 +207,10 @@
   function closeTab(tab) {
     const idx = tabs.indexOf(tab);
     if (idx === -1) return;
+    if (tab.url) {
+      closedTabs.push({ url: tab.url, title: tab.title });
+      if (closedTabs.length > 10) closedTabs.shift();
+    }
     if (tab.view) tab.view.remove();
     tabs.splice(idx, 1);
     if (!tabs.length) {
@@ -333,7 +338,12 @@
       urlInput.select();
     } else if (mod && key === "t") {
       ev.preventDefault();
-      newTab(homepage());
+      if (ev.shiftKey) {
+        const closed = closedTabs.pop();
+        newTab(closed ? closed.url : homepage());
+      } else {
+        newTab(homepage());
+      }
     } else if (mod && key === "w") {
       ev.preventDefault();
       const tab = activeTab();

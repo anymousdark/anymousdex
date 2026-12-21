@@ -2633,6 +2633,8 @@ webview.browser-webview {
   max-height: 100%;
   object-fit: contain;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s ease;
+  will-change: transform;
 }
 
 /* ------------------------------------------------------------------ */
@@ -4109,4 +4111,76 @@ body.night-light #night-light-overlay {
   width: 10px;
   height: 10px;
   color: #ffd23f;
+}
+
+/* histórico da calculadora */
+.calc-history {
+  flex: 0 0 auto;
+  max-height: 118px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 88%, #000);
+  font-family: var(--font-ui);
+}
+
+.calc-history[hidden] {
+  display: none;
+}
+
+.calc-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+.calc-history-head button {
+  padding: 1px 3px;
+  color: var(--dim);
+}
+
+.calc-history-head button:hover {
+  color: var(--text);
+}
+
+.calc-history-head .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.calc-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.calc-history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-align: left;
+  transition: background 0.1s ease;
+}
+
+.calc-history-item:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.calc-history-item b {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calc-history-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

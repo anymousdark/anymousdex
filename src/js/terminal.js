@@ -20,7 +20,7 @@
     return t.xterm;
   }
 
-  async function newTab() {
+  async function newTab(cwd) {
     const el = document.createElement("div");
     el.className = "term-instance";
     stack.appendChild(el);
@@ -42,7 +42,11 @@
 
     let sessionId = null;
     try {
-      sessionId = await window.anymousdex.pty.create({ cols: term.cols, rows: term.rows });
+      sessionId = await window.anymousdex.pty.create({
+        cols: term.cols,
+        rows: term.rows,
+        cwd: typeof cwd === "string" && cwd ? cwd : undefined,
+      });
     } catch (err) {
       term.write(
         `\r\n\x1b[31m[anymousdex] falha ao abrir o terminal: ${String(err.message || err)}\x1b[0m\r\n`

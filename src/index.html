@@ -560,6 +560,10 @@
         <div class="win-body">
           <div class="calc">
             <output id="calc-display">0</output>
+            <div class="calc-history" id="calc-history" hidden>
+              <div class="calc-history-head"><span>Histórico</span><button id="calc-history-clear" title="Limpar histórico"><svg class="ic"><use href="#icon-ui-close"/></svg></button></div>
+              <div class="calc-history-list" id="calc-history-list"></div>
+            </div>
             <div class="calc-keys">
               <button data-k="C" class="fn">C</button>
               <button data-k="(" class="fn">(</button>
@@ -643,6 +647,13 @@
           <div class="images">
             <div class="app-toolbar">
               <button class="tbtn" id="img-open">Abrir imagem…</button>
+              <button class="tbtn" id="img-prev" title="Imagem anterior (←)"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+              <button class="tbtn" id="img-next" title="Próxima imagem (→)"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              <button class="tbtn" id="img-zoom-out" title="Diminuir zoom (-)">−</button>
+              <span id="img-zoom" class="toolbar-label">100%</span>
+              <button class="tbtn" id="img-zoom-in" title="Aumentar zoom (+)">+</button>
+              <button class="tbtn" id="img-rotate" title="Girar (R)"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
+              <button class="tbtn" id="img-fit" title="Ajustar (0)">Ajustar</button>
               <span id="img-path" class="toolbar-label dim"></span>
             </div>
             <div class="images-stage" id="images-stage"><span class="dim">nenhuma imagem aberta</span></div>

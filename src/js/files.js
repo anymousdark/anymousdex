@@ -348,6 +348,12 @@
           { label: "Recortar", run: () => copySelection(true) },
           ...(clipboard ? [{ label: "Colar", run: pasteClipboard }] : []),
           { sep: true },
+          ...(entry.dir
+            ? [{ label: "Abrir terminal nesta pasta", run: () => {
+                if (window.AdexDesktop) window.AdexDesktop.openApp("terminal");
+                if (window.AdexTerm) window.AdexTerm.newTab(joinPath(currentDir, entry.name));
+              } }]
+            : []),
           { label: "Renomear", run: () => startRename(selected) },
           { label: "Excluir", danger: true, run: trashSelected },
         ]);
@@ -823,6 +829,10 @@
     ev.preventDefault();
     showMenu(ev.clientX, ev.clientY, [
       { label: "Nova pasta", run: createFolder },
+      { label: "Abrir terminal aqui", run: () => {
+          if (window.AdexDesktop) window.AdexDesktop.openApp("terminal");
+          if (window.AdexTerm) window.AdexTerm.newTab(currentDir);
+        } },
       { label: "Atualizar", run: () => reload() },
       { sep: true },
       {

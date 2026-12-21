@@ -64,6 +64,7 @@ que funcionam de verdade.
 - Navegação com histórico (voltar/avançar/acima), barra de endereço editável e barra lateral de locais
 - Ordenação por nome, data, tipo e tamanho; busca por nome; itens ocultos
 - **Multi-seleção** (Ctrl+clique, Shift+clique, Ctrl+A) e **área de transferência** (Ctrl+C, Ctrl+X, Ctrl+V)
+- **Abrir terminal aqui** (no menu de contexto, já no diretório atual)
 - Nova pasta, **novo arquivo**, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 
@@ -72,7 +73,7 @@ que funcionam de verdade.
 - `Ctrl+Shift+T` novo terminal · `Ctrl+Shift+W` fecha a aba
 
 **Navegador próprio**
-- **Abas** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`), barra de endereço (`Ctrl+L`), voltar/avançar,
+- **Abas** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, `Ctrl+Shift+T` restaura a aba fechada), barra de endereço (`Ctrl+L`), voltar/avançar,
   recarregar (`F5`), página inicial e barra de progresso
 - **Favoritos** (`Ctrl+D`; clique para abrir, botão direito remove)
 - **Zoom** (`Ctrl++`, `Ctrl+-`, `Ctrl+0` restaura)
@@ -86,7 +87,8 @@ que funcionam de verdade.
 **Outros apps**
 - Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede e top processos
 - **Paint**: desenho livre no canvas com pincel, borracha, cor, tamanho, desfazer e salvar PNG
-- Calculadora, Calendário, Notas (salvamento automático) e Visualizador de imagens
+- Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
+- Visualizador de imagens com **zoom, rotação, ajustar e navegar pela pasta**
 
 **Janelas**
 - Arrastar, **redimensionar pelas 8 bordas/cantos com o cursor certo** (`ns/ew/nesw/nwse-resize`),

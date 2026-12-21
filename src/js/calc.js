@@ -2,7 +2,51 @@
 
 (() => {
   const display = document.getElementById("calc-display");
+  const historyBox = document.getElementById("calc-history");
+  const historyList = document.getElementById("calc-history-list");
+  const historyClear = document.getElementById("calc-history-clear");
+  const HISTORY_KEY = "anymousdex-calc-history";
   let expr = "";
+  let history = [];
+  try {
+    history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  } catch (err) {
+    history = [];
+  }
+  if (!Array.isArray(history)) history = [];
+
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function renderHistory() {
+    historyBox.hidden = history.length === 0;
+    historyList.innerHTML = "";
+    for (const item of history.slice(0, 12)) {
+      const btn = document.createElement("button");
+      btn.className = "calc-history-item";
+      btn.title = `${item.expr} = ${item.result}`;
+      btn.innerHTML = `<span>${escapeHtml(item.expr)}</span><b>${escapeHtml(item.result)}</b>`;
+      btn.addEventListener("click", () => {
+        expr = item.result;
+        render();
+      });
+      historyList.appendChild(btn);
+    }
+  }
+
+  function pushHistory(input, result) {
+    history.unshift({ expr: input, result });
+    history = history.slice(0, 20);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistory();
+  }
+
+  historyClear.addEventListener("click", () => {
+    history = [];
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+  });
+  renderHistory();
 
   // tokeniza e avalia com precedência: ( ) * / + -
   function evaluate(input) {
@@ -70,7 +114,11 @@
       expr = expr.slice(0, -1);
     } else if (key === "=") {
       const result = evaluate(expr);
-      expr = result == null ? expr : String(Math.round(result * 1e10) / 1e10);
+      if (result != null) {
+        const text = String(Math.round(result * 1e10) / 1e10);
+        pushHistory(expr, text);
+        expr = text;
+      }
     } else {
       expr += key;
     }
