@@ -138,8 +138,8 @@
     }
   }
 
-  function connectWifi(ssid, password) {
-    window.anymousdex.hardware.wifiConnect({ ssid, password }).then((res) => {
+  function connectWifi(ssid, password, saved) {
+    window.anymousdex.hardware.wifiConnect({ ssid, password, saved }).then((res) => {
       if (res && res.ok) {
         notify({ title: "Wi-Fi", body: `Conectado a ${ssid}.`, icon: "icon-wifi" });
         loadWifiList();
@@ -162,9 +162,13 @@
     for (const net of items) {
       const row = document.createElement("div");
       row.className = "wifi-item" + (net.connected ? " connected" : "");
-      row.innerHTML = `<svg class="ic"><use href="#icon-wifi"/></svg><span class="wifi-ssid">${escapeHtml(net.ssid)}</span>${net.security ? '<svg class="ic wifi-lock"><use href="#icon-lock"/></svg>' : ""}<span class="wifi-signal">${net.signal}%</span>`;
+      row.innerHTML = `<svg class="ic"><use href="#icon-wifi"/></svg><span class="wifi-ssid">${escapeHtml(net.ssid)}</span>${net.saved ? '<span class="wifi-saved">salva</span>' : ""}${net.security ? '<svg class="ic wifi-lock"><use href="#icon-lock"/></svg>' : ""}<span class="wifi-signal">${net.signal}%</span>`;
       row.addEventListener("click", () => {
         if (net.connected) return;
+        if (net.saved) {
+          connectWifi(net.ssid, "", true);
+          return;
+        }
         if (net.security) {
           row.innerHTML = `<svg class="ic"><use href="#icon-wifi"/></svg><input class="wifi-pass" type="password" placeholder="Senha de ${escapeHtml(net.ssid)}" /><button class="wifi-ok tbtn">Conectar</button>`;
           const input = row.querySelector("input");

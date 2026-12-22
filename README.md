@@ -48,6 +48,7 @@ que funcionam de verdade.
 - Tela de boot estilo Windows 10
 
 **Barra de tarefas + menu iniciar**
+- **Menu iniciar redimensionável** (arraste o canto superior direito; tamanho salvo)
 - **Desktops virtuais** no Exibir Tarefas (criar, trocar e ver quantas janelas em cada um;
   `Ctrl+Super+←/→` alterna)
 - Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos **só com ícone**
@@ -63,7 +64,8 @@ que funcionam de verdade.
 
 **Central de Ações, calendário e notificações**
 - **Flyout de Rede e Bluetooth** (abas Wi-Fi/Bluetooth): lista de redes Wi-Fi reais
-  (SSID, sinal, conectar), dispositivos Bluetooth emparelhados (conectar/desconectar),
+  (SSID, sinal, conectar, selo "salva" para conexões guardadas no sistema),
+  dispositivos Bluetooth emparelhados (conectar/desconectar),
   toggles de Wi-Fi e Bluetooth;
 - Central de Ações com
   **volume real do sistema** (slider + mudo, via PipeWire),

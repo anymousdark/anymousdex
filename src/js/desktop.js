@@ -772,6 +772,46 @@
   // Aplicativos instalados no sistema (integração com o Linux)
   // ------------------------------------------------------------------ //
 
+  // Tamanho do menu iniciar (arrastar o canto superior direito).
+  const START_SIZE_KEY = "anymousdex-start-size";
+  (function initStartSize() {
+    try {
+      const size = JSON.parse(localStorage.getItem(START_SIZE_KEY) || "null");
+      if (size && size.w && size.h) {
+        startMenu.style.width = `${size.w}px`;
+        startMenu.style.height = `${size.h}px`;
+      }
+    } catch (err) {
+      /* tamanho padrão */
+    }
+    const handle = $("start-resize");
+    if (!handle) return;
+    handle.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const rect = startMenu.getBoundingClientRect();
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const w0 = rect.width;
+      const h0 = rect.height;
+      const move = (e) => {
+        const w = Math.max(420, Math.min(window.innerWidth - 20, w0 + (e.clientX - startX)));
+        const h = Math.max(320, Math.min(window.innerHeight - 60, h0 - (e.clientY - startY)));
+        startMenu.style.width = `${Math.round(w)}px`;
+        startMenu.style.height = `${Math.round(h)}px`;
+      };
+      const up = () => {
+        document.removeEventListener("pointermove", move);
+        localStorage.setItem(
+          START_SIZE_KEY,
+          JSON.stringify({ w: parseInt(startMenu.style.width, 10), h: parseInt(startMenu.style.height, 10) })
+        );
+      };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up, { once: true });
+    });
+  })();
+
   const startAppsBox = startMenu.querySelector(".start-apps");
   const escapeHtml = (value) =>
     String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
