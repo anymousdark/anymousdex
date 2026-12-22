@@ -115,7 +115,8 @@ que funcionam de verdade.
   e **finalizar processo** (com confirmação)
 - **Paint**: pincel, borracha, balde de tinta, formas (linha/retângulo/elipse) com pré-visualização,
   abrir imagem, desfazer e salvar PNG
-- **Cronômetro** com voltas e **Tarefas** (lista com filtros e salvamento automático)
+- **Cronômetro** com voltas, **Tarefas** (lista com filtros e salvamento automático) e
+  **Captura de tela** (preview, atraso de 3s e salvar como)
 - Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
 - Visualizador de imagens com **zoom, rotação, ajustar e navegar pela pasta**
 

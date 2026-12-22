@@ -964,6 +964,29 @@
         </div>
       </section>
 
+      <section class="win" data-app="screenshot" hidden>
+        <header class="win-titlebar">
+          <img class="ic win-icon" data-icon="images" data-icon-size="16" alt="" draggable="false">
+          <span class="win-title">Captura de tela</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="screenshot">
+            <div class="app-toolbar">
+              <button class="tbtn accent" id="shot-capture">Capturar agora</button>
+              <button class="tbtn" id="shot-delay">Capturar em 3s</button>
+              <button class="tbtn" id="shot-save" disabled>Salvar como…</button>
+              <span class="toolbar-label dim" id="shot-status">Pronto para capturar</span>
+            </div>
+            <div class="shot-stage" id="shot-stage"><span class="dim">nenhuma captura ainda</span></div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- pré-visualização de encaixe (snap) -->
@@ -997,6 +1020,7 @@
           <button class="start-app" data-app="paint" data-label="Paint"><span class="sa-icon"><img class="ic" data-icon="mime-image" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Paint</span></button>
           <button class="start-app" data-app="timer" data-label="Cronômetro"><span class="sa-icon"><svg class="ic"><use href="#icon-timer"/></svg></span><span class="sa-name">Cronômetro</span></button>
           <button class="start-app" data-app="todo" data-label="Tarefas"><span class="sa-icon"><svg class="ic"><use href="#icon-todo"/></svg></span><span class="sa-name">Tarefas</span></button>
+          <button class="start-app" data-app="screenshot" data-label="Captura de tela"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Captura de tela</span></button>
           <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
       </div>
@@ -1019,6 +1043,7 @@
           <button class="tile tile-rose start-app" data-app="paint" data-label="Paint"><img class="ic" data-icon="mime-image" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Paint</span></button>
           <button class="tile tile-cyan start-app" data-app="timer" data-label="Cronômetro"><svg class="ic"><use href="#icon-timer"/></svg><span class="tile-label">Cronômetro</span></button>
           <button class="tile tile-lime start-app" data-app="todo" data-label="Tarefas"><svg class="ic"><use href="#icon-todo"/></svg><span class="tile-label">Tarefas</span></button>
+          <button class="tile tile-purple start-app" data-app="screenshot" data-label="Captura de tela"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Captura de tela</span></button>
           <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
           <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
         </div>
@@ -1207,6 +1232,7 @@
   <script src="js/paint.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/todo.js"></script>
+  <script src="js/screenshot.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
   <script src="js/flyouts.js"></script>

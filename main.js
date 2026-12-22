@@ -367,8 +367,9 @@ function registerWindowIpc() {
       const pad = (v) => String(v).padStart(2, '0');
       const name = `AnymousDEX-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.png`;
       const file = path.join(dir, name);
-      fs.writeFileSync(file, image.toPNG());
-      return { ok: true, path: file };
+      const png = image.toPNG();
+      fs.writeFileSync(file, png);
+      return { ok: true, path: file, dataUrl: `data:image/png;base64,${png.toString('base64')}` };
     } catch (err) {
       return { error: err.message };
     }
