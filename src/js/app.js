@@ -118,6 +118,15 @@
   const transparencyChk = $("set-transparency");
   const deskIconSizeSel = $("set-desk-icon-size");
   const taskbarIconSizeSel = $("set-taskbar-icon-size");
+  const uiScaleSel = $("set-ui-scale");
+  const taskbarLabelsChk = $("set-taskbar-labels");
+  const dndChk = $("set-dnd");
+  const restoreAppsChk = $("set-restore-apps");
+
+  function applyUiScale(scale) {
+    const value = Math.max(70, Math.min(150, Number(scale) || 100));
+    document.documentElement.style.zoom = value === 100 ? "" : String(value / 100);
+  }
 
   function applyTaskbarIconSize(size) {
     const value = ["small", "medium", "large"].includes(size) ? size : "medium";
@@ -171,6 +180,10 @@
     if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
     if (deskIconSizeSel) deskIconSizeSel.value = localStorage.getItem("anymousdex-desktop-icon-size") || "medium";
     if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
+    if (uiScaleSel) uiScaleSel.value = String(S.get("uiScale") || 100);
+    if (taskbarLabelsChk) taskbarLabelsChk.checked = Boolean(S.get("taskbarLabels"));
+    if (restoreAppsChk) restoreAppsChk.checked = Boolean(S.get("restoreApps"));
+    if (dndChk && window.AdexFlyouts) dndChk.checked = Boolean(AdexFlyouts.getQuickActions().dnd);
     if (accentInput) {
       accentInput.value =
         S.get("accentColor") ||
@@ -328,6 +341,32 @@
     });
   }
   applyTaskbarIconSize(localStorage.getItem("anymousdex-taskbar-icon-size") || "medium");
+
+  if (uiScaleSel) {
+    uiScaleSel.addEventListener("change", () => {
+      const value = parseInt(uiScaleSel.value, 10) || 100;
+      AdexSettings.set("uiScale", value);
+      applyUiScale(value);
+    });
+  }
+  if (taskbarLabelsChk) {
+    taskbarLabelsChk.addEventListener("change", () => {
+      AdexSettings.set("taskbarLabels", taskbarLabelsChk.checked);
+      document.body.classList.toggle("taskbar-labels", taskbarLabelsChk.checked);
+    });
+  }
+  if (dndChk) {
+    dndChk.addEventListener("change", () => {
+      if (!window.AdexFlyouts) return;
+      const current = Boolean(AdexFlyouts.getQuickActions().dnd);
+      if (current !== dndChk.checked) AdexFlyouts.toggleQuickAction("dnd");
+    });
+  }
+  if (restoreAppsChk) {
+    restoreAppsChk.addEventListener("change", () => AdexSettings.set("restoreApps", restoreAppsChk.checked));
+  }
+  applyUiScale(AdexSettings.get("uiScale"));
+  document.body.classList.toggle("taskbar-labels", Boolean(AdexSettings.get("taskbarLabels")));
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
   if (accentInput) {
     accentInput.addEventListener("input", () => {

@@ -81,7 +81,9 @@
     }
     const url = tab.view ? safeUrl(tab.view) : tab.url;
     urlInput.value = url === "about:blank" ? "" : url || "";
-    renderTabs();
+    for (const t of tabs) {
+      if (t.btn) t.btn.classList.toggle("active", t === tab);
+    }
     updateToolbar();
   }
 
@@ -199,14 +201,13 @@
       btn: null,
     };
     tabs.push(tab);
+    renderTabs();
     if (activate) {
       activeId = tab.id;
       ensureView(tab);
       if (url) navigate(url);
       setActive(tab);
       if (!url) urlInput.focus();
-    } else {
-      renderTabs();
     }
     updateToolbar();
     return tab;
@@ -220,6 +221,7 @@
       if (closedTabs.length > 10) closedTabs.shift();
     }
     if (tab.view) tab.view.remove();
+    if (tab.btn) tab.btn.remove();
     tabs.splice(idx, 1);
     if (!tabs.length) {
       newTab(homepage());
@@ -299,6 +301,40 @@
   // Abertura / eventos
   // ------------------------------------------------------------------ //
 
+  // ------------------------------------------------------------------ //
+  // Localizar na página, mudo e DevTools
+  // ------------------------------------------------------------------ //
+
+  function openFind() {
+    const tab = activeTab();
+    if (!tab || !tab.view) return;
+    $("bw-find").classList.remove("hidden");
+    const input = $("bw-find-input");
+    input.focus();
+    input.select();
+  }
+
+  function closeFind() {
+    $("bw-find").classList.add("hidden");
+    const tab = activeTab();
+    if (tab && tab.view) tab.view.stopFindInPage("clearSelection");
+  }
+
+  function findInPage(back) {
+    const tab = activeTab();
+    const input = $("bw-find-input");
+    if (!tab || !tab.view || !input.value) return;
+    tab.view.findInPage(input.value, { forward: !back, findNext: true });
+  }
+
+  function toggleMute() {
+    const tab = activeTab();
+    if (!tab || !tab.view) return;
+    tab.muted = !tab.muted;
+    tab.view.setAudioMuted(Boolean(tab.muted));
+    if (tab.btn) tab.btn.classList.toggle("muted", Boolean(tab.muted));
+  }
+
   function onShow() {
     if (!tabs.length) newTab(homepage());
     else setActive(activeTab());
@@ -328,6 +364,21 @@
       urlInput.blur();
     }
   });
+
+  $("bw-find-input").addEventListener("input", () => findInPage(false));
+  $("bw-find-input").addEventListener("keydown", (ev) => {
+    ev.stopPropagation();
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      findInPage(ev.shiftKey);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeFind();
+    }
+  });
+  $("bw-find-next").addEventListener("click", () => findInPage(false));
+  $("bw-find-prev").addEventListener("click", () => findInPage(true));
+  $("bw-find-close").addEventListener("click", closeFind);
 
   $("bw-go").addEventListener("click", () => navigate(urlInput.value));
   $("bw-home").addEventListener("click", () => navigate(homepage()));
@@ -391,6 +442,16 @@
     } else if (mod && ev.key === "0") {
       ev.preventDefault();
       zoomBtn.click();
+    } else if (mod && key === "f") {
+      ev.preventDefault();
+      openFind();
+    } else if (mod && key === "m") {
+      ev.preventDefault();
+      toggleMute();
+    } else if (ev.key === "F12") {
+      ev.preventDefault();
+      const tab = activeTab();
+      if (tab && tab.view) tab.view.openDevTools();
     } else if (mod && key === "d") {
       ev.preventDefault();
       toggleBookmark();

@@ -59,7 +59,8 @@ que funcionam de verdade.
   (**ações reais do sistema**, com confirmação)
 - Menu iniciar: trilho lateral (Documentos, Imagens, Configurações, Desligar),
   lista de apps (os nossos + **aplicativos instalados no Linux**, com ícones e busca)
-  e **tiles coloridos** (tile do calendário ao vivo com dia e mês)
+  e **tiles coloridos** (arrastáveis, ocultáveis e adicionáveis pelo menu de contexto;
+  tile do calendário ao vivo com dia e mês)
 - Menu do usuário (iniciais, Configurações, Bloquear, Sair)
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
 
@@ -88,6 +89,7 @@ que funcionam de verdade.
 - **Multi-seleção** (Ctrl+clique, Shift+clique, Ctrl+A) e **área de transferência** (Ctrl+C, Ctrl+X, Ctrl+V)
 - **Abrir terminal aqui** (no menu de contexto, já no diretório atual)
 - Nova pasta, **novo arquivo**, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
+- **Compactar em ZIP**, **extrair ZIP** e **ZIP com senha** (criptografia) pelo menu de contexto
 - **Lixeira** com restaurar itens e esvaziar (confirmação antes de apagar de vez)
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 

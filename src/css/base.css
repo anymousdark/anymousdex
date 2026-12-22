@@ -5127,3 +5127,117 @@ body.no-transparency #task-view-overlay {
 /* tamanho dos ícones da barra de tarefas */
 .tb-icons-small .task-btn .ic { width: 20px; height: 20px; }
 .tb-icons-large .task-btn .ic { width: 30px; height: 30px; }
+
+/* localizar na página */
+.bw-find {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #2b2b2b;
+  border-bottom: 1px solid #1e1e1e;
+  flex: 0 0 auto;
+}
+
+.bw-find.hidden {
+  display: none;
+}
+
+#bw-find-input {
+  flex: 1;
+  height: 24px;
+  padding: 0 8px;
+  background: #1e1e1e;
+  color: #dddddd;
+  border: 1px solid #444444;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+}
+
+#bw-find-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.bw-find button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #cccccc;
+}
+
+.bw-find button:hover {
+  background: #444444;
+}
+
+.bw-find .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.bw-tab.muted .bw-tab-title::after {
+  content: " (mudo)";
+  opacity: 0.6;
+}
+
+/* nomes opcionais na barra de tarefas */
+.taskbar-labels .task-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 10px;
+  gap: 6px;
+}
+
+.taskbar-labels .task-btn span {
+  display: inline;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile.dragging {
+  opacity: 0.55;
+  outline: 2px dashed var(--accent-2);
+  outline-offset: -2px;
+}
+
+/* diálogo de senha */
+.prompt-box {
+  width: min(380px, 92vw);
+  padding: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--win-border);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-ui);
+}
+
+.prompt-box h3 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#prompt-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+#prompt-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}

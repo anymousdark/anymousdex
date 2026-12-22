@@ -363,6 +363,14 @@
           { label: "Copiar", run: () => copySelection(false) },
           { label: "Recortar", run: () => copySelection(true) },
           ...(clipboard ? [{ label: "Colar", run: pasteClipboard }] : []),
+          { label: "Compactar em ZIP", run: () => zipSelection(false) },
+          { label: "Compactar com senha…", run: () => zipSelection(true) },
+          ...(entry.name.toLowerCase().endsWith(".zip")
+            ? [
+                { label: "Extrair aqui", run: () => extractZip(false) },
+                { label: "Extrair com senha…", run: () => extractZip(true) },
+              ]
+            : []),
           { sep: true },
           ...(entry.dir
             ? [{ label: "Abrir terminal nesta pasta", run: () => {
@@ -581,6 +589,84 @@
     await reload(res.name);
     setStatus(`Pasta "${res.name}" criada`);
     startRename(res.name);
+  }
+
+  function askPassword(title) {
+    return new Promise((resolve) => {
+      const overlay = $("prompt-overlay");
+      const input = $("prompt-input");
+      const okBtn = $("prompt-ok");
+      const cancelBtn = $("prompt-cancel");
+      if (!overlay || !input) {
+        resolve(null);
+        return;
+      }
+      $("prompt-title").textContent = title;
+      input.value = "";
+      overlay.classList.remove("hidden");
+      input.focus();
+      const done = (value) => {
+        overlay.classList.add("hidden");
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        input.removeEventListener("keydown", onKey);
+        resolve(value);
+      };
+      const onOk = () => done(input.value);
+      const onCancel = () => done(null);
+      const onKey = (ev) => {
+        ev.stopPropagation();
+        if (ev.key === "Enter") onOk();
+        else if (ev.key === "Escape") onCancel();
+      };
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      input.addEventListener("keydown", onKey);
+    });
+  }
+
+  async function zipSelection(withPassword) {
+    const names = [...selection];
+    if (!names.length || !currentDir) return;
+    let password = "";
+    if (withPassword) {
+      password = await askPassword("Senha do ZIP");
+      if (password === null) return;
+      if (!password) {
+        setStatus("Senha vazia: operação cancelada");
+        return;
+      }
+    }
+    const used = new Set(entries.map((e) => e.name));
+    const base = names.length === 1 ? names[0].replace(/\.[^.]+$/, "") : "arquivos";
+    let destName = `${base}.zip`;
+    let n = 2;
+    while (used.has(destName)) destName = `${base} (${n++}).zip`;
+    const dest = joinPath(currentDir, destName);
+    const res = await window.anymousdex.files.zipCreate({ dir: currentDir, names, dest, password });
+    if (res && res.ok) {
+      setStatus(`ZIP criado: ${destName}`);
+      await reload(destName);
+    } else {
+      setStatus(`Erro: ${(res && res.error) || "falha ao compactar"}`);
+    }
+  }
+
+  async function extractZip(withPassword) {
+    const name = selected;
+    if (!name || !currentDir) return;
+    let password = "";
+    if (withPassword) {
+      password = await askPassword("Senha do ZIP");
+      if (password === null) return;
+    }
+    const res = await window.anymousdex.files.zipExtract({ zip: joinPath(currentDir, name), dest: currentDir, password });
+    if (res && res.ok) {
+      setStatus(`Extraído: ${name}`);
+      await reload();
+    } else {
+      setStatus(`Erro: ${(res && res.error) || "falha ao extrair"}`);
+    }
   }
 
   function refreshCutMarks() {

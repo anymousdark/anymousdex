@@ -231,6 +231,15 @@
     if (next) switchDesktop(next.id);
   }
 
+  function saveOpenApps() {
+    try {
+      const apps = [...wins.values()].filter((w) => !w.el.hidden).map((w) => w.app);
+      localStorage.setItem("anymousdex-open-apps", JSON.stringify(apps));
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
   function updateTaskbar() {
     for (const w of wins.values()) {
       if (!w.taskBtn) continue;
@@ -244,6 +253,7 @@
       w.el.classList.toggle("focused", focused);
     }
     refreshTaskView();
+    saveOpenApps();
   }
 
   function refreshTaskView() {
@@ -814,6 +824,143 @@
 
   setInterval(refreshExtWindows, 2500);
   refreshExtWindows();
+
+  // ------------------------------------------------------------------ //
+  // Personalização dos tiles do menu iniciar
+  // ------------------------------------------------------------------ //
+
+  const tilesGrid = startMenu.querySelector(".tiles-grid");
+  const TILE_ORDER_KEY = "anymousdex-tile-order";
+  const TILE_HIDDEN_KEY = "anymousdex-tiles-hidden";
+  const readList = (key) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (err) {
+      return [];
+    }
+  };
+  const tileKey = (tile) => tile.dataset.app || tile.dataset.place || "";
+  const saveTileOrder = () =>
+    localStorage.setItem(TILE_ORDER_KEY, JSON.stringify([...tilesGrid.querySelectorAll(".tile")].map(tileKey)));
+  const saveHiddenTiles = (list) => localStorage.setItem(TILE_HIDDEN_KEY, JSON.stringify(list));
+
+  function setupTile(tile) {
+    tile.draggable = true;
+    tile.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", tileKey(tile));
+      tile.classList.add("dragging");
+    });
+    tile.addEventListener("dragend", () => {
+      tile.classList.remove("dragging");
+      saveTileOrder();
+    });
+    tile.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      const dragged = tilesGrid.querySelector(".tile.dragging");
+      if (!dragged || dragged === tile) return;
+      const rect = tile.getBoundingClientRect();
+      const before = ev.clientX - rect.left < rect.width / 2;
+      tilesGrid.insertBefore(dragged, before ? tile : tile.nextSibling);
+    });
+    tile.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      saveTileOrder();
+    });
+    tile.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      showTileMenu(tile, ev.clientX, ev.clientY);
+    });
+  }
+
+  function showTileMenu(tile, x, y) {
+    const key = tileKey(tile);
+    const items = [
+      { label: "Abrir", icon: "icon-files", run: () => tile.click() },
+      {
+        label: "Mover para o início",
+        icon: "icon-tasks",
+        run: () => {
+          tilesGrid.insertBefore(tile, tilesGrid.firstChild);
+          saveTileOrder();
+        },
+      },
+      {
+        label: "Ocultar tile",
+        icon: "icon-monitor",
+        run: () => {
+          const hidden = readList(TILE_HIDDEN_KEY);
+          if (!hidden.includes(key)) hidden.push(key);
+          saveHiddenTiles(hidden);
+          tile.classList.add("hidden");
+        },
+      },
+    ];
+    if (readList(TILE_HIDDEN_KEY).length) {
+      items.push({
+        label: "Restaurar tiles ocultos",
+        icon: "icon-ui-refresh",
+        run: () => {
+          saveHiddenTiles([]);
+          for (const t of tilesGrid.querySelectorAll(".tile")) t.classList.remove("hidden");
+        },
+      });
+    }
+    showTaskCtx(x, y, items);
+  }
+
+  function addTile(app) {
+    if (!APPS[app] || tilesGrid.querySelector(`.tile[data-app="${app}"]`)) return;
+    const conf = APPS[app];
+    const btn = document.createElement("button");
+    btn.className = "tile tile-blue start-app";
+    btn.dataset.app = app;
+    btn.dataset.label = conf.title;
+    const icon = window.AdexIcons ? AdexIcons.img(app, 34) : "";
+    btn.innerHTML = `${icon || `<svg class="ic"><use href="#${conf.icon}"/></svg>`}<span class="tile-label">${escapeHtml(conf.title)}</span>`;
+    btn.addEventListener("click", () => {
+      toggleStart(false);
+      openApp(app);
+    });
+    tilesGrid.appendChild(btn);
+    setupTile(btn);
+    saveTileOrder();
+  }
+
+  function applyTilePrefs() {
+    const order = readList(TILE_ORDER_KEY);
+    if (order.length) {
+      const tiles = [...tilesGrid.querySelectorAll(".tile")];
+      tiles.sort((a, b) => {
+        const ia = order.indexOf(tileKey(a));
+        const ib = order.indexOf(tileKey(b));
+        return (ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib);
+      });
+      for (const tile of tiles) tilesGrid.appendChild(tile);
+    }
+    const hidden = readList(TILE_HIDDEN_KEY);
+    for (const tile of tilesGrid.querySelectorAll(".tile")) {
+      tile.classList.toggle("hidden", hidden.includes(tileKey(tile)));
+      setupTile(tile);
+    }
+  }
+
+  tilesGrid.addEventListener("contextmenu", (ev) => {
+    if (ev.target.closest(".tile")) return;
+    ev.preventDefault();
+    const tiled = new Set([...tilesGrid.querySelectorAll(".tile")].map(tileKey));
+    const options = [];
+    for (const [app, conf] of Object.entries(APPS)) {
+      if (tiled.has(app)) continue;
+      options.push({ label: `Adicionar ${conf.title}`, icon: conf.icon, run: () => addTile(app) });
+    }
+    if (!options.length) options.push({ label: "Todos os apps já estão no mosaico", run: () => {} });
+    showTaskCtx(ev.clientX, ev.clientY, options.slice(0, 20));
+  });
+
+  applyTilePrefs();
 
   // ------------------------------------------------------------------ //
   // Aplicativos instalados no sistema (integração com o Linux)
@@ -1462,6 +1609,22 @@
   // ------------------------------------------------------------------ //
   // API
   // ------------------------------------------------------------------ //
+
+  // Restaura os apps abertos na sessão anterior (opcional).
+  if (window.AdexSettings && AdexSettings.get("restoreApps")) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("anymousdex-open-apps") || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        setTimeout(() => {
+          for (const app of saved) {
+            if (APPS[app] && app !== "settings") openApp(app);
+          }
+        }, 500);
+      }
+    } catch (err) {
+      /* ignora */
+    }
+  }
 
   // Abre caminho vindo do sistema (ex.: clicar numa pasta no gerenciador externo).
   if (window.anymousdex.onOpenPath) {

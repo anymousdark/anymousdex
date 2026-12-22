@@ -51,6 +51,8 @@ contextBridge.exposeInMainWorld('anymousdex', {
     copy: (from, to) => ipcRenderer.invoke('fs:copy', { from, to }),
     move: (from, to) => ipcRenderer.invoke('fs:move', { from, to }),
     readImage: (path) => ipcRenderer.invoke('fs:readImage', path),
+    zipCreate: (payload) => ipcRenderer.invoke('fs:zip-create', payload),
+    zipExtract: (payload) => ipcRenderer.invoke('fs:zip-extract', payload),
   },
   paint: {
     saveImage: (dataURL) => ipcRenderer.invoke('paint:saveImage', dataURL),

@@ -15,6 +15,9 @@ window.AdexSettings = (() => {
     clockSeconds: false,
     autoLockMinutes: 0,
     transparency: true,
+    uiScale: 100,
+    taskbarLabels: false,
+    restoreApps: false,
   };
 
   const KEY = "anymousdex-settings";

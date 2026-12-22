@@ -187,9 +187,9 @@ function createWindow() {
   });
 }
 
-function runCmd(cmd, args, timeout = 2500) {
+function runCmd(cmd, args, timeout = 2500, cwd = undefined) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout, cwd }, (err, stdout, stderr) => {
       resolve({
         ok: !err,
         out: String(stdout || '').trim(),
@@ -509,6 +509,28 @@ function registerWindowIpc() {
     }
     const res = await runCmd('nmcli', args, 20000);
     return res.ok ? { ok: true } : { error: res.err || res.out || 'falha ao conectar' };
+  });
+
+  ipcMain.handle('fs:zip-create', async (event, { dir, names, dest, password } = {}) => {
+    if (typeof dir !== 'string' || !fs.existsSync(dir) || !Array.isArray(names) || !names.length) {
+      return { error: 'seleção inválida' };
+    }
+    const target = typeof dest === 'string' && dest ? dest : path.join(dir, 'arquivos.zip');
+    const args = ['-r'];
+    if (typeof password === 'string' && password) args.push('-P', password);
+    args.push(target, ...names);
+    const res = await runCmd('zip', args, 120000, dir);
+    return res.ok ? { ok: true, dest: target } : { error: res.err || res.out || 'falha ao compactar' };
+  });
+
+  ipcMain.handle('fs:zip-extract', async (event, { zip, dest, password } = {}) => {
+    if (typeof zip !== 'string' || !fs.existsSync(zip)) return { error: 'arquivo ZIP inválido' };
+    const outDir = typeof dest === 'string' && dest ? dest : path.dirname(zip);
+    const args = [];
+    if (typeof password === 'string' && password) args.push('-P', password);
+    args.push('-o', zip, '-d', outDir);
+    const res = await runCmd('unzip', args, 120000);
+    return res.ok ? { ok: true, dest: outDir } : { error: res.err || res.out || 'falha ao extrair' };
   });
 
   ipcMain.handle('sys:ext-windows', async () => {
