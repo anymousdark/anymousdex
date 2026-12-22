@@ -95,7 +95,8 @@ que funcionam de verdade.
 **Outros apps**
 - Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede, top processos
   e **finalizar processo** (com confirmação)
-- **Paint**: desenho livre no canvas com pincel, borracha, cor, tamanho, desfazer e salvar PNG
+- **Paint**: pincel, borracha, balde de tinta, formas (linha/retângulo/elipse) com pré-visualização,
+  abrir imagem, desfazer e salvar PNG
 - **Cronômetro** com voltas e **Tarefas** (lista com filtros e salvamento automático)
 - Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
 - Visualizador de imagens com **zoom, rotação, ajustar e navegar pela pasta**

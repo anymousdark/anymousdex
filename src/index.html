@@ -251,6 +251,10 @@
     <symbol id="icon-ui-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-undo" viewBox="0 0 24 24"><path d="M9 8H15.5a5.5 5.5 0 0 1 0 11H12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.5 4.5L9 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-save" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10L12 14.5 16.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-fill" viewBox="0 0 24 24"><path d="M5 11l6-6 7 7-6 6a2 2 0 0 1-2.8 0L5 13.8A2 2 0 0 1 5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 5l3-3 7 7-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15s2 2.4 2 3.6a2 2 0 1 1-4 0C17 17.4 19 15 19 15z" fill="currentColor"/></symbol>
+    <symbol id="icon-ui-line" viewBox="0 0 24 24"><path d="M5 19L19 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-ui-rect-shape" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-ui-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="icon-ui-brush" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8.8 8.8a3.5 3.5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 19.5c.8-2.2.2-3.4-1-4.5 2.6-.5 5 .7 5.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-eraser" viewBox="0 0 24 24"><path d="M3.5 15.5l9-9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11l6 6M11 20h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-rail-gear" viewBox="0 0 24 24">
@@ -679,16 +683,24 @@
           <div class="paint">
             <div class="paint-toolbar">
               <button class="ptool active" data-paint-tool="brush" title="Pincel"><svg class="ic"><use href="#icon-ui-brush"/></svg></button>
-              <button class="ptool" data-paint-tool="eraser" title="Borracha"><svg class="ic"><use href="#icon-ui-eraser"/></svg></button>
+              <button class="ptool" data-paint-tool="eraser" title="Borracha (E)"><svg class="ic"><use href="#icon-ui-eraser"/></svg></button>
+              <button class="ptool" data-paint-tool="fill" title="Balde de tinta (G)"><svg class="ic"><use href="#icon-ui-fill"/></svg></button>
+              <button class="ptool" data-paint-tool="line" title="Linha (L)"><svg class="ic"><use href="#icon-ui-line"/></svg></button>
+              <button class="ptool" data-paint-tool="rect" title="Retângulo (R)"><svg class="ic"><use href="#icon-ui-rect-shape"/></svg></button>
+              <button class="ptool" data-paint-tool="ellipse" title="Elipse (O)"><svg class="ic"><use href="#icon-ui-ellipse"/></svg></button>
               <label class="paint-color" title="Cor"><input type="color" id="paint-color" value="#0078d4"></label>
               <label class="paint-size" title="Tamanho do pincel">Tamanho <input type="range" id="paint-size" min="1" max="40" value="6"></label>
               <span class="paint-sep"></span>
+              <button class="ptool" id="paint-open" title="Abrir imagem (Ctrl+O)"><img class="ic" data-icon="images" data-icon-size="16" alt="" draggable="false"></button>
               <button class="ptool" id="paint-undo" title="Desfazer (Ctrl+Z)"><svg class="ic"><use href="#icon-ui-undo"/></svg></button>
               <button class="ptool" id="paint-clear" title="Limpar tela"><svg class="ic"><use href="#icon-trash"/></svg></button>
               <span class="paint-spacer"></span>
               <button class="pbtn" id="paint-save"><svg class="ic"><use href="#icon-ui-save"/></svg>Salvar</button>
             </div>
-            <div class="paint-canvas-wrap" id="paint-canvas-wrap"><canvas id="paint-canvas"></canvas></div>
+            <div class="paint-canvas-wrap" id="paint-canvas-wrap">
+              <canvas id="paint-canvas"></canvas>
+              <canvas id="paint-preview"></canvas>
+            </div>
             <div class="paint-status"><span id="paint-status">Pronto</span><span id="paint-pos">0, 0</span></div>
           </div>
         </div>

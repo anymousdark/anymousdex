@@ -4579,3 +4579,21 @@ body.night-light #night-light-overlay {
     display: none;
   }
 }
+
+/* preview de formas do Paint */
+.paint-canvas-wrap {
+  position: relative;
+}
+
+#paint-canvas,
+#paint-preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#paint-preview {
+  pointer-events: none;
+}
