@@ -622,16 +622,19 @@ async function pollHeavy() {
   if (!si) return;
   try {
     const [procs, temp, disks] = await Promise.all([si.processes(), si.cpuTemperature(), si.fsSize()]);
-    const list = (procs.list || [])
-      .slice()
-      .sort((a, b) => b.cpu - a.cpu)
-      .slice(0, 8)
-      .map((p) => ({
-        pid: p.pid,
-        name: p.name,
-        cpu: Math.round(p.cpu * 10) / 10,
-        mem: Math.round(p.mem * 10) / 10,
-      }));
+    const ownPids = new Set(app.getAppMetrics().map((m) => m.pid));
+    const sortedProcs = (procs.list || []).slice().sort((a, b) => b.cpu - a.cpu);
+    const picked = sortedProcs.slice(0, 8);
+    for (const p of sortedProcs) {
+      if (ownPids.has(p.pid) && !picked.some((x) => x.pid === p.pid)) picked.push(p);
+    }
+    const list = picked.slice(0, 16).map((p) => ({
+      pid: p.pid,
+      name: p.name,
+      cpu: Math.round(p.cpu * 10) / 10,
+      mem: Math.round(p.mem * 10) / 10,
+      own: ownPids.has(p.pid),
+    }));
     stats.heavy = {
       processes: { all: procs.all, running: procs.running, list },
       temp: temp && temp.main > 0 ? temp.main : null,

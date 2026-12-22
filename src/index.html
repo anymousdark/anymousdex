@@ -491,6 +491,11 @@
 
             <section class="panel grow">
               <h2>PROCESSOS <span class="dim" id="proc-count"></span></h2>
+              <div class="proc-tools">
+                <input id="proc-search" type="search" placeholder="Filtrar por nome ou PID" />
+                <input id="proc-kill-pid" type="text" inputmode="numeric" placeholder="PID" />
+                <button class="tbtn" id="proc-kill" title="Finalizar processo pelo PID">Finalizar</button>
+              </div>
               <table id="proc-table">
                 <thead>
                   <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th><th></th></tr>

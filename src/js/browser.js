@@ -63,14 +63,8 @@
   function updateToolbar() {
     const tab = activeTab();
     const view = tab && tab.view;
-    let canBack = false;
-    let canFwd = false;
-    try {
-      canBack = Boolean(view && view.canGoBack());
-      canFwd = Boolean(view && view.canGoForward());
-    } catch (err) {
-      /* webview ainda não pronta */
-    }
+    const canBack = Boolean(tab && tab.histIdx > 0);
+    const canFwd = Boolean(tab && tab.histIdx >= 0 && tab.histIdx < tab.history.length - 1);
     $("bw-back").disabled = !canBack;
     $("bw-forward").disabled = !canFwd;
     zoomBtn.textContent = `${Math.round(((tab && tab.zoom) || 1) * 100)}%`;
@@ -134,6 +128,8 @@
 
     view.addEventListener("did-navigate", (ev) => {
       tab.url = ev.url;
+      if (tab.pendingHistory) tab.pendingHistory = false;
+      else pushHistory(tab, ev.url);
       if (tab.id === activeId) urlInput.value = ev.url;
       updateToolbar();
     });
@@ -164,6 +160,14 @@
     });
   }
 
+  function pushHistory(tab, url) {
+    if (!tab || !url || tab.pendingHistory) return;
+    if (tab.history[tab.histIdx] === url) return;
+    tab.history = tab.history.slice(0, tab.histIdx + 1);
+    tab.history.push(url);
+    tab.histIdx = tab.history.length - 1;
+  }
+
   function navigate(raw) {
     const url = normalizeUrl(raw);
     if (!url) return;
@@ -171,6 +175,7 @@
     if (!tab) tab = newTab("", true);
     if (!tab) return;
     const view = ensureView(tab);
+    pushHistory(tab, url);
     if (!tab.ready) tab.pendingUrl = url;
     else
       view.loadURL(url).catch(() => {
@@ -187,6 +192,9 @@
       view: null,
       ready: false,
       pendingUrl: null,
+      history: [],
+      histIdx: -1,
+      pendingHistory: false,
       loading: false,
       btn: null,
     };
@@ -312,14 +320,21 @@
   $("bw-new-tab").addEventListener("click", () => newTab(homepage()));
   $("bw-bookmark").addEventListener("click", toggleBookmark);
   zoomBtn.addEventListener("click", () => setZoom(1 - ((activeTab() && activeTab().zoom) || 1)));
-  $("bw-back").addEventListener("click", () => {
+  function goHistory(delta) {
     const tab = activeTab();
-    if (tab && tab.view && tab.view.canGoBack()) tab.view.goBack();
-  });
-  $("bw-forward").addEventListener("click", () => {
-    const tab = activeTab();
-    if (tab && tab.view && tab.view.canGoForward()) tab.view.goForward();
-  });
+    if (!tab || !tab.view) return;
+    const next = tab.histIdx + delta;
+    if (next < 0 || next >= tab.history.length) return;
+    tab.histIdx = next;
+    tab.pendingHistory = true;
+    tab.view.loadURL(tab.history[next]).catch(() => {
+      tab.pendingHistory = false;
+    });
+    updateToolbar();
+  }
+
+  $("bw-back").addEventListener("click", () => goHistory(-1));
+  $("bw-forward").addEventListener("click", () => goHistory(1));
   $("bw-reload").addEventListener("click", () => {
     const tab = activeTab();
     if (!tab) return;

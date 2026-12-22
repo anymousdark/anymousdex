@@ -160,13 +160,10 @@
     }
 
     if (s.processes && procTableBody && procCount) {
-      procCount.textContent = `${s.processes.running} rodando / ${s.processes.all}`;
-      procTableBody.innerHTML = s.processes.list
-        .map(
-          (p) =>
-            `<tr><td>${p.pid}</td><td>${escapeHtml(p.name)}</td><td class="num">${p.cpu.toFixed(1)}</td><td class="num">${p.mem.toFixed(1)}</td><td class="proc-kill"><button data-kill-pid="${p.pid}" title="Finalizar processo"><svg class="ic"><use href="#icon-ui-close"/></svg></button></td></tr>`
-        )
-        .join("");
+      lastProcList = s.processes.list || [];
+      lastProcRunning = s.processes.running;
+      lastProcAll = s.processes.all;
+      renderProcesses();
     }
 
     if (s.uptime != null && statusDot) {
@@ -175,19 +172,61 @@
     }
   }
 
+  let lastProcList = [];
+  let lastProcRunning = 0;
+  let lastProcAll = 0;
+  const procSearch = document.getElementById("proc-search");
+  const procKillPid = document.getElementById("proc-kill-pid");
+  const procKillBtn = document.getElementById("proc-kill");
+
+  function renderProcesses() {
+    if (!procTableBody) return;
+    const q = (procSearch ? procSearch.value : "").trim().toLowerCase();
+    const list = lastProcList.filter(
+      (p) =>
+        !q ||
+        String(p.pid).includes(q) ||
+        String(p.name).toLowerCase().includes(q) ||
+        (p.own && "anymousdex".includes(q))
+    );
+    if (procCount) procCount.textContent = `${lastProcRunning} rodando / ${lastProcAll}`;
+    procTableBody.innerHTML = list
+      .map(
+        (p) =>
+          `<tr><td>${p.pid}</td><td>${escapeHtml(p.name)}${p.own ? ' <span class="dim">· AnymousDEX</span>' : ""}</td><td class="num">${Number(p.cpu).toFixed(1)}</td><td class="num">${Number(p.mem).toFixed(1)}</td><td class="proc-kill"><button data-kill-pid="${p.pid}" title="Finalizar processo"><svg class="ic"><use href="#icon-ui-close"/></svg></button></td></tr>`
+      )
+      .join("");
+  }
+
+  async function killPid(pid) {
+    const res = await window.anymousdex.system.killProcess(pid);
+    if (res && res.ok && window.AdexFlyouts) {
+      window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: `Processo ${pid} finalizado.`, icon: "icon-monitor" });
+    } else if (res && res.error && window.AdexFlyouts) {
+      window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: res.error, icon: "icon-monitor" });
+    }
+  }
+
   if (procTableBody) {
-    procTableBody.addEventListener("click", async (ev) => {
+    procTableBody.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-kill-pid]");
-      if (!btn) return;
-      const pid = Number(btn.dataset.killPid);
-      const res = await window.anymousdex.system.killProcess(pid);
-      if (res && res.ok) {
-        if (window.AdexFlyouts) {
-          window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: `Processo ${pid} finalizado.`, icon: "icon-monitor" });
-        }
-      } else if (res && res.error && window.AdexFlyouts) {
-        window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: res.error, icon: "icon-monitor" });
+      if (btn) killPid(Number(btn.dataset.killPid));
+    });
+  }
+  if (procSearch) procSearch.addEventListener("input", renderProcesses);
+  if (procKillBtn) {
+    procKillBtn.addEventListener("click", () => {
+      const pid = parseInt(procKillPid ? procKillPid.value : "", 10);
+      if (Number.isInteger(pid)) {
+        killPid(pid);
+        if (procKillPid) procKillPid.value = "";
       }
+    });
+  }
+  if (procKillPid) {
+    procKillPid.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter") procKillBtn.click();
     });
   }
 
