@@ -64,18 +64,6 @@ DESKTOP
 
 cp "$APP_DIR/assets/anymousdex.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
 
-# atalho para abrir a interface em tela cheia dentro da sessão atual
-cat > "$PKG/usr/share/applications/$NAME-shell.desktop" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=AnymousDEX (interface em tela cheia)
-Comment=Abrir a interface AnymousDEX ocupando a tela toda
-Exec=$NAME --shell
-Icon=$NAME
-Terminal=false
-Categories=System;
-Keywords=desktop;shell;interface;fullscreen;
-DESKTOP
 
 # --- sessão de interface (login em tela cheia) ---
 install -m 755 "$APP_DIR/scripts/anymousdex-session.sh" "$PKG/usr/bin/anymousdex-session"
