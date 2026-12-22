@@ -119,7 +119,13 @@
       if (use) {
         use.setAttribute("href", quick.plane ? "#icon-plane" : quick.wifi ? "#icon-wifi" : "#icon-wifi-off");
       }
-      netBtn.title = quick.plane ? "Rede: modo avião" : quick.wifi ? "Rede: Wi-Fi conectado" : "Rede: sem conexão";
+      netBtn.title = quick.plane
+        ? "Rede: modo avião"
+        : quick.wifi
+          ? wifiSsid
+            ? `Rede: Wi-Fi ${wifiSsid}`
+            : "Rede: Wi-Fi ligado"
+          : "Rede: sem conexão";
     }
   }
 
@@ -140,7 +146,7 @@
     }
   }
 
-  function toggleQuickAction(id) {
+  async function toggleQuickAction(id) {
     if (!(id in QUICK_DEFAULT)) return;
     const next = !quick[id];
     quick[id] = next;
@@ -157,6 +163,20 @@
     persistQuick();
     applyQuickEffects();
     renderQuickActions();
+
+    if (hasHardware()) {
+      if (id === "wifi") {
+        const res = await window.anymousdex.hardware.wifi(quick.wifi);
+        if (res) {
+          quick.wifi = Boolean(res.enabled);
+          persistQuick();
+          applyQuickEffects();
+          renderQuickActions();
+        }
+      } else if (id === "plane") {
+        await window.anymousdex.hardware.wifi(!next);
+      }
+    }
 
     const labels = {
       plane: ["Modo avião", next ? "Modo avião ativado. Wi-Fi e Bluetooth foram desligados." : "Modo avião desativado."],
@@ -346,6 +366,17 @@
   // ------------------------------------------------------------------ //
 
   let muted = localStorage.getItem("anymousdex-volume-muted") === "1";
+  let volumePercent = Number(localStorage.getItem("anymousdex-volume-percent")) || 100;
+  let wifiSsid = "";
+  let volumeTimer = null;
+  const hasHardware = () => Boolean(window.anymousdex && window.anymousdex.hardware);
+
+  function syncVolumeUi() {
+    const slider = $("ac-volume");
+    if (slider && document.activeElement !== slider) slider.value = volumePercent;
+    const val = $("ac-volume-val");
+    if (val) val.textContent = `${volumePercent}%`;
+  }
 
   function applyMuted() {
     const btn = $("tray-vol");
@@ -357,13 +388,59 @@
     }
     const menuUse = document.querySelector('.tray-menu-icons [data-tray-action="vol"] use');
     if (menuUse) menuUse.setAttribute("href", muted ? "#icon-volume-mute" : "#icon-volume");
+    const acUse = document.querySelector("#ac-vol-icon use");
+    if (acUse) acUse.setAttribute("href", muted || volumePercent === 0 ? "#icon-volume-mute" : "#icon-volume");
   }
 
-  function toggleMute() {
+  async function toggleMute() {
+    if (hasHardware()) {
+      const res = await window.anymousdex.hardware.volume({ action: "mute" });
+      if (res) {
+        muted = Boolean(res.muted);
+        if (res.percent != null) volumePercent = res.percent;
+        localStorage.setItem("anymousdex-volume-muted", muted ? "1" : "0");
+        localStorage.setItem("anymousdex-volume-percent", String(volumePercent));
+        syncVolumeUi();
+        applyMuted();
+        if (muted) showToast({ id: 0, title: "Volume", body: "Som silenciado.", icon: "icon-volume-mute" });
+        return;
+      }
+    }
     muted = !muted;
     localStorage.setItem("anymousdex-volume-muted", muted ? "1" : "0");
     applyMuted();
     if (muted) showToast({ id: 0, title: "Volume", body: "Som silenciado.", icon: "icon-volume-mute" });
+  }
+
+  async function refreshHardware() {
+    if (!hasHardware()) return;
+    try {
+      const hw = await window.anymousdex.hardware.status();
+      if (hw.volume) {
+        muted = Boolean(hw.volume.muted);
+        if (hw.volume.percent != null) volumePercent = hw.volume.percent;
+        localStorage.setItem("anymousdex-volume-muted", muted ? "1" : "0");
+        localStorage.setItem("anymousdex-volume-percent", String(volumePercent));
+        syncVolumeUi();
+        applyMuted();
+      }
+      if (hw.wifi) {
+        quick.wifi = Boolean(hw.wifi.enabled);
+        wifiSsid = hw.wifi.ssid || "";
+        applyQuickEffects();
+        renderQuickActions();
+        const uptime = $("tray-uptime");
+        if (uptime) {
+          uptime.textContent = hw.wifi.enabled
+            ? wifiSsid
+              ? `Wi-Fi: ${wifiSsid}`
+              : "Wi-Fi ligado"
+            : "Wi-Fi desligado";
+        }
+      }
+    } catch (err) {
+      /* sem integração disponível */
+    }
   }
 
   function populateTrayMenu() {
@@ -709,6 +786,33 @@
   renderCalendarFlyout();
   updateLockClock();
   loadSysInfo();
+
+  const volSlider = $("ac-volume");
+  if (volSlider) {
+    volSlider.addEventListener("input", () => {
+      const val = $("ac-volume-val");
+      if (val) val.textContent = `${volSlider.value}%`;
+      const iconUse = document.querySelector("#ac-vol-icon use");
+      if (iconUse) iconUse.setAttribute("href", Number(volSlider.value) === 0 ? "#icon-volume-mute" : "#icon-volume");
+      clearTimeout(volumeTimer);
+      volumeTimer = setTimeout(async () => {
+        if (!hasHardware()) return;
+        const res = await window.anymousdex.hardware.volume({ action: "set", value: Number(volSlider.value) / 100 });
+        if (res) {
+          volumePercent = res.percent != null ? res.percent : Number(volSlider.value);
+          muted = Boolean(res.muted);
+          localStorage.setItem("anymousdex-volume-percent", String(volumePercent));
+          localStorage.setItem("anymousdex-volume-muted", muted ? "1" : "0");
+          applyMuted();
+        }
+      }, 120);
+    });
+  }
+
+  syncVolumeUi();
+  applyMuted();
+  refreshHardware();
+  setInterval(refreshHardware, 5000);
 
   window.AdexFlyouts = {
     notify,

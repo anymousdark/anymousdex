@@ -4369,3 +4369,34 @@ body.night-light #night-light-overlay {
 
 .tile-cyan { background: #038387; }
 .tile-lime { background: #498205; }
+
+/* volume real na Central de Ações */
+.ac-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #1a1a1a;
+  color: #dddddd;
+}
+
+.ac-volume .ic {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+#ac-volume {
+  flex: 1;
+  height: 4px;
+  accent-color: var(--accent-fill);
+}
+
+#ac-volume-val {
+  width: 38px;
+  color: #aaaaaa;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

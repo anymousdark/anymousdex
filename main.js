@@ -1,6 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron');
+const { execFile } = require('child_process');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -148,7 +149,81 @@ function createWindow() {
   });
 }
 
+function runCmd(cmd, args) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout: 2500 }, (err, stdout, stderr) => {
+      resolve({
+        ok: !err,
+        out: String(stdout || '').trim(),
+        err: err ? String(stderr || err.message).trim() : '',
+      });
+    });
+  });
+}
+
+async function hardwareStatus() {
+  const hw = { volume: null, wifi: null, bluetooth: null, battery: null };
+
+  const vol = await runCmd('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@']);
+  if (vol.ok) {
+    const m = vol.out.match(/Volume:\s*([\d.]+)/);
+    hw.volume = { percent: m ? Math.round(parseFloat(m[1]) * 100) : null, muted: /\bMUTED\b/.test(vol.out) };
+  }
+
+  const radio = await runCmd('nmcli', ['radio', 'wifi']);
+  if (radio.ok) {
+    const list = await runCmd('nmcli', ['-t', '-f', 'ACTIVE,SSID', 'dev', 'wifi']);
+    const active = list.ok ? list.out.split('\n').find((l) => l.startsWith('yes:')) : null;
+    hw.wifi = { enabled: radio.out.includes('enabled'), ssid: active ? active.slice(4) : null };
+  }
+
+  const bt = await runCmd('bluetoothctl', ['show']);
+  if (bt.ok) hw.bluetooth = { enabled: /Powered:\s*yes/.test(bt.out) };
+
+  try {
+    const supplies = fs.readdirSync('/sys/class/power_supply');
+    for (const name of supplies) {
+      const base = path.join('/sys/class/power_supply', name);
+      let type = '';
+      try {
+        type = fs.readFileSync(path.join(base, 'type'), 'utf8').trim();
+      } catch (err) {
+        continue;
+      }
+      if (type !== 'Battery') continue;
+      const percent = parseInt(fs.readFileSync(path.join(base, 'capacity'), 'utf8'), 10);
+      const stateText = fs.readFileSync(path.join(base, 'status'), 'utf8').trim();
+      hw.battery = { percent, status: stateText, charging: /Charging|Full/.test(stateText) };
+      break;
+    }
+  } catch (err) {
+    /* sem bateria */
+  }
+
+  return hw;
+}
+
 function registerWindowIpc() {
+  ipcMain.handle('sys:hardware', () => hardwareStatus());
+
+  ipcMain.handle('sys:volume', async (event, { action, value } = {}) => {
+    if (action === 'mute') {
+      await runCmd('wpctl', ['set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle']);
+    } else if (action === 'set' && Number.isFinite(Number(value))) {
+      const v = Math.max(0, Math.min(1, Number(value)));
+      await runCmd('wpctl', ['set-volume', '@DEFAULT_AUDIO_SINK@', v.toFixed(2)]);
+    }
+    const cur = await runCmd('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@']);
+    const m = cur.out.match(/Volume:\s*([\d.]+)/);
+    return { percent: m ? Math.round(parseFloat(m[1]) * 100) : null, muted: /\bMUTED\b/.test(cur.out) };
+  });
+
+  ipcMain.handle('sys:wifi', async (event, enabled) => {
+    await runCmd('nmcli', ['radio', 'wifi', enabled ? 'on' : 'off']);
+    const radio = await runCmd('nmcli', ['radio', 'wifi']);
+    return { enabled: radio.out.includes('enabled') };
+  });
+
   ipcMain.on('win:minimize', () => mainWindow && mainWindow.minimize());
   ipcMain.on('win:maximize', () => {
     if (!mainWindow) return;

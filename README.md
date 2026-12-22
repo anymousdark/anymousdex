@@ -49,8 +49,10 @@ que funcionam de verdade.
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
 
 **Central de Ações, calendário e notificações**
-- Central de Ações com Wi-Fi, Bluetooth, Modo avião, Ponto de acesso, Localização e
-  Luz noturna; notificações com botão de limpar tudo e contador (badge) no sino
+- Central de Ações com **volume real do sistema** (slider + mudo, via PipeWire),
+  **estado real do Wi-Fi** (liga/desliga e SSID conectado), Bluetooth, Modo avião,
+  Ponto de acesso, Localização e Luz noturna; notificações com botão de limpar
+  tudo e contador (badge) no sino
 - Luz noturna aplica uma camada quente na tela; modo avião desliga Wi-Fi/Bluetooth
 - Calendário completo (42 dias, mês anterior/próximo, dia atual, eventos e "Hoje")
 - Toasts de confirmação (volume, lixeira, modo avião etc.)
