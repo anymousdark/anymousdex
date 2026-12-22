@@ -22,7 +22,6 @@ mkdir -p "$PKG/DEBIAN" \
 
 # --- runtime (electron) ---
 cp -a "$APP_DIR/node_modules/electron/dist/." "$PKG/opt/$NAME/runtime/"
-rm -rf "$PKG/opt/$NAME/runtime/resources/default_app.asar"
 # reduz o tamanho: mantém só locales en-US e pt-BR
 if [ -d "$PKG/opt/$NAME/runtime/locales" ]; then
   find "$PKG/opt/$NAME/runtime/locales" -type f ! -name "en-US.pak" ! -name "pt-BR.pak" -delete
