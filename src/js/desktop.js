@@ -1463,6 +1463,22 @@
   // API
   // ------------------------------------------------------------------ //
 
+  // Abre caminho vindo do sistema (ex.: clicar numa pasta no gerenciador externo).
+  if (window.anymousdex.onOpenPath) {
+    window.anymousdex.onOpenPath(async (item) => {
+      if (!item || !item.path) return;
+      if (item.type === "dir") {
+        openApp("files");
+        if (window.AdexFiles && AdexFiles.ready) await AdexFiles.ready;
+        if (window.AdexFiles) await AdexFiles.navigate(item.path);
+      } else if (/\.(png|jpe?g|gif|webp|bmp|svg|ico|avif)$/i.test(item.path)) {
+        if (window.AdexImages) window.AdexImages.openPath(item.path);
+      } else if (window.AdexEditor) {
+        window.AdexEditor.openPath(item.path);
+      }
+    });
+  }
+
   // Bloqueio automático por inatividade (Configurações → Sistema).
   let lastActivity = Date.now();
   for (const type of ["pointermove", "pointerdown", "keydown", "wheel"]) {

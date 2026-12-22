@@ -63,6 +63,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
   browser: {
     onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),
   },
+  onOpenPath: (cb) => ipcRenderer.on('shell:open-path', (event, item) => cb(item)),
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),
     maximize: () => ipcRenderer.send('win:maximize'),

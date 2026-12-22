@@ -67,6 +67,25 @@ if (LOW_MEMORY) {
   app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
 }
 
+// Caminhos passados na linha de comando (ex.: "anymousdex /home/user") para
+// integrar com o gerenciador de arquivos padrão do sistema.
+function shellArgPaths() {
+  const selfDir = path.resolve(__dirname);
+  const result = [];
+  for (const arg of process.argv.slice(1)) {
+    if (!arg || arg.startsWith('-')) continue;
+    const resolved = path.resolve(arg);
+    if (resolved === selfDir) continue;
+    try {
+      const stat = fs.statSync(resolved);
+      result.push({ path: resolved, type: stat.isDirectory() ? 'dir' : 'file' });
+    } catch (err) {
+      /* não é um caminho */
+    }
+  }
+  return result;
+}
+
 function createWindow() {
   const display = screen.getPrimaryDisplay();
   const bounds = display.bounds;
@@ -124,12 +143,18 @@ function createWindow() {
 
   if (SHELL_MODE) mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
+  mainWindow.webContents.on('did-finish-load', () => {
+    const target = shellArgPaths()[0];
+    if (target) mainWindow.webContents.send('shell:open-path', target);
+  });
   mainWindow.once('ready-to-show', () => {
     if (SHELL_MODE) {
       mainWindow.setBounds(bounds);
       // Garante que a interface cubra o monitor mesmo que o compositor
-      // ignore o tamanho pedido (ex.: cage/Wayland).
-      mainWindow.setFullScreen(true);
+      // ignore o tamanho pedido (ex.: cage/Wayland). Na sessão labwc a
+      // janela fica no tamanho da tela sem entrar em fullscreen, para os
+      // apps externos poderem abrir por cima e serem gerenciados.
+      if (process.env.ANIMOUSDEX_NO_FULLSCREEN !== '1') mainWindow.setFullScreen(true);
     }
     mainWindow.show();
   });

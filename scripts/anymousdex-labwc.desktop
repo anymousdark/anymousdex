@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=AnymousDEX (labwc)
+Comment=Interface AnymousDEX com o compositor labwc (gerencia apps externos)
+Exec=/usr/bin/anymousdex-labwc-session
+TryExec=/usr/bin/anymousdex-labwc-session
+Icon=anymousdex
+Type=Application
+DesktopNames=AnymousDEX

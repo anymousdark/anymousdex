@@ -152,7 +152,12 @@ as dependências de compositor (cage ou openbox):
 
 - `/usr/share/xsessions/anymousdex.desktop` (X11, com openbox) para GDM, LightDM, SDDM etc.;
 - `/usr/share/wayland-sessions/anymousdex.desktop` (Wayland, com o compositor **cage**)
-  para gerenciadores que só listam sessões Wayland, como o cutefish-dm.
+  para gerenciadores que só listam sessões Wayland, como o cutefish-dm;
+- `/usr/share/wayland-sessions/anymousdex-labwc.desktop` (Wayland com **labwc**, que
+  gerencia janelas de apps externos com decorações).
+
+Abrir uma pasta no gerenciador de arquivos do sistema agora abre o AnymousDEX
+(o app é registrado como manipulador de diretórios).
 
 Escolha "AnymousDEX" na tela de login e a interface inicia em tela cheia.
 Para sair, use o menu de energia da barra de tarefas.
