@@ -116,6 +116,14 @@
   const clockSecondsChk = $("set-clock-seconds");
   const autoLockSelect = $("set-auto-lock");
   const transparencyChk = $("set-transparency");
+  const deskIconSizeSel = $("set-desk-icon-size");
+  const taskbarIconSizeSel = $("set-taskbar-icon-size");
+
+  function applyTaskbarIconSize(size) {
+    const value = ["small", "medium", "large"].includes(size) ? size : "medium";
+    document.body.classList.remove("tb-icons-small", "tb-icons-medium", "tb-icons-large");
+    document.body.classList.add(`tb-icons-${value}`);
+  }
 
   function applyTransparency(on) {
     document.body.classList.toggle("no-transparency", !on);
@@ -161,6 +169,8 @@
     if (clockSecondsChk) clockSecondsChk.checked = Boolean(S.get("clockSeconds"));
     if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
     if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
+    if (deskIconSizeSel) deskIconSizeSel.value = localStorage.getItem("anymousdex-desktop-icon-size") || "medium";
+    if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
     if (accentInput) {
       accentInput.value =
         S.get("accentColor") ||
@@ -305,6 +315,19 @@
     });
   }
   applyTransparency(AdexSettings.get("transparency") !== false);
+
+  if (deskIconSizeSel) {
+    deskIconSizeSel.addEventListener("change", () => {
+      if (window.AdexDesktop && window.AdexDesktop.setIconSize) window.AdexDesktop.setIconSize(deskIconSizeSel.value);
+    });
+  }
+  if (taskbarIconSizeSel) {
+    taskbarIconSizeSel.addEventListener("change", () => {
+      localStorage.setItem("anymousdex-taskbar-icon-size", taskbarIconSizeSel.value);
+      applyTaskbarIconSize(taskbarIconSizeSel.value);
+    });
+  }
+  applyTaskbarIconSize(localStorage.getItem("anymousdex-taskbar-icon-size") || "medium");
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
   if (accentInput) {
     accentInput.addEventListener("input", () => {

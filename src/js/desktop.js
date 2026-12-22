@@ -1478,6 +1478,7 @@
   }, 5000);
 
   window.AdexDesktop = {
+    setIconSize: setDeskIconSize,
     openApp,
     openPlace,
     closeApp,
