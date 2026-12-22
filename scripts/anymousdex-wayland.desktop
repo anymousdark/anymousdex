@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=AnymousDEX
+Comment=Interface de desktop AnymousDEX (Wayland, compositor cage)
+Exec=/usr/bin/anymousdex-wayland-session
+TryExec=/usr/bin/anymousdex-wayland-session
+Icon=anymousdex
+Type=Application
+DesktopNames=AnymousDEX

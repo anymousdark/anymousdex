@@ -122,9 +122,14 @@ anymousdex --windowed     # força janela 1440x900 (desenvolvimento)
 ANIMOUSDEX_SHELL=1 anymousdex
 ```
 
-O pacote `.deb` instala uma **sessão de login** em `/usr/share/xsessions/anymousdex.desktop`:
-escolha "AnymousDEX" na tela de login e a interface inicia em tela cheia
-(com openbox junto, se disponível). Para sair, use o menu de energia da barra de tarefas.
+O pacote `.deb` instala **sessões de login** para a interface:
+
+- `/usr/share/xsessions/anymousdex.desktop` (X11, com openbox) para GDM, LightDM, SDDM etc.;
+- `/usr/share/wayland-sessions/anymousdex.desktop` (Wayland, com o compositor **cage**)
+  para gerenciadores que só listam sessões Wayland, como o cutefish-dm.
+
+Escolha "AnymousDEX" na tela de login e a interface inicia em tela cheia.
+Para sair, use o menu de energia da barra de tarefas.
 
 Para integrar na mão (sem o `.deb`):
 
@@ -198,8 +203,10 @@ src/js/flyouts.js          Central de Ações, calendário, bandeja, poder, usu�
 src/js/app.js              relógio, temas, configurações, atalhos, splash
 assets/anymousdex.svg      ícone do app
 assets/icons/win10/        ícones do tema Windows 10 para Linux (ver README local)
-scripts/anymousdex-session.sh  inicia a sessão de interface (openbox + shell)
-scripts/anymousdex.desktop     entrada da sessão em /usr/share/xsessions
+scripts/anymousdex-session.sh  inicia a sessão X11 (openbox + shell)
+scripts/anymousdex.desktop     entrada da sessão X11 em /usr/share/xsessions
+scripts/anymousdex-wayland-session.sh  inicia a sessão Wayland (cage)
+scripts/anymousdex-wayland.desktop     entrada da sessão Wayland
 ```
 
 ## Menu de aplicativos

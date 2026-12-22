@@ -1,7 +1,7 @@
 {
   "name": "anymousdex",
   "productName": "AnymousDEX",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Ambiente de trabalho para desktop inspirado no Windows 10",
   "main": "main.js",
   "author": "aycher",

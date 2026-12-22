@@ -18,6 +18,7 @@ mkdir -p "$PKG/DEBIAN" \
          "$PKG/usr/bin" \
          "$PKG/usr/share/applications" \
          "$PKG/usr/share/xsessions" \
+         "$PKG/usr/share/wayland-sessions" \
          "$PKG/usr/share/icons/hicolor/scalable/apps"
 
 # --- runtime (electron) ---
@@ -67,6 +68,8 @@ cp "$APP_DIR/assets/anymousdex.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/
 # --- sessão de interface (login em tela cheia) ---
 install -m 755 "$APP_DIR/scripts/anymousdex-session.sh" "$PKG/usr/bin/anymousdex-session"
 install -m 644 "$APP_DIR/scripts/anymousdex.desktop" "$PKG/usr/share/xsessions/anymousdex.desktop"
+install -m 755 "$APP_DIR/scripts/anymousdex-wayland-session.sh" "$PKG/usr/bin/anymousdex-wayland-session"
+install -m 644 "$APP_DIR/scripts/anymousdex-wayland.desktop" "$PKG/usr/share/wayland-sessions/anymousdex.desktop"
 
 # --- control ---
 INSTALLED_SIZE="$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)"
@@ -79,7 +82,7 @@ Architecture: $ARCH
 Maintainer: anymousdark <anymousdark@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
 Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils
-Recommends: openbox | x-window-manager
+Recommends: openbox | x-window-manager, cage
 Description: AnymousDEX - ambiente de trabalho estilo Windows 10
  Terminal, navegador, editor de texto, explorador de arquivos,
  monitor de sistema, widgets, calculadora, calendário e notas
