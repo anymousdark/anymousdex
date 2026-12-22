@@ -81,6 +81,18 @@
   }
 
   applyTheme(localStorage.getItem("anymousdex-theme") || "dark");
+
+  // Garante que a interface caiba na proporção real do monitor mesmo que o
+  // compositor entregue uma janela maior que a tela (ex.: cage/Wayland).
+  function fitViewportToScreen() {
+    const sw = window.screen.availWidth || window.screen.width || window.innerWidth;
+    const sh = window.screen.availHeight || window.screen.height || window.innerHeight;
+    const scale = Math.min(1, sw / Math.max(1, window.innerWidth), sh / Math.max(1, window.innerHeight));
+    document.documentElement.style.zoom = scale < 0.995 ? String(Math.max(0.6, Math.round(scale * 1000) / 1000)) : "";
+  }
+
+  window.addEventListener("resize", fitViewportToScreen);
+  fitViewportToScreen();
   if (window.AdexSettings) applyAccent(AdexSettings.get("accentColor"));
 
   // ------------------------------------------------------------------ //
