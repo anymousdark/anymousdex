@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
   stats: {
     on: (cb) => ipcRenderer.on('sys:stats', (event, payload) => cb(payload)),
     staticInfo: () => ipcRenderer.invoke('sys:static'),
+    setHeavy: (on) => ipcRenderer.send('stats:heavy', on),
   },
   hardware: {
     status: () => ipcRenderer.invoke('sys:hardware'),

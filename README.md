@@ -24,7 +24,8 @@ que funcionam de verdade.
   do [B00merang Project](https://github.com/B00merang-Artwork/Windows-10),
   embutido em `assets/icons/win10/` (créditos em `assets/icons/win10/README.md`)
 - Cantos retos, azul de destaque `#0078d4` (cor de destaque personalizável nas Configurações), papel de parede Hero do Windows 10
-- **Efeitos acrílicos (blur)** reforçados na barra de tarefas, menu iniciar, flyouts, menus e janelas, com opção de desligar
+- **Efeitos acrílicos (blur)** na barra de tarefas, menu iniciar, flyouts e menus, com opção de desligar
+- **Desempenho**: telemetria pesada só roda com o Monitor aberto ou widgets visíveis, cache das janelas externas e sem blur nas janelas (mantém fluidez ao arrastar/redimensionar)
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
 - **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**

@@ -5437,3 +5437,14 @@ body.no-transparency .win-titlebar {
 .start-resize:hover {
   background: rgba(255, 255, 255, 0.14);
 }
+
+/* desempenho: janelas sem backdrop-filter (o blur pesa em toda a janela) */
+.win {
+  background: var(--bg-panel);
+  backdrop-filter: none;
+}
+
+.win-titlebar {
+  background: var(--bg-panel);
+  backdrop-filter: none;
+}

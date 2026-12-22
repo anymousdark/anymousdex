@@ -538,6 +538,8 @@ function registerWindowIpc() {
     return res.ok ? { ok: true, dest: outDir } : { error: res.err || res.out || 'falha ao extrair' };
   });
 
+  const extWindowCache = new Map();
+
   ipcMain.handle('sys:ext-windows', async () => {
     const root = await runCmd('xprop', ['-root', '_NET_CLIENT_LIST'], 1500);
     if (!root.ok) return [];
@@ -546,18 +548,25 @@ function registerWindowIpc() {
     const ids = m[1].split(',').map((x) => x.trim()).filter(Boolean);
     const list = [];
     for (const id of ids) {
-      const info = await runCmd('xprop', ['-id', id, '_NET_WM_NAME', 'WM_NAME', 'WM_CLASS', '_NET_WM_PID'], 1500);
-      if (!info.ok) continue;
-      const props = {};
-      for (const line of info.out.split('\n')) {
-        const eq = line.indexOf('=');
-        if (eq === -1) continue;
-        props[line.slice(0, eq).replace(/\(.*\)/, '').trim()] = line.slice(eq + 1).trim();
+      let info = extWindowCache.get(id);
+      if (!info) {
+        const prop = await runCmd('xprop', ['-id', id, '_NET_WM_NAME', 'WM_NAME', 'WM_CLASS', '_NET_WM_PID'], 1500);
+        if (!prop.ok) continue;
+        const props = {};
+        for (const line of prop.out.split('\n')) {
+          const eq = line.indexOf('=');
+          if (eq === -1) continue;
+          props[line.slice(0, eq).replace(/\(.*\)/, '').trim()] = line.slice(eq + 1).trim();
+        }
+        const title = (props['_NET_WM_NAME'] || props['WM_NAME'] || '').replace(/^"|"$/g, '');
+        const cls = (props['WM_CLASS'] || '').replace(/"/g, '');
+        info = { id, title, cls, pid: parseInt(props['_NET_WM_PID'] || '0', 10), visible: Boolean(title) && !/anymousdex/i.test(title) && !/anymousdex/i.test(cls) };
+        extWindowCache.set(id, info);
       }
-      const title = (props['_NET_WM_NAME'] || props['WM_NAME'] || '').replace(/^"|"$/g, '');
-      const cls = (props['WM_CLASS'] || '').replace(/"/g, '');
-      if (!title || /anymousdex/i.test(title) || /anymousdex/i.test(cls)) continue;
-      list.push({ id, title, cls, pid: parseInt(props['_NET_WM_PID'] || '0', 10) });
+      if (info.visible) list.push({ id: info.id, title: info.title, cls: info.cls, pid: info.pid });
+    }
+    for (const id of [...extWindowCache.keys()]) {
+      if (!ids.includes(id)) extWindowCache.delete(id);
     }
     return list;
   });
@@ -1229,9 +1238,20 @@ if (!gotLock) {
     registerFilesIpc();
 
     setInterval(pollLight, 1000);
-    setInterval(pollHeavy, 3000);
     pollLight();
-    pollHeavy();
+    // Telemetria pesada (processos, discos, temperatura) só roda quando a
+    // interface precisa dela: Monitor do Sistema aberto ou widgets visíveis.
+    let heavyTimer = null;
+    function setHeavyPolling(on) {
+      if (on && !heavyTimer) {
+        pollHeavy();
+        heavyTimer = setInterval(pollHeavy, 4000);
+      } else if (!on && heavyTimer) {
+        clearInterval(heavyTimer);
+        heavyTimer = null;
+      }
+    }
+    ipcMain.on('stats:heavy', (event, on) => setHeavyPolling(Boolean(on)));
 
     ipcMain.handle('sys:static', () => getStaticInfo());
 

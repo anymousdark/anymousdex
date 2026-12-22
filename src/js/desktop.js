@@ -241,6 +241,18 @@
     }
   }
 
+  let heavyStatsOn = null;
+  function updateHeavyStats() {
+    const monitor = wins.get("monitor");
+    const monitorOpen = Boolean(monitor && !monitor.el.hidden);
+    const widgets = document.querySelector("#widgets");
+    const widgetsVisible = Boolean(widgets && !widgets.classList.contains("hidden"));
+    const want = monitorOpen || widgetsVisible;
+    if (want === heavyStatsOn) return;
+    heavyStatsOn = want;
+    if (window.anymousdex.stats && window.anymousdex.stats.setHeavy) window.anymousdex.stats.setHeavy(want);
+  }
+
   function updateTaskbar() {
     for (const w of wins.values()) {
       if (!w.taskBtn) continue;
@@ -255,6 +267,7 @@
     }
     refreshTaskView();
     saveOpenApps();
+    updateHeavyStats();
   }
 
   function refreshTaskView() {
@@ -823,7 +836,7 @@
     }
   }
 
-  setInterval(refreshExtWindows, 2500);
+  setInterval(refreshExtWindows, 5000);
   refreshExtWindows();
 
   // ------------------------------------------------------------------ //
@@ -1728,6 +1741,7 @@
   }, 5000);
 
   window.AdexDesktop = {
+    updateHeavyStats,
     setIconSize: setDeskIconSize,
     openApp,
     openPlace,

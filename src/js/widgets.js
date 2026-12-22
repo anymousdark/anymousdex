@@ -130,6 +130,7 @@
   function applyVisibility() {
     const show = window.AdexSettings ? AdexSettings.get("showWidgets") !== false : true;
     widgets.classList.toggle("hidden", !show);
+    if (window.AdexDesktop && window.AdexDesktop.updateHeavyStats) window.AdexDesktop.updateHeavyStats();
   }
 
   if (window.AdexSettings) {
