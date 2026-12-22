@@ -38,7 +38,8 @@ que funcionam de verdade.
   progresso do dia, desempenho (CPU, RAM, disco, rede, temperatura e tempo ligado), ações
   rápidas (apps + bloquear) e notas rápidas com contador/indicador de salvamento; cada
   widget recolhe/expande com animação e o estado é salvo
-- Papéis de parede embutidos: Hero (Windows 10), Fluxo, Aurora, Montanhas — ou imagem própria
+- **8 papéis de parede embutidos**: Hero (Windows 10), Fluxo, Aurora, Montanhas,
+  Pôr do sol, Oceano, Floresta e Grafite — ou imagem própria
 - Menu de contexto no botão direito (com Exibir ícones, tamanhos e organizar)
 - Tela de boot estilo Windows 10
 

@@ -159,6 +159,136 @@ window.ADEX_WALLPAPERS = [
       <path d="M-60 1040 L 360 880 L 760 1020 L 1180 860 L 1560 1010 L 1960 900 L 1980 1080 L -60 1080 Z" fill="url(#m3)"/>
     </svg>`,
   },
+  {
+    id: "por-do-sol",
+    label: "Pôr do sol",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+      <defs>
+        <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b1a4a"/>
+          <stop offset="0.45" stop-color="#a83d68"/>
+          <stop offset="0.72" stop-color="#ef7f4f"/>
+          <stop offset="1" stop-color="#ffc46b"/>
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff2c4"/>
+          <stop offset="0.55" stop-color="#ffd27a" stop-opacity="0.85"/>
+          <stop offset="1" stop-color="#ffb85c" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sunsetGround" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a1430"/>
+          <stop offset="1" stop-color="#120a1a"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#sunsetSky)"/>
+      <circle cx="960" cy="700" r="310" fill="url(#sunGlow)"/>
+      <circle cx="960" cy="700" r="110" fill="#ffe6a6"/>
+      <path d="M0 760 Q 480 700 960 760 T 1920 760 L 1920 1080 L 0 1080 Z" fill="#5a2a4d" opacity="0.55"/>
+      <path d="M0 850 Q 480 790 960 850 T 1920 850 L 1920 1080 L 0 1080 Z" fill="url(#sunsetGround)"/>
+      <g fill="#ffd9a0" opacity="0.55">
+        <circle cx="320" cy="210" r="1.6"/><circle cx="640" cy="150" r="1.2"/>
+        <circle cx="1300" cy="180" r="1.4"/><circle cx="1660" cy="240" r="1.1"/>
+      </g>
+    </svg>`,
+  },
+  {
+    id: "oceano",
+    label: "Oceano",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+      <defs>
+        <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#071a2c"/>
+          <stop offset="0.55" stop-color="#0d3f63"/>
+          <stop offset="1" stop-color="#1d7a95"/>
+        </linearGradient>
+        <linearGradient id="wave1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b4f76"/>
+          <stop offset="1" stop-color="#062b44"/>
+        </linearGradient>
+        <linearGradient id="wave2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#083f5f"/>
+          <stop offset="1" stop-color="#041f33"/>
+        </linearGradient>
+        <linearGradient id="wave3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#062f47"/>
+          <stop offset="1" stop-color="#02141f"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#seaSky)"/>
+      <circle cx="1500" cy="230" r="72" fill="#dff3ff" opacity="0.85"/>
+      <circle cx="1500" cy="230" r="130" fill="#dff3ff" opacity="0.06"/>
+      <path d="M0 640 Q 320 590 640 640 T 1280 640 T 1920 640 L 1920 1080 L 0 1080 Z" fill="url(#wave1)"/>
+      <path d="M0 760 Q 360 700 720 760 T 1440 760 T 1920 760 L 1920 1080 L 0 1080 Z" fill="url(#wave2)"/>
+      <path d="M0 900 Q 400 840 800 900 T 1600 900 T 1920 900 L 1920 1080 L 0 1080 Z" fill="url(#wave3)"/>
+    </svg>`,
+  },
+  {
+    id: "floresta",
+    label: "Floresta",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+      <defs>
+        <linearGradient id="forestSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b1f1a"/>
+          <stop offset="0.55" stop-color="#123c33"/>
+          <stop offset="1" stop-color="#2b6b4f"/>
+        </linearGradient>
+        <linearGradient id="treeDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#123328"/>
+          <stop offset="1" stop-color="#071a13"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#forestSky)"/>
+      <circle cx="1420" cy="240" r="92" fill="#d9f2d0" opacity="0.16"/>
+      <g fill="url(#treeDark)">
+        <path d="M60 1080 L 170 420 L 280 1080 Z"/>
+        <path d="M260 1080 L 390 300 L 520 1080 Z"/>
+        <path d="M500 1080 L 610 500 L 720 1080 Z"/>
+        <path d="M700 1080 L 840 260 L 980 1080 Z"/>
+        <path d="M960 1080 L 1080 470 L 1200 1080 Z"/>
+        <path d="M1180 1080 L 1320 330 L 1460 1080 Z"/>
+        <path d="M1440 1080 L 1560 520 L 1680 1080 Z"/>
+        <path d="M1660 1080 L 1790 380 L 1920 1080 Z"/>
+      </g>
+      <g fill="#06140f" opacity="0.7">
+        <path d="M-40 1080 L 110 640 L 260 1080 Z"/>
+        <path d="M380 1080 L 500 700 L 620 1080 Z"/>
+        <path d="M860 1080 L 990 640 L 1120 1080 Z"/>
+        <path d="M1300 1080 L 1440 690 L 1580 1080 Z"/>
+        <path d="M1720 1080 L 1840 620 L 1960 1080 Z"/>
+      </g>
+      <rect y="1010" width="1920" height="70" fill="#04100b"/>
+      <g fill="#bdf0c9" opacity="0.35">
+        <circle cx="340" cy="260" r="2"/><circle cx="820" cy="180" r="1.5"/>
+        <circle cx="1180" cy="300" r="1.8"/><circle cx="1640" cy="220" r="1.4"/>
+      </g>
+    </svg>`,
+  },
+  {
+    id: "grafite",
+    label: "Grafite",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+      <defs>
+        <linearGradient id="minBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0b1118"/>
+          <stop offset="1" stop-color="#101c2a"/>
+        </linearGradient>
+        <linearGradient id="minBand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0078d4" stop-opacity="0.6"/>
+          <stop offset="1" stop-color="#0078d4" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#minBg)"/>
+      <rect x="-200" y="-100" width="2320" height="700" fill="url(#minBand)" opacity="0.35" transform="rotate(-16 960 540)"/>
+      <g fill="#ffffff" opacity="0.1">
+        <circle cx="200" cy="200" r="2"/><circle cx="400" cy="200" r="2"/><circle cx="600" cy="200" r="2"/><circle cx="800" cy="200" r="2"/><circle cx="1000" cy="200" r="2"/><circle cx="1200" cy="200" r="2"/><circle cx="1400" cy="200" r="2"/><circle cx="1600" cy="200" r="2"/><circle cx="1800" cy="200" r="2"/>
+        <circle cx="200" cy="880" r="2"/><circle cx="400" cy="880" r="2"/><circle cx="600" cy="880" r="2"/><circle cx="800" cy="880" r="2"/><circle cx="1000" cy="880" r="2"/><circle cx="1200" cy="880" r="2"/><circle cx="1400" cy="880" r="2"/><circle cx="1600" cy="880" r="2"/><circle cx="1800" cy="880" r="2"/>
+      </g>
+      <rect x="760" y="380" width="400" height="320" fill="none" stroke="#4cc2ff" stroke-width="3" opacity="0.7"/>
+      <rect x="800" y="420" width="320" height="240" fill="#0078d4" opacity="0.2"/>
+      <rect x="860" y="480" width="200" height="120" fill="#4cc2ff" opacity="0.12"/>
+    </svg>`,
+  },
+
 ];
 
 (() => {
