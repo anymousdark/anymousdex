@@ -74,6 +74,9 @@
     editor.setOption("extraKeys", {
       "Ctrl-S": () => save(),
       "Cmd-S": () => save(),
+      "Ctrl-F": "find",
+      "Ctrl-H": "replace",
+      "Shift-Ctrl-F": "findPersistent",
     });
 
     editor.on("change", () => setDirty(true));
@@ -164,6 +167,8 @@
   $("ed-open").addEventListener("click", openDialog);
   $("ed-save").addEventListener("click", save);
   $("ed-save-as").addEventListener("click", saveAs);
+  $("ed-find").addEventListener("click", () => editor && editor.execCommand("find"));
+  $("ed-replace").addEventListener("click", () => editor && editor.execCommand("replace"));
 
   window.AdexEditor = {
     openPath,

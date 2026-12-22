@@ -5380,3 +5380,60 @@ body.no-transparency .win-titlebar {
   background: var(--bg-panel);
   backdrop-filter: none;
 }
+
+/* tamanho configurável dos tiles do menu iniciar */
+.tiles-grid {
+  grid-template-columns: repeat(auto-fill, var(--tile-size, 92px));
+  grid-auto-rows: var(--tile-size, 92px);
+}
+
+.tile {
+  width: var(--tile-size, 92px);
+  height: var(--tile-size, 92px);
+}
+
+/* alça visível dos tiles e do redimensionamento do menu iniciar */
+.tile {
+  cursor: grab;
+}
+
+.tile:active {
+  cursor: grabbing;
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1.2px);
+  background-size: 4px 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.tile:hover::after {
+  opacity: 1;
+}
+
+.start-resize {
+  width: 24px;
+  height: 24px;
+}
+
+.start-resize::after {
+  top: 5px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.start-resize:hover {
+  background: rgba(255, 255, 255, 0.14);
+}

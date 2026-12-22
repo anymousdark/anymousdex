@@ -428,7 +428,7 @@ function registerWindowIpc() {
     return res.ok ? { ok: true } : { error: res.err || 'sem permissão para a ação' };
   });
 
-  ipcMain.handle('sys:brightness', async (event, action) => {
+  ipcMain.handle('sys:brightness', async (event, action, value) => {
     let base = null;
     try {
       for (const name of fs.readdirSync('/sys/class/backlight')) {
@@ -446,9 +446,13 @@ function registerWindowIpc() {
       const max = parseInt(fs.readFileSync(path.join(base, 'max_brightness'), 'utf8'), 10) || 100;
       const cur = parseInt(fs.readFileSync(path.join(base, 'brightness'), 'utf8'), 10) || 0;
       const step = Math.max(1, Math.round(max * 0.05));
+      if (action === 'get') return { percent: Math.round((cur / max) * 100), max };
       let next = cur;
       if (action === 'up') next = Math.min(max, cur + step);
       else if (action === 'down') next = Math.max(1, cur - step);
+      else if (action === 'set' && Number.isFinite(Number(value))) {
+        next = Math.max(1, Math.min(max, Math.round(max * (Number(value) / 100))));
+      }
       fs.writeFileSync(path.join(base, 'brightness'), String(next));
       return { percent: Math.round((next / max) * 100), raw: next, max };
     } catch (err) {

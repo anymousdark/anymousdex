@@ -120,6 +120,12 @@
   const taskbarIconSizeSel = $("set-taskbar-icon-size");
   const uiScaleSel = $("set-ui-scale");
   const taskbarLabelsChk = $("set-taskbar-labels");
+  const tileSizeSel = $("set-tile-size");
+
+  function applyTileSize(size) {
+    const px = size === "small" ? 72 : size === "large" ? 112 : 92;
+    document.documentElement.style.setProperty("--tile-size", `${px}px`);
+  }
   const dndChk = $("set-dnd");
   const restoreAppsChk = $("set-restore-apps");
 
@@ -182,6 +188,7 @@
     if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
     if (uiScaleSel) uiScaleSel.value = String(S.get("uiScale") || 100);
     if (taskbarLabelsChk) taskbarLabelsChk.checked = Boolean(S.get("taskbarLabels"));
+    if (tileSizeSel) tileSizeSel.value = S.get("tileSize") || "medium";
     if (restoreAppsChk) restoreAppsChk.checked = Boolean(S.get("restoreApps"));
     if (dndChk && window.AdexFlyouts) dndChk.checked = Boolean(AdexFlyouts.getQuickActions().dnd);
     if (accentInput) {
@@ -355,6 +362,13 @@
       document.body.classList.toggle("taskbar-labels", taskbarLabelsChk.checked);
     });
   }
+  if (tileSizeSel) {
+    tileSizeSel.addEventListener("change", () => {
+      AdexSettings.set("tileSize", tileSizeSel.value);
+      applyTileSize(tileSizeSel.value);
+    });
+  }
+  applyTileSize(AdexSettings.get("tileSize"));
   if (dndChk) {
     dndChk.addEventListener("change", () => {
       if (!window.AdexFlyouts) return;

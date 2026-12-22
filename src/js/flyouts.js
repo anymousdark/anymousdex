@@ -550,6 +550,15 @@
         syncVolumeUi();
         applyMuted();
       }
+      if (window.anymousdex.hardware.brightness) {
+        const br = await window.anymousdex.hardware.brightness("get");
+        const slider = $("ac-brightness");
+        const label = $("ac-brightness-val");
+        if (br && br.percent != null) {
+          if (slider && document.activeElement !== slider) slider.value = br.percent;
+          if (label) label.textContent = `${br.percent}%`;
+        }
+      }
       if (hw.wifi) {
         quick.wifi = Boolean(hw.wifi.enabled);
         wifiSsid = hw.wifi.ssid || "";
@@ -959,6 +968,23 @@
   renderCalendarFlyout();
   updateLockClock();
   loadSysInfo();
+
+  const brightSlider = $("ac-brightness");
+  let brightnessTimer = null;
+  if (brightSlider) {
+    brightSlider.addEventListener("input", () => {
+      const label = $("ac-brightness-val");
+      if (label) label.textContent = `${brightSlider.value}%`;
+      clearTimeout(brightnessTimer);
+      brightnessTimer = setTimeout(async () => {
+        if (!window.anymousdex.hardware) return;
+        const res = await window.anymousdex.hardware.brightness("set", Number(brightSlider.value));
+        if (res && res.error) {
+          notify({ title: "Brilho", body: res.error, icon: "icon-monitor" });
+        }
+      }, 120);
+    });
+  }
 
   const volSlider = $("ac-volume");
   if (volSlider) {

@@ -7,6 +7,7 @@
   <title>AnymousDEX</title>
   <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css" />
+  <link rel="stylesheet" href="../node_modules/codemirror/addon/dialog/dialog.css" />
   <link rel="stylesheet" href="css/themes.css" />
   <link rel="stylesheet" href="css/base.css" />
 </head>
@@ -452,6 +453,8 @@
               <button class="tbtn" id="ed-open" title="Abrir (Ctrl+O)">Abrir</button>
               <button class="tbtn" id="ed-save" title="Salvar (Ctrl+S)">Salvar</button>
               <button class="tbtn" id="ed-save-as" title="Salvar como (Ctrl+Shift+S)">Salvar como</button>
+              <button class="tbtn" id="ed-find" title="Buscar (Ctrl+F)">Buscar</button>
+              <button class="tbtn" id="ed-replace" title="Substituir (Ctrl+H)">Substituir</button>
               <span id="ed-file" class="toolbar-label dim">sem arquivo</span>
               <span id="ed-status" class="toolbar-label dim"></span>
             </div>
@@ -897,6 +900,14 @@
               </select>
             </label>
             <label class="setting">
+              <span>Tamanho dos tiles do menu Iniciar</span>
+              <select id="set-tile-size">
+                <option value="small">Pequeno</option>
+                <option value="medium">Médio</option>
+                <option value="large">Grande</option>
+              </select>
+            </label>
+            <label class="setting">
               <span>Mostrar nomes na barra de tarefas</span>
               <input type="checkbox" id="set-taskbar-labels" />
             </label>
@@ -1086,6 +1097,11 @@
       <div id="ac-notif-list" class="ac-notif-list"></div>
     </div>
     <div class="ac-volume">
+      <svg class="ic" id="ac-bright-icon"><use href="#icon-monitor"/></svg>
+      <input type="range" id="ac-brightness" min="1" max="100" step="1" value="100" aria-label="Brilho" />
+      <span id="ac-brightness-val">100%</span>
+    </div>
+    <div class="ac-volume">
       <svg class="ic" id="ac-vol-icon"><use href="#icon-volume"/></svg>
       <input type="range" id="ac-volume" min="0" max="100" step="1" value="100" aria-label="Volume" />
       <span id="ac-volume-val">100%</span>
@@ -1214,6 +1230,9 @@
   <script src="../node_modules/codemirror/mode/yaml/yaml.js"></script>
   <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
   <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/search/searchcursor.js"></script>
+  <script src="../node_modules/codemirror/addon/search/search.js"></script>
+  <script src="../node_modules/codemirror/addon/dialog/dialog.js"></script>
   <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
   <script src="js/icons-data.js"></script>
   <script src="js/icons.js"></script>
