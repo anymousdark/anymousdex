@@ -933,6 +933,45 @@
     localStorage.setItem(DESK_POS_KEY, JSON.stringify(deskPositions));
   }
 
+  function sortDeskIcons(mode) {
+    const icons = [...iconsWrap.querySelectorAll(".desk-icon")];
+    const label = (icon) => icon.textContent.trim().toLowerCase();
+    icons.sort((a, b) => {
+      if (mode === "type") {
+        const ta = a.dataset.place ? 0 : 1;
+        const tb = b.dataset.place ? 0 : 1;
+        if (ta !== tb) return ta - tb;
+      }
+      return label(a).localeCompare(label(b), "pt-BR", { numeric: true, sensitivity: "base" });
+    });
+    const colHeight = iconsWrap.clientHeight;
+    let x = 0;
+    let y = 0;
+    for (const icon of icons) {
+      icon.classList.add("positioned");
+      icon.style.left = `${x}px`;
+      icon.style.top = `${y}px`;
+      deskPositions[deskIconKey(icon)] = { x, y };
+      y += icon.offsetHeight + 6;
+      if (y + icon.offsetHeight > colHeight) {
+        x += 96;
+        y = 0;
+      }
+    }
+    saveDeskPositions();
+  }
+
+  async function takeScreenshot() {
+    try {
+      const res = await window.anymousdex.system.screenshot();
+      if (res && res.ok && window.AdexFlyouts) {
+        window.AdexFlyouts.notify({ title: "Captura de tela", body: `Salva em ${res.path}`, icon: "icon-images" });
+      }
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
   applyDeskIconPrefs();
   layoutDeskIcons();
 
@@ -1109,6 +1148,10 @@
       toggleTaskView(true);
       return true;
     }
+    if (key === "s" && ev.shiftKey) {
+      takeScreenshot();
+      return true;
+    }
     if (key.startsWith("arrow")) {
       if (ev.ctrlKey) {
         if (key === "arrowleft" || key === "arrowright") {
@@ -1147,6 +1190,9 @@
         ev.preventDefault();
         ev.stopPropagation();
         if (activeApp) closeApp(activeApp);
+      } else if (ev.key === "PrintScreen") {
+        ev.preventDefault();
+        takeScreenshot();
       } else if (ev.key === "F1") {
         ev.preventDefault();
         openApp("settings");
@@ -1216,6 +1262,8 @@
     { label: "Ícones médios", icon: "icon-images", check: () => deskIconSize === "medium", run: () => setDeskIconSize("medium") },
     { label: "Ícones pequenos", icon: "icon-images", check: () => deskIconSize === "small", run: () => setDeskIconSize("small") },
     { label: "Organizar ícones", icon: "icon-ui-refresh", run: resetDeskIcons },
+    { label: "Classificar por nome", icon: "icon-files", run: () => sortDeskIcons("name") },
+    { label: "Classificar por tipo", icon: "icon-files", run: () => sortDeskIcons("type") },
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
     { label: "Bloquear tela", icon: "icon-lock", run: () => window.AdexFlyouts && window.AdexFlyouts.lock() },
@@ -1290,6 +1338,20 @@
   // ------------------------------------------------------------------ //
   // API
   // ------------------------------------------------------------------ //
+
+  // Bloqueio automático por inatividade (Configurações → Sistema).
+  let lastActivity = Date.now();
+  for (const type of ["pointermove", "pointerdown", "keydown", "wheel"]) {
+    document.addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
+  }
+  setInterval(() => {
+    const minutes = window.AdexSettings ? Number(AdexSettings.get("autoLockMinutes")) || 0 : 0;
+    if (!minutes) return;
+    if (Date.now() - lastActivity < minutes * 60000) return;
+    if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
+    lastActivity = Date.now();
+    if (window.AdexFlyouts) window.AdexFlyouts.lock();
+  }, 5000);
 
   window.AdexDesktop = {
     openApp,

@@ -82,6 +82,7 @@
     location: true,
     accessibility: false,
     project: false,
+    dnd: false,
   };
 
   const QUICK_ACTIONS = [
@@ -93,6 +94,7 @@
     { id: "location", label: "Localização", icon: "icon-location" },
     { id: "accessibility", label: "Acessibilidade", icon: "icon-accessibility" },
     { id: "project", label: "Projetar", icon: "icon-project" },
+    { id: "dnd", label: "Não perturbe", icon: "icon-bell" },
   ];
 
   let quick = loadQuick();
@@ -118,6 +120,11 @@
       const use = netBtn.querySelector("use");
       if (use) {
         use.setAttribute("href", quick.plane ? "#icon-plane" : quick.wifi ? "#icon-wifi" : "#icon-wifi-off");
+      }
+      const bellBtn = $("tray-bell");
+      if (bellBtn) {
+        bellBtn.classList.toggle("dnd", Boolean(quick.dnd));
+        bellBtn.title = quick.dnd ? "Não perturbe ativado" : "Notificações";
       }
       netBtn.title = quick.plane
         ? "Rede: modo avião"
@@ -182,6 +189,7 @@
       plane: ["Modo avião", next ? "Modo avião ativado. Wi-Fi e Bluetooth foram desligados." : "Modo avião desativado."],
       night: ["Modo noturno", next ? "Modo noturno ativado. A luz azul foi reduzida." : "Modo noturno desativado."],
       project: ["Projeção", next ? "Tela duplicada neste computador." : "Projeção encerrada."],
+      dnd: ["Não perturbe", next ? "Notificações silenciadas." : "Notificações ativadas."],
     };
     if (labels[id]) {
       notify({ title: labels[id][0], body: labels[id][1], icon: id === "night" ? "icon-night" : id === "plane" ? "icon-plane" : "icon-project" });
@@ -259,7 +267,7 @@
     notifications.unshift(item);
     if (notifications.length > 30) notifications.length = 30;
     renderNotifications();
-    if (!opts.silent) showToast(item);
+    if (!opts.silent && !quick.dnd) showToast(item);
     return item.id;
   }
 

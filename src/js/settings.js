@@ -12,6 +12,8 @@ window.AdexSettings = (() => {
     showWidgets: false,
     accentColor: "",
     reduceMotion: false,
+    clockSeconds: false,
+    autoLockMinutes: 0,
   };
 
   const KEY = "anymousdex-settings";

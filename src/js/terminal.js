@@ -37,6 +37,8 @@
 
     const fit = new FitAddon.FitAddon();
     term.loadAddon(fit);
+    const search = new SearchAddon.SearchAddon();
+    term.loadAddon(search);
     term.open(el);
     fit.fit();
 
@@ -53,7 +55,7 @@
       );
     }
 
-    const tab = { id: ++tabSeq, term, fit, el, sessionId, tabEl: null };
+    const tab = { id: ++tabSeq, term, fit, search, el, sessionId, tabEl: null };
     tabs.push(tab);
 
     const tabEl = document.createElement("button");
@@ -129,8 +131,65 @@
     for (const t of tabs) t.term.options.theme = xtermTheme();
   }
 
+  // busca no terminal (Ctrl+Shift+F)
+  const searchBox = document.getElementById("term-search");
+  const searchInput = document.getElementById("term-search-input");
+
+  function openSearch() {
+    if (!activeTab || !searchBox) return;
+    searchBox.classList.remove("hidden");
+    searchInput.focus();
+    searchInput.select();
+  }
+
+  function closeSearch() {
+    if (!searchBox) return;
+    searchBox.classList.add("hidden");
+    if (activeTab) activeTab.term.focus();
+  }
+
+  function runSearch(back) {
+    if (!activeTab || !activeTab.search || !searchInput) return;
+    const query = searchInput.value;
+    if (!query) {
+      searchInput.classList.remove("not-found");
+      return;
+    }
+    const found = back
+      ? activeTab.search.findPrevious(query, { caseSensitive: false })
+      : activeTab.search.findNext(query, { caseSensitive: false });
+    searchInput.classList.toggle("not-found", !found);
+  }
+
+  if (searchBox) {
+    document.getElementById("term-search-next").addEventListener("click", () => runSearch(false));
+    document.getElementById("term-search-prev").addEventListener("click", () => runSearch(true));
+    document.getElementById("term-search-close").addEventListener("click", closeSearch);
+    searchInput.addEventListener("input", () => runSearch(false));
+    searchInput.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        runSearch(ev.shiftKey);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeSearch();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    const win = document.querySelector('.win[data-app="terminal"]');
+    if (!win || win.hidden || !win.classList.contains("focused")) return;
+    if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === "f") {
+      ev.preventDefault();
+      openSearch();
+    }
+  });
+
   window.AdexTerm = {
     newTab,
+    openSearch,
     closeTab,
     setActive,
     refitActive,

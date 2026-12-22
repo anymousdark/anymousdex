@@ -321,6 +321,23 @@ function registerWindowIpc() {
 
   ipcMain.handle('sys:version', () => app.getVersion());
 
+  ipcMain.handle('shell:screenshot', async () => {
+    if (!mainWindow) return { error: 'janela indisponível' };
+    try {
+      const image = await mainWindow.webContents.capturePage();
+      const dir = path.join(os.homedir(), 'Imagens');
+      fs.mkdirSync(dir, { recursive: true });
+      const now = new Date();
+      const pad = (v) => String(v).padStart(2, '0');
+      const name = `AnymousDEX-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.png`;
+      const file = path.join(dir, name);
+      fs.writeFileSync(file, image.toPNG());
+      return { ok: true, path: file };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
   ipcMain.handle('sys:kill-process', async (event, pid) => {
     const id = Number(pid);
     if (!Number.isInteger(id) || id <= 1) return { error: 'PID inválido' };

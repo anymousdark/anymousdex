@@ -43,7 +43,9 @@
 
   function tickClock() {
     const now = new Date();
-    $("tray-time").textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const clockOpts = { hour: "2-digit", minute: "2-digit" };
+    if (window.AdexSettings && AdexSettings.get("clockSeconds")) clockOpts.second = "2-digit";
+    $("tray-time").textContent = now.toLocaleTimeString("pt-BR", clockOpts);
     $("tray-date").textContent = now.toLocaleDateString("pt-BR", {
       day: "2-digit",
       month: "2-digit",
@@ -95,6 +97,8 @@
   const editorFontVal = $("set-editor-font-val");
   const widgetsChk = $("set-widgets");
   const reduceMotionChk = $("set-reduce-motion");
+  const clockSecondsChk = $("set-clock-seconds");
+  const autoLockSelect = $("set-auto-lock");
 
   function applyReduceMotion(on) {
     document.body.classList.toggle("reduce-motion", Boolean(on));
@@ -133,6 +137,8 @@
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
     if (widgetsChk) widgetsChk.checked = S.get("showWidgets") !== false;
     if (reduceMotionChk) reduceMotionChk.checked = Boolean(S.get("reduceMotion"));
+    if (clockSecondsChk) clockSecondsChk.checked = Boolean(S.get("clockSeconds"));
+    if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
     if (accentInput) {
       accentInput.value =
         S.get("accentColor") ||
@@ -267,6 +273,14 @@
     });
   }
   applyReduceMotion(AdexSettings.get("reduceMotion"));
+  if (clockSecondsChk) {
+    clockSecondsChk.addEventListener("change", () => AdexSettings.set("clockSeconds", clockSecondsChk.checked));
+  }
+  if (autoLockSelect) {
+    autoLockSelect.addEventListener("change", () =>
+      AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0)
+    );
+  }
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
   if (accentInput) {
     accentInput.addEventListener("input", () => {

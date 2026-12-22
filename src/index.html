@@ -386,6 +386,12 @@
               <div id="tabs-list"></div>
               <button id="tab-add" title="Novo terminal (Ctrl+Shift+T)">+</button>
             </div>
+            <div id="term-search" class="term-search hidden">
+              <input id="term-search-input" type="text" placeholder="Pesquisar no terminal…" spellcheck="false" autocomplete="off" />
+              <button id="term-search-prev" title="Anterior (Shift+Enter)"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg></button>
+              <button id="term-search-next" title="Próximo (Enter)"><svg class="ic"><use href="#icon-ui-arrow-down"/></svg></button>
+              <button id="term-search-close" title="Fechar (Esc)"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+            </div>
             <div id="terminal-stack"></div>
           </section>
         </div>
@@ -968,6 +974,16 @@
               <span>Bloqueio</span>
               <button class="tbtn" id="set-lock-inline" type="button">Bloquear agora</button>
             </div>
+            <label class="setting">
+              <span>Bloquear automaticamente após</span>
+              <select id="set-auto-lock">
+                <option value="0">Desligado</option>
+                <option value="5">5 minutos</option>
+                <option value="15">15 minutos</option>
+                <option value="30">30 minutos</option>
+                <option value="60">1 hora</option>
+              </select>
+            </label>
           </section>
 
           <section class="settings-section" data-section="aparencia">
@@ -996,6 +1012,10 @@
             <label class="setting">
               <span>Reduzir animações (mais leve)</span>
               <input type="checkbox" id="set-reduce-motion" />
+            </label>
+            <label class="setting">
+              <span>Relógio com segundos</span>
+              <input type="checkbox" id="set-clock-seconds" />
             </label>
           </section>
 
@@ -1063,6 +1083,7 @@
 
   <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
   <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../node_modules/@xterm/addon-search/lib/addon-search.js"></script>
   <script src="../node_modules/codemirror/lib/codemirror.js"></script>
   <script src="../node_modules/codemirror/mode/xml/xml.js"></script>
   <script src="../node_modules/codemirror/mode/javascript/javascript.js"></script>

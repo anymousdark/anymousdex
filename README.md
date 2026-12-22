@@ -27,6 +27,9 @@ que funcionam de verdade.
 - **App de Configurações** com seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
 - A janela se ajusta à tela (nunca fica maior que o monitor)
+- **Captura de tela** (`PrintScreen` ou `Super+Shift+S`) salva em `~/Imagens`
+- **Bloqueio automático** por inatividade, relógio com segundos opcionais e **Não perturbe**
+- Ícones da área de trabalho classificáveis por nome/tipo pelo menu de contexto
 
 **Área de trabalho**
 - Ícones de atalho (duplo clique abre; Enter também), **arrastáveis** com posição salva,
@@ -78,6 +81,7 @@ que funcionam de verdade.
 
 **Terminal**
 - PTY real (`node-pty` + `xterm.js`), abas, 256 cores e truecolor
+- **Busca no terminal** (`Ctrl+Shift+F`, com próximo/anterior)
 - `Ctrl+Shift+T` novo terminal · `Ctrl+Shift+W` fecha a aba
 
 **Navegador próprio**
@@ -180,6 +184,8 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Ctrl+Alt+L` / `Meta+L` | bloquear a tela |
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
 | `F1` | abrir Configurações |
+| `PrintScreen` / `Super+Shift+S` | captura de tela |
+| `Ctrl+Shift+F` | buscar no terminal |
 | `Ctrl+Shift+Esc` | abrir Monitor do Sistema |
 | `F11` | tela cheia |
 | `Esc` | fechar flyouts, menu iniciar, Exibir Tarefas e Configurações |
