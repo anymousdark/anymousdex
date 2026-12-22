@@ -203,6 +203,97 @@ async function hardwareStatus() {
   return hw;
 }
 
+const iconCache = new Map();
+
+function resolveIconDataUrl(icon) {
+  if (!icon) return null;
+  if (iconCache.has(icon)) return iconCache.get(icon);
+  const candidates = [];
+  if (path.isAbsolute(icon)) {
+    candidates.push(icon);
+  } else {
+    const bases = [
+      '/usr/share/icons/hicolor/48x48/apps',
+      '/usr/share/icons/hicolor/64x64/apps',
+      '/usr/share/icons/hicolor/128x128/apps',
+      '/usr/share/icons/hicolor/scalable/apps',
+      '/usr/share/icons/Adwaita/48x48/apps',
+      '/usr/share/icons/Adwaita/scalable/apps',
+      '/usr/share/pixmaps',
+    ];
+    for (const base of bases) {
+      for (const ext of ['.png', '.svg']) candidates.push(path.join(base, icon + ext));
+    }
+  }
+  let result = null;
+  for (const file of candidates) {
+    try {
+      const stat = fs.statSync(file);
+      if (!stat.isFile() || stat.size > 512 * 1024) continue;
+      const ext = path.extname(file).toLowerCase();
+      const mime = ext === '.svg' ? 'image/svg+xml' : ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : null;
+      if (!mime) continue;
+      result = `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`;
+      break;
+    } catch (err) {
+      /* tenta o próximo */
+    }
+  }
+  iconCache.set(icon, result);
+  return result;
+}
+
+async function listSystemApps() {
+  const dirs = [
+    '/usr/share/applications',
+    '/usr/local/share/applications',
+    path.join(os.homedir(), '.local/share/applications'),
+  ];
+  const seen = new Set();
+  const apps = [];
+  for (const dir of dirs) {
+    let files = [];
+    try {
+      files = fs.readdirSync(dir).filter((f) => f.endsWith('.desktop'));
+    } catch (err) {
+      continue;
+    }
+    for (const file of files) {
+      const full = path.join(dir, file);
+      let text = '';
+      try {
+        text = fs.readFileSync(full, 'utf8');
+      } catch (err) {
+        continue;
+      }
+      const section = text.match(/\[Desktop Entry\]([\s\S]*?)(?:\n\[|$)/);
+      const body = section ? section[1] : text;
+      const get = (key) => {
+        const m = body.match(new RegExp('^' + key + '=(.*)$', 'm'));
+        return m ? m[1].trim() : '';
+      };
+      if (get('Type') !== 'Application') continue;
+      if (get('NoDisplay') === 'true') continue;
+      if (file === 'anymousdex.desktop') continue;
+      const name = get('Name');
+      const exec = get('Exec');
+      if (!name || !exec) continue;
+      if (seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      apps.push({
+        name,
+        exec,
+        file: full,
+        terminal: get('Terminal') === 'true',
+        iconUrl: resolveIconDataUrl(get('Icon')),
+      });
+      if (apps.length >= 300) break;
+    }
+  }
+  apps.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  return apps;
+}
+
 function registerWindowIpc() {
   ipcMain.handle('sys:hardware', () => hardwareStatus());
 
@@ -216,6 +307,38 @@ function registerWindowIpc() {
     const cur = await runCmd('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@']);
     const m = cur.out.match(/Volume:\s*([\d.]+)/);
     return { percent: m ? Math.round(parseFloat(m[1]) * 100) : null, muted: /\bMUTED\b/.test(cur.out) };
+  });
+
+  ipcMain.handle('sys:apps', () => listSystemApps());
+
+  ipcMain.handle('sys:launch-app', (event, file) => {
+    if (typeof file !== 'string' || !file.endsWith('.desktop') || !fs.existsSync(file)) {
+      return { error: 'aplicativo inválido' };
+    }
+    try {
+      const child = execFile('gio', ['launch', file], { detached: true }, () => {});
+      child.unref();
+      return { ok: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('sys:power', async (event, action) => {
+    if (!['suspend', 'reboot', 'poweroff'].includes(action)) return { error: 'ação inválida' };
+    const labels = { suspend: 'Suspender', reboot: 'Reiniciar', poweroff: 'Desligar' };
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: 'question',
+      buttons: ['Cancelar', labels[action]],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Energia',
+      message: `${labels[action]} o computador?`,
+      detail: 'A sessão será encerrada.',
+    });
+    if (answer.response !== 1) return { canceled: true };
+    const res = await runCmd('systemctl', [action]);
+    return res.ok ? { ok: true } : { error: res.err || 'sem permissão para a ação' };
   });
 
   ipcMain.handle('sys:wifi', async (event, enabled) => {

@@ -765,6 +765,61 @@
     });
   }
 
+  // ------------------------------------------------------------------ //
+  // Aplicativos instalados no sistema (integração com o Linux)
+  // ------------------------------------------------------------------ //
+
+  const startAppsBox = startMenu.querySelector(".start-apps");
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  async function loadSystemApps() {
+    if (!startAppsBox || !window.anymousdex.system) return;
+    let apps = [];
+    try {
+      apps = await window.anymousdex.system.apps();
+    } catch (err) {
+      apps = [];
+    }
+    if (!Array.isArray(apps) || !apps.length) return;
+
+    const sep = document.createElement("div");
+    sep.className = "start-sep";
+    startAppsBox.appendChild(sep);
+
+    const title = document.createElement("div");
+    title.className = "start-list-title start-list-sub";
+    title.textContent = "Aplicativos do sistema";
+    startAppsBox.appendChild(title);
+
+    for (const app of apps) {
+      const btn = document.createElement("button");
+      btn.className = "start-app ext-app";
+      btn.dataset.label = app.name;
+      btn.dataset.extFile = app.file;
+      btn.title = app.name;
+      const iconHtml = app.iconUrl
+        ? `<img class="ic" src="${app.iconUrl}" width="20" height="20" alt="" draggable="false">`
+        : `<svg class="ic"><use href="#icon-terminal"/></svg>`;
+      btn.innerHTML = `<span class="sa-icon">${iconHtml}</span><span class="sa-name">${escapeHtml(app.name)}</span>`;
+      btn.addEventListener("click", () => {
+        toggleStart(false);
+        window.anymousdex.system.launchApp(app.file).then((res) => {
+          if (res && res.error && window.AdexFlyouts) {
+            window.AdexFlyouts.notify({
+              title: "Aplicativos",
+              body: `Não foi possível abrir ${app.name}: ${res.error}`,
+              icon: "icon-terminal",
+            });
+          }
+        });
+      });
+      startAppsBox.appendChild(btn);
+    }
+  }
+
+  loadSystemApps();
+
   const startUser = $("start-user");
   if (startUser) {
     startUser.addEventListener("click", () => {

@@ -21,6 +21,11 @@ contextBridge.exposeInMainWorld('anymousdex', {
     volume: (payload) => ipcRenderer.invoke('sys:volume', payload),
     wifi: (enabled) => ipcRenderer.invoke('sys:wifi', enabled),
   },
+  system: {
+    apps: () => ipcRenderer.invoke('sys:apps'),
+    launchApp: (file) => ipcRenderer.invoke('sys:launch-app', file),
+    power: (action) => ipcRenderer.invoke('sys:power', action),
+  },
   files: {
     on: (cb) => ipcRenderer.on('fs:dir', (event, payload) => cb(payload)),
     list: (path) => ipcRenderer.invoke('fs:list', path),

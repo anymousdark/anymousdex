@@ -464,9 +464,17 @@
       <button class="fm-item" data-power="shutdown"><svg class="ic"><use href="#icon-power"/></svg><span>Desligar</span></button>
       <button class="fm-item" data-power="restart"><svg class="ic"><use href="#icon-restart"/></svg><span>Reiniciar</span></button>`;
     for (const btn of menu.querySelectorAll(".fm-item")) {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const action = btn.dataset.power;
         closeAll();
+        if (window.anymousdex.system) {
+          const map = { sleep: "suspend", shutdown: "poweroff", restart: "reboot" };
+          const res = await window.anymousdex.system.power(map[action]);
+          if (res && res.error) {
+            notify({ title: "Energia", body: `Não foi possível: ${res.error}`, icon: "icon-power" });
+          }
+          return;
+        }
         if (action === "sleep") window.anymousdex.window.minimize();
         else if (action === "shutdown") window.anymousdex.window.close();
         else if (action === "restart") window.anymousdex.app.relaunch();

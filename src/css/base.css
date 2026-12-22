@@ -4400,3 +4400,23 @@ body.night-light #night-light-overlay {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* apps do sistema no menu iniciar */
+.start-sep {
+  height: 1px;
+  margin: 8px 12px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.start-list-sub {
+  color: #9a9a9a;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ext-app .sa-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
