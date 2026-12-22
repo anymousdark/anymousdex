@@ -460,6 +460,7 @@
     const menu = $("power-menu");
     if (!menu) return;
     menu.innerHTML = `
+      <button class="fm-item" data-power="logout"><svg class="ic"><use href="#icon-signout"/></svg><span>Sair</span></button>
       <button class="fm-item" data-power="sleep"><svg class="ic"><use href="#icon-sleep"/></svg><span>Suspender</span></button>
       <button class="fm-item" data-power="shutdown"><svg class="ic"><use href="#icon-power"/></svg><span>Desligar</span></button>
       <button class="fm-item" data-power="restart"><svg class="ic"><use href="#icon-restart"/></svg><span>Reiniciar</span></button>`;
@@ -467,6 +468,10 @@
       btn.addEventListener("click", async () => {
         const action = btn.dataset.power;
         closeAll();
+        if (action === "logout") {
+          window.anymousdex.window.close();
+          return;
+        }
         if (window.anymousdex.system) {
           const map = { sleep: "suspend", shutdown: "poweroff", restart: "reboot" };
           const res = await window.anymousdex.system.power(map[action]);
