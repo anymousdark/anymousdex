@@ -5333,3 +5333,50 @@ body.no-transparency #task-view-overlay {
   height: 40px;
   font-size: 13px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Acrílico reforçado: janelas, dock e flyouts                         */
+/* ------------------------------------------------------------------ */
+
+.win {
+  background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.win-titlebar {
+  background: color-mix(in srgb, var(--bg-panel) 58%, transparent);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+
+#taskbar {
+  background: color-mix(in srgb, var(--taskbar-bg) 72%, transparent);
+  backdrop-filter: blur(30px) saturate(1.3);
+}
+
+#start-menu {
+  background: rgba(31, 31, 31, 0.76);
+  backdrop-filter: blur(34px) saturate(1.3);
+}
+
+.flyout-panel,
+.flyout-menu {
+  background: rgba(31, 31, 31, 0.78);
+  backdrop-filter: blur(34px) saturate(1.3);
+}
+
+.toast {
+  background: rgba(31, 31, 31, 0.82);
+  backdrop-filter: blur(28px) saturate(1.3);
+}
+
+#ctx-menu,
+#desktop-ctx {
+  background: rgba(31, 31, 31, 0.84);
+  backdrop-filter: blur(28px) saturate(1.3);
+}
+
+body.no-transparency .win,
+body.no-transparency .win-titlebar {
+  background: var(--bg-panel);
+  backdrop-filter: none;
+}
