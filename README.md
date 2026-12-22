@@ -28,7 +28,9 @@ que funcionam de verdade.
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
 - **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
-- A janela se ajusta à tela (nunca fica maior que o monitor)
+- A janela se ajusta à tela (nunca fica maior que o monitor); se o compositor
+  entregar uma janela maior, a barra de tarefas e os flyouts são reposicionados
+  para dentro da área visível
 - **Captura de tela** (`PrintScreen` ou `Super+Shift+S`) salva em `~/Imagens`
 - **Bloqueio automático** por inatividade, relógio com segundos opcionais e **Não perturbe**
 - Ícones da área de trabalho classificáveis por nome/tipo pelo menu de contexto

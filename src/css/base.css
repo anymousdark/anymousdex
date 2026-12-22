@@ -4753,3 +4753,37 @@ body.no-transparency #task-view-overlay {
   border-top: 1px solid var(--border);
   flex: 0 0 auto;
 }
+
+/* mantém a barra e os flyouts dentro da área visível quando a janela é maior que a tela */
+#taskbar {
+  bottom: var(--bottom-inset, 0px);
+  right: var(--right-inset, 0px);
+}
+
+#windows-layer {
+  inset: 0 var(--right-inset, 0px) calc(40px + var(--bottom-inset, 0px)) 0;
+}
+
+#start-menu {
+  bottom: calc(40px + var(--bottom-inset, 0px));
+}
+
+#action-center {
+  bottom: calc(40px + var(--bottom-inset, 0px));
+  right: var(--right-inset, 0px);
+}
+
+#calendar-flyout,
+#tray-menu {
+  bottom: calc(46px + var(--bottom-inset, 0px));
+  right: var(--right-inset, 0px);
+}
+
+#power-menu,
+#user-menu {
+  bottom: calc(46px + var(--bottom-inset, 0px));
+}
+
+#desktop-icons {
+  bottom: calc(8px + var(--bottom-inset, 0px));
+}

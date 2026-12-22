@@ -82,17 +82,21 @@
 
   applyTheme(localStorage.getItem("anymousdex-theme") || "dark");
 
-  // Garante que a interface caiba na proporção real do monitor mesmo que o
-  // compositor entregue uma janela maior que a tela (ex.: cage/Wayland).
-  function fitViewportToScreen() {
-    const sw = window.screen.availWidth || window.screen.width || window.innerWidth;
-    const sh = window.screen.availHeight || window.screen.height || window.innerHeight;
-    const scale = Math.min(1, sw / Math.max(1, window.innerWidth), sh / Math.max(1, window.innerHeight));
-    document.documentElement.style.zoom = scale < 0.995 ? String(Math.max(0.6, Math.round(scale * 1000) / 1000)) : "";
+  // Se o compositor entregar uma janela maior que a tela (ex.: cage/Wayland),
+  // desloca a barra de tarefas e os flyouts para dentro da área visível.
+  function updateScreenInsets() {
+    const sw = window.screen.width || window.innerWidth;
+    const sh = window.screen.height || window.innerHeight;
+    const ox = typeof window.screenX === "number" ? window.screenX : 0;
+    const oy = typeof window.screenY === "number" ? window.screenY : 0;
+    const bottom = Math.max(0, Math.min(window.innerHeight - 80, window.innerHeight - (sh - oy)));
+    const right = Math.max(0, Math.min(window.innerWidth - 200, window.innerWidth - (sw - ox)));
+    document.documentElement.style.setProperty("--bottom-inset", `${Math.round(bottom)}px`);
+    document.documentElement.style.setProperty("--right-inset", `${Math.round(right)}px`);
   }
 
-  window.addEventListener("resize", fitViewportToScreen);
-  fitViewportToScreen();
+  window.addEventListener("resize", updateScreenInsets);
+  updateScreenInsets();
   if (window.AdexSettings) applyAccent(AdexSettings.get("accentColor"));
 
   // ------------------------------------------------------------------ //
