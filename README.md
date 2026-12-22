@@ -43,8 +43,10 @@ que funcionam de verdade.
   (sem nomes) e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
 - Bandeja clicável: rede abre a Central de Ações, volume silencia/ativa o som,
   escudo abre as Configurações, energia abre Suspender/Desligar/Reiniciar
+  (**ações reais do sistema**, com confirmação)
 - Menu iniciar: trilho lateral (Documentos, Imagens, Configurações, Desligar),
-  lista de apps e **tiles coloridos** (tile do calendário ao vivo com dia e mês)
+  lista de apps (os nossos + **aplicativos instalados no Linux**, com ícones e busca)
+  e **tiles coloridos** (tile do calendário ao vivo com dia e mês)
 - Menu do usuário (iniciais, Configurações, Bloquear, Sair)
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
 
