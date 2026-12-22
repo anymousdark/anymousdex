@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AnymousDEX · Catálogo do projeto</title>
+  <style>
+    :root {
+      --bg: #071426;
+      --panel: rgba(255, 255, 255, 0.035);
+      --panel-strong: rgba(255, 255, 255, 0.06);
+      --text: #f2f6fb;
+      --dim: #9fb0c6;
+      --accent: #0078d4;
+      --accent-2: #4cc2ff;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --line: rgba(255, 255, 255, 0.12);
+      --font: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --mono: Consolas, "Cascadia Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(1100px 620px at 82% 8%, rgba(76, 194, 255, 0.18), transparent 60%),
+        radial-gradient(900px 620px at 8% 62%, rgba(0, 120, 212, 0.22), transparent 62%),
+        linear-gradient(135deg, #050c18 0%, #0a1c33 48%, #06121f 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px clamp(16px, 4vw, 48px);
+      background: rgba(7, 20, 38, 0.82);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .brand img { width: 26px; height: 26px; }
+
+    .brand small {
+      color: var(--dim);
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .topmeta {
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .topmeta b { color: var(--accent-2); }
+
+    main {
+      width: min(1180px, calc(100vw - 2 * clamp(16px, 4vw, 48px)));
+      margin: 0 auto;
+      padding-bottom: 70px;
+    }
+
+    .hero {
+      padding: clamp(34px, 5vw, 60px) 0 24px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 26px;
+      height: 2px;
+      background: var(--accent-2);
+    }
+
+    h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(32px, 4.6vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span { color: var(--accent-2); }
+
+    .lead {
+      max-width: 820px;
+      margin: 0;
+      color: var(--dim);
+      font-size: clamp(13.5px, 1.4vw, 16px);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .pill b { color: var(--accent-2); }
+
+    .tabs {
+      position: sticky;
+      top: 55px;
+      z-index: 30;
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      padding: 8px 0;
+      background: linear-gradient(180deg, var(--bg) 70%, transparent);
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--dim);
+      font-family: var(--font);
+      font-size: 12.5px;
+      white-space: nowrap;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent-2);
+      background: rgba(76, 194, 255, 0.08);
+    }
+
+    .tab small {
+      margin-left: 6px;
+      color: var(--accent-2);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .section { display: none; padding-top: 16px; }
+    .section.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0 14px;
+    }
+
+    .search {
+      flex: 1 1 260px;
+      min-width: 200px;
+      height: 34px;
+      padding: 0 12px;
+      background: #0d1b2e;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+    }
+
+    .search:focus { outline: none; border-color: var(--accent-2); }
+
+    select.filter {
+      height: 34px;
+      padding: 0 10px;
+      background: #0d1b2e;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+    }
+
+    .toolbar label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--dim);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .counter {
+      margin-left: auto;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .idea-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .idea {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      transition: background 0.1s ease;
+    }
+
+    .idea:last-child { border-bottom: none; }
+    .idea:hover { background: rgba(255, 255, 255, 0.05); }
+
+    .idea .num {
+      width: 52px;
+      flex: 0 0 auto;
+      color: #5f748c;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-align: right;
+    }
+
+    .idea .area {
+      flex: 0 0 auto;
+      max-width: 200px;
+      overflow: hidden;
+      padding: 2px 8px;
+      border: 1px solid rgba(76, 194, 255, 0.3);
+      border-radius: 999px;
+      color: var(--accent-2);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .idea .text {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .idea .star {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      background: none;
+      color: #5f748c;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .idea .star:hover { color: var(--warn); border-color: var(--line); }
+    .idea.fav .star { color: var(--warn); }
+    .idea.fav { background: rgba(251, 191, 36, 0.06); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      background: linear-gradient(180deg, var(--panel-strong), var(--panel));
+    }
+
+    .card .tag {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--accent-2);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .card h3 { margin: 0 0 4px; font-size: 14.5px; }
+    .card p { margin: 0; color: var(--dim); font-size: 12.5px; }
+
+    .card ul { margin: 0; padding-left: 16px; color: var(--dim); font-size: 12.5px; }
+
+    .card[data-status="pendente"] { border-left-color: var(--warn); }
+    .card[data-status="conhecido"] { border-left-color: var(--bad); }
+    .card[data-status="limitação"] { border-left-color: var(--accent-2); }
+
+    .card .status {
+      display: inline-block;
+      margin-bottom: 5px;
+      color: var(--warn);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card[data-status="limitação"] .status { color: var(--accent-2); }
+    .card[data-status="conhecido"] .status { color: var(--bad); }
+
+    .note {
+      margin: 14px 0 0;
+      padding: 12px 15px;
+      border: 1px dashed var(--line);
+      color: var(--dim);
+      font-size: 12px;
+    }
+
+    .note b { color: var(--text); }
+
+    footer {
+      padding: 30px 0 0;
+      color: var(--dim);
+      font-size: 11.5px;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .idea .area { display: none; }
+      .idea .num { width: 42px; }
+      .topmeta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../assets/anymousdex.svg" alt="" />
+      <span>AnymousDEX</span>
+      <small>catálogo do projeto</small>
+    </div>
+    <div class="topmeta">versão <b>v0.7.6</b> · <span id="today"></span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="kicker">documento vivo do projeto</div>
+      <h1>Catálogo <span>AnymousDEX</span></h1>
+      <p class="lead">
+        O que já foi feito, o que foi corrigido, o que ainda limita a interface e uma matriz de
+        <b>1000 ideias</b> para triagem (25 áreas × 40 tipos de melhoria). As ideias são um backlog,
+        não promessas: cada bloco só entra quando é implementado e testado.
+      </p>
+      <div class="hero-stats">
+        <span class="pill"><b id="pill-ideas">1000</b> ideias no backlog</span>
+        <span class="pill"><b>25</b> áreas</span>
+        <span class="pill"><b>40</b> tipos de melhoria</span>
+        <span class="pill"><b>12</b> apps próprios</span>
+        <span class="pill"><b>6</b> temas de correção</span>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="backlog">Backlog <small>1000</small></button>
+      <button class="tab" data-tab="feito">Feito</button>
+      <button class="tab" data-tab="correcoes">Correções</button>
+      <button class="tab" data-tab="problemas">Problemas conhecidos</button>
+    </nav>
+
+    <section class="section active" id="sec-backlog">
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Pesquisar nas 1000 ideias (área, tipo…)" autocomplete="off" />
+        <select class="filter" id="area-filter"><option value="">Todas as áreas</option></select>
+        <label><input type="checkbox" id="only-favs" /> só favoritos</label>
+        <span class="counter" id="count">1000 de 1000</span>
+      </div>
+      <div class="idea-list" id="idea-list"></div>
+      <p class="note">
+        <b>Como ler:</b> cada linha combina uma <b>área</b> com um <b>tipo de melhoria</b>
+        (atalho, acessibilidade, teste, documentação, memória, integração com o Linux etc.).
+        É uma matriz de triagem: use a busca e os favoritos (★) para escolher o próximo bloco.
+      </p>
+    </section>
+
+    <section class="section" id="sec-feito">
+      <div class="cards" id="feito-grid"></div>
+    </section>
+
+    <section class="section" id="sec-correcoes">
+      <div class="cards" id="correcoes-grid"></div>
+    </section>
+
+    <section class="section" id="sec-problemas">
+      <div class="cards" id="problemas-grid"></div>
+    </section>
+
+    <footer>
+      AnymousDEX · interface de desktop para Linux · gerado a partir do próprio projeto
+    </footer>
+  </main>
+
+  <script>
+    const areas = [
+      "Shell e sessão", "Janelas", "Barra de tarefas", "Menu iniciar",
+      "Central de ações e notificações", "Área de trabalho e ícones", "Widgets",
+      "Explorador de Arquivos", "Lixeira", "Navegador", "Terminal", "Editor de texto",
+      "Paint", "Calculadora", "Calendário", "Notas", "Visualizador de imagens",
+      "Monitor do Sistema", "Cronômetro", "Tarefas", "Configurações",
+      "Tela de bloqueio e usuários", "Temas, aparência e animações",
+      "Acessibilidade e idiomas", "Integração com o Linux"
+    ];
+
+    const aspects = [
+      "atalho de teclado", "navegação por teclado", "menu de contexto", "arrastar e soltar",
+      "animação suave", "respeitar reduzir animações", "persistência de estado", "restauração de estado",
+      "busca", "filtros", "ordenação", "exportar", "importar", "backup", "sincronização",
+      "modo offline", "tratamento de erro", "estado vazio", "notificação",
+      "integração com o sistema", "configuração nas Configurações", "tema claro/escuro",
+      "layout responsivo", "acessibilidade", "tradução", "teste automatizado",
+      "documentação", "desempenho", "consumo de memória", "segurança", "privacidade",
+      "log e diagnóstico", "permissões", "instalação", "atualização automática",
+      "suporte a multi-monitor", "escala e HiDPI", "modo kiosk", "plugin/API", "linha de comando"
+    ];
+
+    const releases = [
+      { v: "v0.5.0", items: ["Visual Windows 10", "Explorador real", "Widgets", "Menu iniciar com tiles"] },
+      { v: "v0.6.0", items: ["Tema escuro padrão", "Ícones do tema Windows 10 (Linux)", "Redimensionar em 8 direções", "Central de Ações, calendário e bandeja", "Tela de bloqueio", "Mais animações"] },
+      { v: "v0.6.1", items: ["Ícones do desktop arrastáveis/ocultáveis/tamanhos", "Widgets opcionais", "Correção do menu de contexto"] },
+      { v: "v0.6.2", items: ["Modo interface em tela cheia", "Super+D/E/I/Tab/setas", "Sessão X11"] },
+      { v: "v0.6.3", items: ["Paint", "Multi-seleção e área de transferência", "Cor de destaque", "Correção de foco do terminal"] },
+      { v: "v0.6.4", items: ["Navegador com abas/favoritos/zoom", "Desktops virtuais", "Modo econômico de memória"] },
+      { v: "v0.6.5", items: ["Histórico na calculadora", "Zoom nas imagens", "Restaurar aba", "Terminal aqui"] },
+      { v: "v0.6.6", items: ["Cronômetro", "Tarefas"] },
+      { v: "v0.6.9", items: ["Volume real (PipeWire)", "Wi-Fi real (nmcli)"] },
+      { v: "v0.7.0", items: ["Apps do sistema no menu iniciar", "Ações reais de energia"] },
+      { v: "v0.7.1", items: ["Sessão Wayland (cage) para o cutefish-dm"] },
+      { v: "v0.7.2", items: ["Sair da sessão pelo menu de energia"] },
+      { v: "v0.7.3", items: ["Janela se ajusta à tela", "Configurações em seções", "Finalizar processo", "Reduzir animações"] },
+      { v: "v0.7.4", items: ["Lixeira com restaurar e esvaziar"] },
+      { v: "v0.7.5", items: ["Paint com formas, balde de tinta e abrir imagem"] },
+      { v: "v0.7.6", items: ["Busca no terminal", "Não perturbe", "Relógio com segundos", "Classificar ícones", "Bloqueio automático", "Captura de tela"] }
+    ];
+
+    const fixes = [
+      { v: "v0.6.1", title: "Menu de contexto fantasma", text: "O menu do desktop não fechava e cobria a barra de tarefas; faltava estilo e o .hidden não vencia a especificidade do id." },
+      { v: "v0.6.3", title: "Atalhos roubados pelo terminal", text: "O textarea escondido do xterm ficava com o foco e engolia Ctrl+C/V/A e Delete no app da frente." },
+      { v: "v0.6.4", title: "Ctrl+Super+setas", text: "O atalho de trocar de desktop virtual falhava quando o Ctrl era pressionado antes do Super." },
+      { v: "v0.6.8", title: "O app instalado não abria", text: "O .deb removia o default_app.asar do runtime do Electron. O runtime agora fica completo." },
+      { v: "v0.7.1", title: "Sessão ausente no login", text: "O cutefish-dm só lista sessões Wayland. Criamos a sessão Wayland com cage e mantivemos a X11 com openbox." },
+      { v: "v0.7.3", title: "Grande em monitor pequeno", text: "Em 1366x768 a janela nascia 1440x900 e a barra de tarefas ficava fora da tela. Agora a janela se limita à área útil." },
+      { v: "v0.7.3", title: "Processos sem controle", text: "O Monitor do Sistema agora finaliza processos, com confirmação e proteção contra matar o próprio AnymousDEX." },
+      { v: "v0.7.3", title: "Animações pesadas", text: "Opção “Reduzir animações” nas Configurações." }
+    ];
+
+    const issues = [
+      { status: "limitação", title: "Sessão Wayland em modo kiosk", text: "O cage roda só a interface; apps externos não são gerenciados como no GNOME." },
+      { status: "limitação", title: "Janelas externas fora da barra", text: "A barra de tarefas lista apenas as janelas internas do AnymousDEX." },
+      { status: "pendente", title: "Bluetooth e modo avião reais", text: "Esses botões da Central de Ações ainda são visuais." },
+      { status: "pendente", title: "Senha real no bloqueio", text: "O bloqueio atual é visual; ainda não autentica de verdade." },
+      { status: "conhecido", title: "Consumo do Electron", text: "A base é Electron. Existe modo econômico, mas reescrever em Rust/C é um projeto à parte." },
+      { status: "conhecido", title: "Bateria depende do hardware", text: "Sem bateria na máquina, o indicador mostra “sem bateria”." }
+    ];
+
+    const escapeHtml = (value) =>
+      String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // ---------- abas ----------
+    for (const tab of document.querySelectorAll(".tab")) {
+      tab.addEventListener("click", () => {
+        for (const t of document.querySelectorAll(".tab")) t.classList.toggle("active", t === tab);
+        for (const sec of document.querySelectorAll(".section")) sec.classList.toggle("active", sec.id === `sec-${tab.dataset.tab}`);
+      });
+    }
+
+    // ---------- feito / correções / problemas ----------
+    document.getElementById("feito-grid").innerHTML = releases
+      .map((r) => `<article class="card"><span class="tag">${escapeHtml(r.v)}</span><ul>${r.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul></article>`)
+      .join("");
+
+    document.getElementById("correcoes-grid").innerHTML = fixes
+      .map((f) => `<article class="card"><span class="tag">${escapeHtml(f.v)}</span><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.text)}</p></article>`)
+      .join("");
+
+    document.getElementById("problemas-grid").innerHTML = issues
+      .map((i) => `<article class="card" data-status="${escapeHtml(i.status)}"><span class="status">${escapeHtml(i.status)}</span><h3>${escapeHtml(i.title)}</h3><p>${escapeHtml(i.text)}</p></article>`)
+      .join("");
+
+    // ---------- backlog de 1000 ideias ----------
+    const ideas = [];
+    for (let ai = 0; ai < areas.length; ai++) {
+      for (let si = 0; si < aspects.length; si++) {
+        ideas.push({
+          n: ideas.length + 1,
+          area: areas[ai],
+          aspect: aspects[si],
+          text: `${areas[ai]}: ${aspects[si]}`
+        });
+      }
+    }
+    document.getElementById("pill-ideas").textContent = String(ideas.length);
+
+    const list = document.getElementById("idea-list");
+    const frag = document.createDocumentFragment();
+    for (const idea of ideas) {
+      const row = document.createElement("article");
+      row.className = "idea";
+      row.dataset.n = idea.n;
+      row.dataset.area = idea.area;
+      row.dataset.text = idea.text.toLowerCase();
+      row.innerHTML = `<span class="num">#${String(idea.n).padStart(4, "0")}</span>
+        <span class="area">${escapeHtml(idea.area)}</span>
+        <span class="text">${escapeHtml(idea.text)}</span>
+        <button class="star" title="Marcar como favorito">★</button>`;
+      frag.appendChild(row);
+    }
+    list.appendChild(frag);
+
+    const areaFilter = document.getElementById("area-filter");
+    for (const area of areas) {
+      const opt = document.createElement("option");
+      opt.value = area;
+      opt.textContent = area;
+      areaFilter.appendChild(opt);
+    }
+
+    let favourites = new Set();
+    try {
+      favourites = new Set(JSON.parse(localStorage.getItem("adex-backlog-favs") || "[]"));
+    } catch (err) {
+      favourites = new Set();
+    }
+    const saveFavs = () => localStorage.setItem("adex-backlog-favs", JSON.stringify([...favourites]));
+    const rows = [...list.querySelectorAll(".idea")];
+    for (const row of rows) {
+      if (favourites.has(Number(row.dataset.n))) row.classList.add("fav");
+      row.querySelector(".star").addEventListener("click", () => {
+        const n = Number(row.dataset.n);
+        if (favourites.has(n)) favourites.delete(n);
+        else favourites.add(n);
+        row.classList.toggle("fav", favourites.has(n));
+        saveFavs();
+        applyFilters();
+      });
+    }
+
+    const search = document.getElementById("search");
+    const onlyFavs = document.getElementById("only-favs");
+    const count = document.getElementById("count");
+
+    function applyFilters() {
+      const q = search.value.trim().toLowerCase();
+      const area = areaFilter.value;
+      const favOnly = onlyFavs.checked;
+      let visible = 0;
+      for (const row of rows) {
+        const ok =
+          (!q || row.dataset.text.includes(q) || row.dataset.area.toLowerCase().includes(q)) &&
+          (!area || row.dataset.area === area) &&
+          (!favOnly || favourites.has(Number(row.dataset.n)));
+        row.style.display = ok ? "" : "none";
+        if (ok) visible += 1;
+      }
+      count.textContent = `${visible} de ${rows.length}`;
+    }
+
+    search.addEventListener("input", applyFilters);
+    areaFilter.addEventListener("change", applyFilters);
+    onlyFavs.addEventListener("change", applyFilters);
+
+    document.getElementById("today").textContent = new Date().toLocaleDateString("pt-BR");
+    applyFilters();
+  </script>
+</body>
+</html>
