@@ -23,6 +23,9 @@ contextBridge.exposeInMainWorld('anymousdex', {
     brightness: (action) => ipcRenderer.invoke('sys:brightness', action),
     wifiList: () => ipcRenderer.invoke('sys:wifi-list'),
     wifiConnect: (payload) => ipcRenderer.invoke('sys:wifi-connect', payload),
+    btList: () => ipcRenderer.invoke('sys:bt-list'),
+    btPower: (enabled) => ipcRenderer.invoke('sys:bt-power', enabled),
+    btAction: (payload) => ipcRenderer.invoke('sys:bt-action', payload),
   },
   system: {
     apps: () => ipcRenderer.invoke('sys:apps'),

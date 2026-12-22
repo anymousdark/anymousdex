@@ -4969,3 +4969,73 @@ body.no-transparency #task-view-overlay {
   padding: 0 8px;
   font-size: 10.5px;
 }
+
+/* flyout de rede + bluetooth */
+#network-flyout {
+  right: 0;
+  bottom: 40px;
+  width: 340px;
+  padding-bottom: 6px;
+}
+
+.nf-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.nf-tab {
+  flex: 1;
+  height: 34px;
+  color: #bbbbbb;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  border-bottom: 2px solid transparent;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.nf-tab:hover { background: rgba(255, 255, 255, 0.06); }
+.nf-tab.active { color: #ffffff; border-bottom-color: var(--accent-2); }
+
+.nf-panel.hidden { display: none; }
+
+.nf-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px 6px;
+  color: #dddddd;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.nf-row > span { flex: 1; }
+.nf-row .ic { width: 16px; height: 16px; }
+
+.nf-switch {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-fill);
+}
+
+.nf-refresh {
+  display: block;
+  margin: 4px 12px 8px auto;
+  font-size: 11px;
+}
+
+.bt-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  color: #dddddd;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.bt-item:hover { background: rgba(255, 255, 255, 0.08); }
+.bt-item.connected { color: var(--accent-2); }
+.bt-item .ic { width: 14px; height: 14px; flex: 0 0 auto; }
+.bt-list { max-height: 200px; overflow-y: auto; }

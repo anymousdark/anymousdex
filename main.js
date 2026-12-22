@@ -468,6 +468,39 @@ function registerWindowIpc() {
     return res.ok ? { ok: true } : { error: res.err || res.out || 'falha ao conectar' };
   });
 
+  ipcMain.handle('sys:bt-list', async () => {
+    const power = await runCmd('bluetoothctl', ['show']);
+    const enabled = /Powered:\s*yes/.test(power.out);
+    const devs = await runCmd('bluetoothctl', ['devices']);
+    const items = [];
+    for (const line of devs.out.split('\n')) {
+      const m = line.match(/^Device\s+(\S+)\s+(.*)$/);
+      if (!m) continue;
+      const info = await runCmd('bluetoothctl', ['info', m[1]]);
+      items.push({
+        address: m[1],
+        name: m[2],
+        connected: /Connected:\s*yes/.test(info.out),
+        paired: /Paired:\s*yes/.test(info.out),
+      });
+    }
+    items.sort((a, b) => Number(b.connected) - Number(a.connected) || a.name.localeCompare(b.name));
+    return { enabled, items };
+  });
+
+  ipcMain.handle('sys:bt-power', async (event, enabled) => {
+    await runCmd('bluetoothctl', ['power', enabled ? 'on' : 'off'], 8000);
+    const st = await runCmd('bluetoothctl', ['show']);
+    return { enabled: /Powered:\s*yes/.test(st.out) };
+  });
+
+  ipcMain.handle('sys:bt-action', async (event, { address, action } = {}) => {
+    if (!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(String(address))) return { error: 'endereço inválido' };
+    const cmd = action === 'disconnect' ? 'disconnect' : 'connect';
+    const res = await runCmd('bluetoothctl', [cmd, address], 15000);
+    return res.ok ? { ok: true } : { error: res.err || res.out || 'falha no Bluetooth' };
+  });
+
   ipcMain.handle('sys:wifi', async (event, enabled) => {
     await runCmd('nmcli', ['radio', 'wifi', enabled ? 'on' : 'off']);
     const radio = await runCmd('nmcli', ['radio', 'wifi']);

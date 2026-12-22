@@ -62,7 +62,10 @@ que funcionam de verdade.
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
 
 **Central de Ações, calendário e notificações**
-- Central de Ações com **lista de redes Wi-Fi reais** (SSID, sinal, conectar),
+- **Flyout de Rede e Bluetooth** (abas Wi-Fi/Bluetooth): lista de redes Wi-Fi reais
+  (SSID, sinal, conectar), dispositivos Bluetooth emparelhados (conectar/desconectar),
+  toggles de Wi-Fi e Bluetooth;
+- Central de Ações com
   **volume real do sistema** (slider + mudo, via PipeWire),
   **estado real do Wi-Fi** (liga/desliga e SSID conectado), Bluetooth, Modo avião,
   Ponto de acesso, Localização e Luz noturna; notificações com botão de limpar

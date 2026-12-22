@@ -10,6 +10,7 @@
 
   const PANELS = {
     actionCenter: { el: () => $("action-center"), btn: () => $("tray-bell") },
+    network: { el: () => $("network-flyout"), btn: () => $("tray-net") },
     calendar: { el: () => $("calendar-flyout"), btn: () => $("tray-clock") },
     tray: { el: () => $("tray-menu"), btn: () => $("tray-chevron") },
     power: { el: () => $("power-menu"), btn: null },
@@ -67,7 +68,14 @@
 
   function toggleActionCenter(force) {
     togglePanel("actionCenter", force);
-    if (!$("action-center").classList.contains("hidden")) loadWifiList();
+  }
+
+  function toggleNetwork(force) {
+    togglePanel("network", force);
+    if (!$("network-flyout").classList.contains("hidden")) {
+      loadWifiList();
+      loadBtList();
+    }
   }
 
   // ------------------------------------------------------------------ //
@@ -91,6 +99,45 @@
     renderWifiList(res.items || []);
   }
 
+  async function loadBtList() {
+    const box = $("bt-list");
+    if (!box || !window.anymousdex.hardware || !window.anymousdex.hardware.btList) return;
+    box.innerHTML = '<div class="wifi-empty">Procurando dispositivos…</div>';
+    let res = null;
+    try {
+      res = await window.anymousdex.hardware.btList();
+    } catch (err) {
+      res = { error: err.message };
+    }
+    if (!res || res.error) {
+      box.innerHTML = `<div class="wifi-empty">${escapeHtml((res && res.error) || "sem Bluetooth")}</div>`;
+      return;
+    }
+    const power = $("nf-bt");
+    if (power) power.checked = Boolean(res.enabled);
+    if (!res.items.length) {
+      box.innerHTML = '<div class="wifi-empty">Nenhum dispositivo emparelhado.</div>';
+      return;
+    }
+    box.innerHTML = "";
+    for (const dev of res.items) {
+      const row = document.createElement("div");
+      row.className = "bt-item" + (dev.connected ? " connected" : "");
+      row.innerHTML = `<svg class="ic"><use href="#icon-bluetooth"/></svg><span class="wifi-ssid">${escapeHtml(dev.name)}</span><span class="wifi-signal">${dev.connected ? "conectado" : ""}</span>`;
+      row.addEventListener("click", async () => {
+        const action = dev.connected ? "disconnect" : "connect";
+        const r = await window.anymousdex.hardware.btAction({ address: dev.address, action });
+        if (r && r.ok) {
+          notify({ title: "Bluetooth", body: `${dev.name}: ${action === "connect" ? "conectando…" : "desconectado"}`, icon: "icon-bluetooth" });
+          loadBtList();
+        } else {
+          notify({ title: "Bluetooth", body: (r && r.error) || "falha no Bluetooth", icon: "icon-bluetooth" });
+        }
+      });
+      box.appendChild(row);
+    }
+  }
+
   function connectWifi(ssid, password) {
     window.anymousdex.hardware.wifiConnect({ ssid, password }).then((res) => {
       if (res && res.ok) {
@@ -105,6 +152,8 @@
   function renderWifiList(items) {
     const box = $("wifi-list");
     if (!box) return;
+    const nfWifi = $("nf-wifi");
+    if (nfWifi) nfWifi.checked = Boolean(quick.wifi);
     if (!items.length) {
       box.innerHTML = '<div class="wifi-empty">Nenhuma rede encontrada.</div>';
       return;
@@ -718,13 +767,44 @@
   if (trayChevron) trayChevron.addEventListener("click", () => togglePanel("tray"));
 
   const trayNet = $("tray-net");
-  if (trayNet) trayNet.addEventListener("click", () => toggleActionCenter(true));
+  if (trayNet) trayNet.addEventListener("click", () => toggleNetwork(true));
 
   const trayVol = $("tray-vol");
   if (trayVol) trayVol.addEventListener("click", toggleMute);
 
   const wifiRefresh = $("wifi-refresh");
   if (wifiRefresh) wifiRefresh.addEventListener("click", loadWifiList);
+  const btRefresh = $("bt-refresh");
+  if (btRefresh) btRefresh.addEventListener("click", loadBtList);
+
+  for (const tab of document.querySelectorAll(".nf-tab")) {
+    tab.addEventListener("click", () => {
+      for (const t of document.querySelectorAll(".nf-tab")) t.classList.toggle("active", t === tab);
+      for (const panel of document.querySelectorAll(".nf-panel")) {
+        panel.classList.toggle("hidden", panel.dataset.nfPanel !== tab.dataset.nfTab);
+      }
+    });
+  }
+
+  const nfWifi = $("nf-wifi");
+  if (nfWifi) {
+    nfWifi.addEventListener("change", async () => {
+      if (window.anymousdex.hardware) {
+        await window.anymousdex.hardware.wifi(nfWifi.checked);
+        loadWifiList();
+      }
+    });
+  }
+  const nfBt = $("nf-bt");
+  if (nfBt) {
+    nfBt.addEventListener("change", async () => {
+      if (window.anymousdex.hardware) {
+        const res = await window.anymousdex.hardware.btPower(nfBt.checked);
+        nfBt.checked = Boolean(res && res.enabled);
+        loadBtList();
+      }
+    });
+  }
 
   const trayMenuIcons = document.querySelector(".tray-menu-icons");
   if (trayMenuIcons) {
@@ -733,7 +813,7 @@
       if (!btn) return;
       const action = btn.dataset.trayAction;
       if (action === "net") {
-        togglePanel("actionCenter", true);
+        toggleNetwork(true);
       } else if (action === "vol") {
         toggleMute();
       } else if (action === "security") {

@@ -1025,9 +1025,29 @@
       <div class="ac-quick-title">Ações rápidas</div>
       <div id="quick-actions" class="qa-grid"></div>
     </div>
-    <div class="ac-quick ac-net">
-      <div class="ac-quick-title">Redes Wi-Fi <button id="wifi-refresh" class="ac-link">Atualizar</button></div>
+
+  </aside>
+
+  <aside id="network-flyout" class="flyout-panel hidden" aria-label="Rede e Bluetooth">
+    <div class="nf-tabs">
+      <button class="nf-tab active" data-nf-tab="wifi">Wi-Fi</button>
+      <button class="nf-tab" data-nf-tab="bt">Bluetooth</button>
+    </div>
+    <div class="nf-panel" data-nf-panel="wifi">
+      <div class="nf-row">
+        <svg class="ic"><use href="#icon-wifi"/></svg><span>Wi-Fi</span>
+        <input type="checkbox" id="nf-wifi" class="nf-switch" />
+      </div>
       <div id="wifi-list" class="wifi-list"></div>
+      <button id="wifi-refresh" class="ac-link nf-refresh">Atualizar redes</button>
+    </div>
+    <div class="nf-panel hidden" data-nf-panel="bt">
+      <div class="nf-row">
+        <svg class="ic"><use href="#icon-bluetooth"/></svg><span>Bluetooth</span>
+        <input type="checkbox" id="nf-bt" class="nf-switch" />
+      </div>
+      <div id="bt-list" class="bt-list"></div>
+      <button id="bt-refresh" class="ac-link nf-refresh">Atualizar dispositivos</button>
     </div>
   </aside>
 
