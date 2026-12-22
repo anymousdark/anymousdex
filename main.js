@@ -313,6 +313,12 @@ function registerWindowIpc() {
   ipcMain.handle('sys:volume', async (event, { action, value } = {}) => {
     if (action === 'mute') {
       await runCmd('wpctl', ['set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle']);
+    } else if (action === 'up' || action === 'down') {
+      const cur = await runCmd('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@']);
+      const m = cur.out.match(/Volume:\s*([\d.]+)/);
+      const base = m ? parseFloat(m[1]) : 0.5;
+      const v = Math.max(0, Math.min(1, base + (action === 'up' ? 0.05 : -0.05)));
+      await runCmd('wpctl', ['set-volume', '@DEFAULT_AUDIO_SINK@', v.toFixed(2)]);
     } else if (action === 'set' && Number.isFinite(Number(value))) {
       const v = Math.max(0, Math.min(1, Number(value)));
       await runCmd('wpctl', ['set-volume', '@DEFAULT_AUDIO_SINK@', v.toFixed(2)]);
@@ -394,6 +400,34 @@ function registerWindowIpc() {
     if (answer.response !== 1) return { canceled: true };
     const res = await runCmd('systemctl', [action]);
     return res.ok ? { ok: true } : { error: res.err || 'sem permissão para a ação' };
+  });
+
+  ipcMain.handle('sys:brightness', async (event, action) => {
+    let base = null;
+    try {
+      for (const name of fs.readdirSync('/sys/class/backlight')) {
+        const candidate = path.join('/sys/class/backlight', name);
+        if (fs.existsSync(path.join(candidate, 'brightness'))) {
+          base = candidate;
+          break;
+        }
+      }
+    } catch (err) {
+      base = null;
+    }
+    if (!base) return { error: 'sem controle de brilho neste sistema' };
+    try {
+      const max = parseInt(fs.readFileSync(path.join(base, 'max_brightness'), 'utf8'), 10) || 100;
+      const cur = parseInt(fs.readFileSync(path.join(base, 'brightness'), 'utf8'), 10) || 0;
+      const step = Math.max(1, Math.round(max * 0.05));
+      let next = cur;
+      if (action === 'up') next = Math.min(max, cur + step);
+      else if (action === 'down') next = Math.max(1, cur - step);
+      fs.writeFileSync(path.join(base, 'brightness'), String(next));
+      return { percent: Math.round((next / max) * 100), raw: next, max };
+    } catch (err) {
+      return { error: err.message };
+    }
   });
 
   ipcMain.handle('sys:wifi', async (event, enabled) => {

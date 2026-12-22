@@ -64,6 +64,10 @@ DESKTOP
 
 cp "$APP_DIR/assets/anymousdex.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/$NAME.svg"
 
+# --- documentação ---
+mkdir -p "$PKG/usr/share/doc/$NAME"
+cp "$APP_DIR/README.md" "$PKG/usr/share/doc/$NAME/README.md"
+
 
 # --- sessão de interface (login em tela cheia) ---
 install -m 755 "$APP_DIR/scripts/anymousdex-session.sh" "$PKG/usr/bin/anymousdex-session"
@@ -81,8 +85,8 @@ Priority: optional
 Architecture: $ARCH
 Maintainer: anymousdark <anymousdark@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
-Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils
-Recommends: openbox | x-window-manager, cage
+Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils, cage | openbox
+Recommends: network-manager, pipewire, wireplumber, upower, xdg-desktop-portal-gtk, openbox
 Description: AnymousDEX - ambiente de trabalho estilo Windows 10
  Terminal, navegador, editor de texto, explorador de arquivos,
  monitor de sistema, widgets, calculadora, calendário e notas
