@@ -304,6 +304,20 @@
     else setActive(activeTab());
   }
 
+  // Fechar o app encerra as abas e as webviews (nova janela limpa ao reabrir).
+  function reset() {
+    for (const tab of tabs) {
+      if (tab.view) tab.view.remove();
+    }
+    tabs = [];
+    tabSeq = 0;
+    activeId = 0;
+    closedTabs.length = 0;
+    urlInput.value = "";
+    renderTabs();
+    updateToolbar();
+  }
+
   urlInput.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter") {
       navigate(urlInput.value);
@@ -401,5 +415,5 @@
 
   renderBookmarks();
   renderTabs();
-  window.AdexBrowser = { navigate, onShow };
+  window.AdexBrowser = { navigate, onShow, reset };
 })();

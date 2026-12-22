@@ -187,8 +187,21 @@
     }
   });
 
+  // Fechar o app encerra as sessões do terminal (como fechar o Windows Terminal).
+  function closeAll() {
+    for (const tab of tabs.slice()) {
+      if (tab.sessionId) window.anymousdex.pty.kill(tab.sessionId);
+      tab.term.dispose();
+      tab.el.remove();
+      if (tab.tabEl) tab.tabEl.remove();
+    }
+    tabs.length = 0;
+    activeTab = null;
+  }
+
   window.AdexTerm = {
     newTab,
+    closeAll,
     openSearch,
     closeTab,
     setActive,

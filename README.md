@@ -115,6 +115,8 @@ que funcionam de verdade.
   tamanho mínimo respeitado e geometria salva
 - Encaixe nas bordas, maximizar no topo (ou duplo clique), restaurar,
   `Alt+Tab` (com ícones), `Alt+F4`, `F11` tela cheia
+- Fechar um app encerra o estado/processos dele: o navegador fecha as abas/webviews
+  e o terminal encerra as sessões; ao reabrir vem uma janela limpa
 
 ## Rodar
 

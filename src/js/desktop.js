@@ -128,7 +128,10 @@
 
   function afterShow(app) {
     requestAnimationFrame(() => {
-      if (app === "terminal" && window.AdexTerm) window.AdexTerm.refitActive();
+      if (app === "terminal" && window.AdexTerm) {
+        if (!window.AdexTerm.tabs.length) window.AdexTerm.newTab();
+        window.AdexTerm.refitActive();
+      }
       if (app === "editor" && window.AdexEditor) window.AdexEditor.refresh();
       if (app === "files" && window.AdexFiles && window.AdexFiles.onShow) window.AdexFiles.onShow();
       if (app === "paint" && window.AdexPaint) window.AdexPaint.refresh();
@@ -146,6 +149,9 @@
     syncMaxButton(w);
     if (activeApp === app) activeApp = null;
     updateTaskbar();
+    // Fechar o app encerra o estado/processos dele (reabre limpo).
+    if (app === "browser" && window.AdexBrowser && window.AdexBrowser.reset) window.AdexBrowser.reset();
+    if (app === "terminal" && window.AdexTerm && window.AdexTerm.closeAll) window.AdexTerm.closeAll();
   }
 
   function minimizeApp(app) {
