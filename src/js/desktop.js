@@ -845,29 +845,74 @@
     localStorage.setItem(TILE_ORDER_KEY, JSON.stringify([...tilesGrid.querySelectorAll(".tile")].map(tileKey)));
   const saveHiddenTiles = (list) => localStorage.setItem(TILE_HIDDEN_KEY, JSON.stringify(list));
 
+  const TILE_FREE_KEY = "anymousdex-tile-free";
+  const readFree = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(TILE_FREE_KEY) || "{}");
+      return value && typeof value === "object" ? value : {};
+    } catch (err) {
+      return {};
+    }
+  };
+  const saveFree = (value) => localStorage.setItem(TILE_FREE_KEY, JSON.stringify(value));
+
   function setupTile(tile) {
-    tile.draggable = true;
-    tile.addEventListener("dragstart", (ev) => {
-      ev.dataTransfer.effectAllowed = "move";
-      ev.dataTransfer.setData("text/plain", tileKey(tile));
-      tile.classList.add("dragging");
+    tile.draggable = false;
+    let drag = null;
+    tile.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      drag = { x0: ev.clientX, y0: ev.clientY, moved: false, ox: 0, oy: 0 };
+      try {
+        tile.setPointerCapture(ev.pointerId);
+      } catch (err) {
+        /* ignora */
+      }
     });
-    tile.addEventListener("dragend", () => {
+    tile.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      const dx = ev.clientX - drag.x0;
+      const dy = ev.clientY - drag.y0;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        const gridRect = tilesGrid.getBoundingClientRect();
+        const rect = tile.getBoundingClientRect();
+        drag.ox = rect.left - gridRect.left;
+        drag.oy = rect.top - gridRect.top;
+        tile.classList.add("free", "dragging");
+        tile.style.left = `${drag.ox}px`;
+        tile.style.top = `${drag.oy}px`;
+      }
+      const gridRect = tilesGrid.getBoundingClientRect();
+      const x = Math.max(0, Math.min(gridRect.width - tile.offsetWidth, drag.ox + dx));
+      const y = Math.max(0, Math.min(gridRect.height - tile.offsetHeight, drag.oy + dy));
+      tile.style.left = `${x}px`;
+      tile.style.top = `${y}px`;
+      ev.preventDefault();
+    });
+    const end = () => {
+      if (drag && drag.moved) {
+        const free = readFree();
+        free[tileKey(tile)] = { x: parseInt(tile.style.left, 10) || 0, y: parseInt(tile.style.top, 10) || 0 };
+        saveFree(free);
+        tile.dataset.suppress = "1";
+        setTimeout(() => delete tile.dataset.suppress, 250);
+      }
       tile.classList.remove("dragging");
-      saveTileOrder();
-    });
-    tile.addEventListener("dragover", (ev) => {
-      ev.preventDefault();
-      const dragged = tilesGrid.querySelector(".tile.dragging");
-      if (!dragged || dragged === tile) return;
-      const rect = tile.getBoundingClientRect();
-      const before = ev.clientX - rect.left < rect.width / 2;
-      tilesGrid.insertBefore(dragged, before ? tile : tile.nextSibling);
-    });
-    tile.addEventListener("drop", (ev) => {
-      ev.preventDefault();
-      saveTileOrder();
-    });
+      drag = null;
+    };
+    tile.addEventListener("pointerup", end);
+    tile.addEventListener("pointercancel", end);
+    tile.addEventListener(
+      "click",
+      (ev) => {
+        if (tile.dataset.suppress) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+      },
+      true
+    );
     tile.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -883,8 +928,26 @@
         label: "Mover para o início",
         icon: "icon-tasks",
         run: () => {
+          const free = readFree();
+          delete free[key];
+          saveFree(free);
+          tile.classList.remove("free");
+          tile.style.left = "";
+          tile.style.top = "";
           tilesGrid.insertBefore(tile, tilesGrid.firstChild);
           saveTileOrder();
+        },
+      },
+      {
+        label: "Restaurar posição",
+        icon: "icon-ui-refresh",
+        run: () => {
+          const free = readFree();
+          delete free[key];
+          saveFree(free);
+          tile.classList.remove("free");
+          tile.style.left = "";
+          tile.style.top = "";
         },
       },
       {
@@ -941,8 +1004,15 @@
       for (const tile of tiles) tilesGrid.appendChild(tile);
     }
     const hidden = readList(TILE_HIDDEN_KEY);
+    const free = readFree();
     for (const tile of tilesGrid.querySelectorAll(".tile")) {
       tile.classList.toggle("hidden", hidden.includes(tileKey(tile)));
+      const pos = free[tileKey(tile)];
+      if (pos) {
+        tile.classList.add("free");
+        tile.style.left = `${pos.x}px`;
+        tile.style.top = `${pos.y}px`;
+      }
       setupTile(tile);
     }
   }

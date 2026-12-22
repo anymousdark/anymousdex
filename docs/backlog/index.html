@@ -393,20 +393,20 @@
       <h1>Catálogo <span>AnymousDEX</span></h1>
       <p class="lead">
         O que já foi feito, o que foi corrigido, o que ainda limita a interface e uma matriz de
-        <b>1000 ideias</b> para triagem (25 áreas × 40 tipos de melhoria). As ideias são um backlog,
+        <b>1400 ideias</b> para triagem (28 áreas × 50 tipos de melhoria). As ideias são um backlog,
         não promessas: cada bloco só entra quando é implementado e testado.
       </p>
       <div class="hero-stats">
         <span class="pill"><b id="pill-ideas">1000</b> ideias no backlog</span>
-        <span class="pill"><b>25</b> áreas</span>
-        <span class="pill"><b>40</b> tipos de melhoria</span>
+        <span class="pill"><b>28</b> áreas</span>
+        <span class="pill"><b>50</b> tipos de melhoria</span>
         <span class="pill"><b>12</b> apps próprios</span>
         <span class="pill"><b>6</b> temas de correção</span>
       </div>
     </section>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="backlog">Backlog <small>1000</small></button>
+      <button class="tab active" data-tab="backlog">Backlog <small>1400</small></button>
       <button class="tab" data-tab="feito">Feito</button>
       <button class="tab" data-tab="correcoes">Correções</button>
       <button class="tab" data-tab="problemas">Problemas conhecidos</button>
@@ -414,10 +414,10 @@
 
     <section class="section active" id="sec-backlog">
       <div class="toolbar">
-        <input class="search" id="search" type="search" placeholder="Pesquisar nas 1000 ideias (área, tipo…)" autocomplete="off" />
+        <input class="search" id="search" type="search" placeholder="Pesquisar nas 1400 ideias (área, tipo…)" autocomplete="off" />
         <select class="filter" id="area-filter"><option value="">Todas as áreas</option></select>
         <label><input type="checkbox" id="only-favs" /> só favoritos</label>
-        <span class="counter" id="count">1000 de 1000</span>
+        <span class="counter" id="count">1400 de 1400</span>
       </div>
       <div class="idea-list" id="idea-list"></div>
       <p class="note">
@@ -452,7 +452,8 @@
       "Paint", "Calculadora", "Calendário", "Notas", "Visualizador de imagens",
       "Monitor do Sistema", "Cronômetro", "Tarefas", "Configurações",
       "Tela de bloqueio e usuários", "Temas, aparência e animações",
-      "Acessibilidade e idiomas", "Integração com o Linux"
+      "Acessibilidade e idiomas", "Integração com o Linux",
+      "Segurança e permissões", "Instalação e atualização", "Desenvolvimento e extensões"
     ];
 
     const aspects = [
@@ -464,7 +465,10 @@
       "layout responsivo", "acessibilidade", "tradução", "teste automatizado",
       "documentação", "desempenho", "consumo de memória", "segurança", "privacidade",
       "log e diagnóstico", "permissões", "instalação", "atualização automática",
-      "suporte a multi-monitor", "escala e HiDPI", "modo kiosk", "plugin/API", "linha de comando"
+      "suporte a multi-monitor", "escala e HiDPI", "modo kiosk", "plugin/API", "linha de comando",
+      "modo escuro automático", "modo claro automático", "gestos de trackpad", "suporte a toque",
+      "notificações nativas", "integração com DBus", "execução em segundo plano",
+      "inicialização rápida", "cache inteligente", "telemetria local"
     ];
 
     const releases = [

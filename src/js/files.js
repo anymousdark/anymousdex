@@ -87,6 +87,7 @@
   let selection = new Set();
   let anchor = null;
   let clipboard = null; // { mode: "copy" | "cut", dir, names }
+  let rubber = null;
   let sort = { key: "name", dir: 1 };
   let showHidden = false;
   let filterText = "";
@@ -990,7 +991,7 @@
 
   document.addEventListener("pointerdown", (ev) => {
     if (!menuEl.classList.contains("hidden") && !menuEl.contains(ev.target)) hideMenu();
-    if (win && !win.hidden && !ev.target.closest(".exp-row") && !ev.target.closest("#exp-menu") && !ev.target.closest(".exp-toolbar") && ev.target.closest(".exp-list-wrap")) {
+    if (win && !win.hidden && !rubber && !ev.target.closest(".exp-row") && !ev.target.closest("#exp-menu") && !ev.target.closest(".exp-toolbar") && ev.target.closest(".exp-list-wrap")) {
       if (selection.size) {
         selected = null;
         anchor = null;
@@ -1003,6 +1004,69 @@
   });
 
   listWrap.addEventListener("scroll", hideMenu, { passive: true });
+
+  // seleção múltipla arrastando o mouse na área vazia
+  rowsEl.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || ev.target.closest(".exp-row")) return;
+    rubber = {
+      x0: ev.clientX,
+      y0: ev.clientY,
+      base: ev.ctrlKey || ev.metaKey ? new Set(selection) : new Set(),
+      el: null,
+    };
+    try {
+      rowsEl.setPointerCapture(ev.pointerId);
+    } catch (err) {
+      /* ignora */
+    }
+    ev.preventDefault();
+  });
+
+  rowsEl.addEventListener("pointermove", (ev) => {
+    if (!rubber) return;
+    const dx = ev.clientX - rubber.x0;
+    const dy = ev.clientY - rubber.y0;
+    if (!rubber.el && Math.hypot(dx, dy) < 4) return;
+    if (!rubber.el) {
+      rubber.el = document.createElement("div");
+      rubber.el.className = "exp-rubber";
+      listWrap.appendChild(rubber.el);
+    }
+    const wrapRect = listWrap.getBoundingClientRect();
+    const left = Math.min(rubber.x0, ev.clientX);
+    const top = Math.min(rubber.y0, ev.clientY);
+    const width = Math.abs(dx);
+    const height = Math.abs(dy);
+    Object.assign(rubber.el.style, {
+      left: `${left - wrapRect.left}px`,
+      top: `${top - wrapRect.top}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+    const next = new Set(rubber.base);
+    for (const row of rowsEl.querySelectorAll(".exp-row")) {
+      const r = row.getBoundingClientRect();
+      if (r.left < left + width && r.right > left && r.top < top + height && r.bottom > top) {
+        next.add(row.dataset.name);
+      }
+    }
+    selection = next;
+    selected = next.size ? [...next][next.size - 1] : null;
+    for (const row of rowsEl.querySelectorAll(".exp-row")) {
+      row.classList.toggle("selected", next.has(row.dataset.name));
+    }
+    updateNavButtons();
+    updateStatusCount();
+  });
+
+  const endRubber = () => {
+    if (!rubber) return;
+    if (rubber.el) rubber.el.remove();
+    rubber = null;
+    anchor = selected;
+  };
+  rowsEl.addEventListener("pointerup", endRubber);
+  rowsEl.addEventListener("pointercancel", endRubber);
 
   document.addEventListener("keydown", (ev) => {
     if (!win || win.hidden || win.classList.contains("minimized") || !win.classList.contains("focused")) return;

@@ -5241,3 +5241,33 @@ body.no-transparency #task-view-overlay {
   gap: 8px;
   margin-top: 14px;
 }
+
+/* caixa de seleção do Explorador */
+.exp-list-wrap {
+  position: relative;
+}
+
+.exp-rubber {
+  position: absolute;
+  z-index: 20;
+  border: 1px solid var(--accent-2);
+  background: rgba(0, 120, 212, 0.18);
+  pointer-events: none;
+}
+
+/* mosaico livre do menu iniciar */
+.tiles-grid {
+  position: relative;
+  min-height: 460px;
+}
+
+.tile.free {
+  position: absolute;
+  z-index: 2;
+}
+
+.tile.dragging {
+  z-index: 6;
+  opacity: 0.9;
+  cursor: grabbing;
+}
