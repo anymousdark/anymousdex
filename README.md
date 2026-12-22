@@ -73,6 +73,7 @@ que funcionam de verdade.
 - **Multi-seleção** (Ctrl+clique, Shift+clique, Ctrl+A) e **área de transferência** (Ctrl+C, Ctrl+X, Ctrl+V)
 - **Abrir terminal aqui** (no menu de contexto, já no diretório atual)
 - Nova pasta, **novo arquivo**, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
+- **Lixeira** com restaurar itens e esvaziar (confirmação antes de apagar de vez)
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 
 **Terminal**

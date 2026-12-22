@@ -745,6 +745,84 @@ function registerFilesIpc() {
     }
   });
 
+  function trashRoots() {
+    const roots = [];
+    if (process.env.XDG_DATA_HOME) roots.push(path.join(process.env.XDG_DATA_HOME, 'Trash'));
+    roots.push(path.join(os.homedir(), '.local/share/Trash'));
+    return [...new Set(roots)];
+  }
+
+  ipcMain.handle('fs:trash-restore', async (event, target) => {
+    if (typeof target !== 'string' || !target) return { error: 'caminho inválido' };
+    const resolved = path.resolve(target);
+    const root = trashRoots().find((r) => resolved.startsWith(path.join(r, 'files') + path.sep));
+    if (!root) return { error: 'o item não está na Lixeira' };
+    const infoFile = path.join(root, 'info', `${path.basename(resolved)}.trashinfo`);
+    let original = null;
+    try {
+      const info = fs.readFileSync(infoFile, 'utf8');
+      const m = info.match(/^Path=(.*)$/m);
+      if (m) original = decodeURIComponent(m[1].trim());
+    } catch (err) {
+      /* sem metadados */
+    }
+    if (!original) return { error: 'metadados da Lixeira não encontrados' };
+    if (!path.isAbsolute(original)) original = path.join(os.homedir(), original);
+    try {
+      let dest = original;
+      if (fs.existsSync(dest)) {
+        const ext = path.extname(dest);
+        const base = path.basename(dest, ext);
+        let n = 2;
+        while (fs.existsSync(dest)) dest = path.join(path.dirname(original), `${base} (${n++})${ext}`);
+      }
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.renameSync(resolved, dest);
+      try {
+        fs.unlinkSync(infoFile);
+      } catch (err) {
+        /* ignora */
+      }
+      return { ok: true, path: dest };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle('fs:trash-empty', async () => {
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      buttons: ['Cancelar', 'Esvaziar'],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Lixeira',
+      message: 'Esvaziar a Lixeira?',
+      detail: 'Os itens serão apagados permanentemente.',
+    });
+    if (answer.response !== 1) return { canceled: true };
+    let removed = 0;
+    for (const root of trashRoots()) {
+      for (const sub of ['files', 'info']) {
+        const dir = path.join(root, sub);
+        let items = [];
+        try {
+          items = fs.readdirSync(dir);
+        } catch (err) {
+          continue;
+        }
+        for (const item of items) {
+          try {
+            fs.rmSync(path.join(dir, item), { recursive: true, force: true });
+            removed += 1;
+          } catch (err) {
+            /* ignora item com erro */
+          }
+        }
+      }
+    }
+    return { ok: true, removed };
+  });
+
   ipcMain.handle('fs:read', (event, filePath) => {
     if (typeof filePath !== 'string' || !filePath) return { error: 'caminho inválido' };
     try {

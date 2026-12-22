@@ -24,6 +24,8 @@
   const btnNewFile = $("exp-new-file");
   const btnRename = $("exp-rename");
   const btnDelete = $("exp-delete");
+  const btnRestore = $("exp-restore");
+  const btnEmptyTrash = $("exp-empty-trash");
 
   const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "avif"]);
   const AUDIO_EXT = new Set(["mp3", "wav", "ogg", "flac", "m4a", "opus", "aac"]);
@@ -234,12 +236,26 @@
   // Listagem
   // ------------------------------------------------------------------ //
 
+  function inTrash() {
+    if (!currentDir) return false;
+    return places.some((p) => p.id === "trash" && currentDir.startsWith(p.path));
+  }
+
   function updateNavButtons() {
+    const trash = inTrash();
     btnBack.disabled = histIdx <= 0;
     btnFwd.disabled = histIdx >= history.length - 1;
     btnUp.disabled = !currentDir || isRoot(currentDir);
     btnRename.disabled = selection.size !== 1;
-    btnDelete.disabled = selection.size === 0;
+    btnDelete.disabled = selection.size === 0 || trash;
+    if (btnRestore) {
+      btnRestore.style.display = trash ? "" : "none";
+      btnRestore.disabled = selection.size === 0;
+    }
+    if (btnEmptyTrash) {
+      btnEmptyTrash.style.display = trash ? "" : "none";
+      btnEmptyTrash.disabled = !trash;
+    }
   }
 
   function updateSortHeaders() {
@@ -355,7 +371,9 @@
               } }]
             : []),
           { label: "Renomear", run: () => startRename(selected) },
-          { label: "Excluir", danger: true, run: trashSelected },
+          ...(inTrash()
+            ? [{ label: "Restaurar", run: restoreSelected }]
+            : [{ label: "Excluir", danger: true, run: trashSelected }]),
         ]);
       });
       frag.appendChild(tr);
@@ -662,6 +680,43 @@
     }
   }
 
+  async function restoreSelected() {
+    const names = [...selection];
+    if (!names.length || !currentDir) return;
+    let ok = 0;
+    let failed = 0;
+    for (const name of names) {
+      const res = await window.anymousdex.files.restore(joinPath(currentDir, name));
+      if (res && res.ok) ok += 1;
+      else failed += 1;
+    }
+    selected = null;
+    anchor = null;
+    selection.clear();
+    await reload();
+    const msg = ok
+      ? `${ok} ${ok === 1 ? "item restaurado" : "itens restaurados"}${failed ? ` (${failed} falharam)` : ""}`
+      : "não foi possível restaurar";
+    setStatus(msg);
+    if (ok && window.AdexFlyouts && window.AdexFlyouts.notify) {
+      window.AdexFlyouts.notify({ title: "Lixeira", body: msg + ".", icon: "icon-trash" });
+    }
+  }
+
+  async function emptyTrash() {
+    const res = await window.anymousdex.files.emptyTrash();
+    if (!res || !res.ok) return;
+    selected = null;
+    anchor = null;
+    selection.clear();
+    await reload();
+    const msg = `Lixeira esvaziada (${res.removed} ${res.removed === 1 ? "item" : "itens"})`;
+    setStatus(msg);
+    if (window.AdexFlyouts && window.AdexFlyouts.notify) {
+      window.AdexFlyouts.notify({ title: "Lixeira", body: msg + ".", icon: "icon-trash" });
+    }
+  }
+
   function startRename(name) {
     const row = rowsEl.querySelector(`.exp-row[data-name="${CSS.escape(name)}"]`);
     if (!row) return;
@@ -762,6 +817,8 @@
   if (btnNewFile) btnNewFile.addEventListener("click", createFile);
   btnRename.addEventListener("click", () => selected && startRename(selected));
   btnDelete.addEventListener("click", trashSelected);
+  if (btnRestore) btnRestore.addEventListener("click", restoreSelected);
+  if (btnEmptyTrash) btnEmptyTrash.addEventListener("click", emptyTrash);
 
   pathInput.addEventListener("keydown", (ev) => {
     ev.stopPropagation();
@@ -890,7 +947,7 @@
       if (selected) startRename(selected);
     } else if (ev.key === "Delete") {
       ev.preventDefault();
-      trashSelected();
+      if (!inTrash()) trashSelected();
     } else if (ev.key === "Enter") {
       ev.preventDefault();
       openSelected();

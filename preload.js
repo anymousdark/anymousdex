@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('anymousdex', {
     mkdir: (dir, name) => ipcRenderer.invoke('fs:mkdir', dir, name),
     rename: (oldPath, newName) => ipcRenderer.invoke('fs:rename', oldPath, newName),
     trash: (target) => ipcRenderer.invoke('fs:trash', target),
+    restore: (target) => ipcRenderer.invoke('fs:trash-restore', target),
+    emptyTrash: () => ipcRenderer.invoke('fs:trash-empty'),
     read: (path) => ipcRenderer.invoke('fs:read', path),
     write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
     copy: (from, to) => ipcRenderer.invoke('fs:copy', { from, to }),
