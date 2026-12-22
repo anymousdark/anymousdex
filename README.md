@@ -26,7 +26,7 @@ que funcionam de verdade.
 - Cantos retos, azul de destaque `#0078d4` (cor de destaque personalizável nas Configurações), papel de parede Hero do Windows 10
 - **Efeitos acrílicos (blur)** na barra de tarefas, menu iniciar, flyouts e menus, com opção de desligar
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
-- **App de Configurações** com seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
+- **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
 - A janela se ajusta à tela (nunca fica maior que o monitor)
 - **Captura de tela** (`PrintScreen` ou `Super+Shift+S`) salva em `~/Imagens`

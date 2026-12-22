@@ -87,7 +87,7 @@
   // Configurações
   // ------------------------------------------------------------------ //
 
-  const overlay = $("settings-overlay");
+  const settingsWin = document.querySelector('.win[data-app="settings"]');
   const termFont = $("set-term-font");
   const termFontVal = $("set-term-font-val");
   const cursorBlink = $("set-cursor-blink");
@@ -123,12 +123,12 @@
 
   function openSettings() {
     syncSettingsInputs();
-    overlay.classList.remove("hidden");
+    if (window.AdexDesktop) window.AdexDesktop.openApp("settings");
     refreshSettingsHardware();
   }
 
   function closeSettings() {
-    overlay.classList.add("hidden");
+    if (window.AdexDesktop) window.AdexDesktop.closeApp("settings");
   }
 
   function syncSettingsInputs() {
@@ -176,7 +176,7 @@
   let settingsVolumeTimer = null;
 
   async function refreshSettingsHardware() {
-    if (overlay.classList.contains("hidden")) return;
+    if (!settingsWin || settingsWin.hidden) return;
     if (window.anymousdex.hardware) {
       try {
         const hw = await window.anymousdex.hardware.status();
@@ -248,11 +248,6 @@
       .catch(() => {});
   }
   setInterval(refreshSettingsHardware, 5000);
-
-  $("settings-close").addEventListener("click", closeSettings);
-  overlay.addEventListener("click", (ev) => {
-    if (ev.target === overlay) closeSettings();
-  });
 
   termFont.addEventListener("input", () => {
     termFontVal.textContent = `${termFont.value}px`;
@@ -435,7 +430,7 @@
       return;
     }
 
-    if (ev.key === "Escape" && !overlay.classList.contains("hidden")) {
+    if (ev.key === "Escape" && settingsWin && !settingsWin.hidden) {
       closeSettings();
       return;
     }

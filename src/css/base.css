@@ -4725,3 +4725,31 @@ body.no-transparency .bw-tabs {
 body.no-transparency #task-view-overlay {
   backdrop-filter: none;
 }
+
+/* Configurações como janela/app independente */
+.win[data-app="settings"] .win-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.win[data-app="settings"] .settings-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.win[data-app="settings"] .settings-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 22px 18px;
+  overflow-y: auto;
+}
+
+.win[data-app="settings"] .win-body > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  flex: 0 0 auto;
+}
