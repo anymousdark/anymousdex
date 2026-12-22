@@ -99,6 +99,11 @@
   const reduceMotionChk = $("set-reduce-motion");
   const clockSecondsChk = $("set-clock-seconds");
   const autoLockSelect = $("set-auto-lock");
+  const transparencyChk = $("set-transparency");
+
+  function applyTransparency(on) {
+    document.body.classList.toggle("no-transparency", !on);
+  }
 
   function applyReduceMotion(on) {
     document.body.classList.toggle("reduce-motion", Boolean(on));
@@ -139,6 +144,7 @@
     if (reduceMotionChk) reduceMotionChk.checked = Boolean(S.get("reduceMotion"));
     if (clockSecondsChk) clockSecondsChk.checked = Boolean(S.get("clockSeconds"));
     if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
+    if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
     if (accentInput) {
       accentInput.value =
         S.get("accentColor") ||
@@ -281,6 +287,13 @@
       AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0)
     );
   }
+  if (transparencyChk) {
+    transparencyChk.addEventListener("change", () => {
+      AdexSettings.set("transparency", transparencyChk.checked);
+      applyTransparency(transparencyChk.checked);
+    });
+  }
+  applyTransparency(AdexSettings.get("transparency") !== false);
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
   if (accentInput) {
     accentInput.addEventListener("input", () => {

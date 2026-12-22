@@ -125,7 +125,12 @@ function createWindow() {
   if (SHELL_MODE) mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWindow.once('ready-to-show', () => {
-    if (SHELL_MODE) mainWindow.setBounds(bounds);
+    if (SHELL_MODE) {
+      mainWindow.setBounds(bounds);
+      // Garante que a interface cubra o monitor mesmo que o compositor
+      // ignore o tamanho pedido (ex.: cage/Wayland).
+      mainWindow.setFullScreen(true);
+    }
     mainWindow.show();
   });
 

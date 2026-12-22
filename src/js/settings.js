@@ -14,6 +14,7 @@ window.AdexSettings = (() => {
     reduceMotion: false,
     clockSeconds: false,
     autoLockMinutes: 0,
+    transparency: true,
   };
 
   const KEY = "anymousdex-settings";

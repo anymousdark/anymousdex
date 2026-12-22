@@ -15,16 +15,16 @@
   const APPS = {
     terminal: { title: "Terminal", icon: "icon-terminal", w: 950, h: 600 },
     browser: { title: "Navegador", icon: "icon-browser", w: 920, h: 620 },
-    editor: { title: "Editor", icon: "icon-editor", w: 800, h: 560 },
-    monitor: { title: "Monitor do Sistema", icon: "icon-monitor", w: 420, h: 700 },
-    files: { title: "Explorador de Arquivos", icon: "icon-files", w: 900, h: 560 },
-    calc: { title: "Calculadora", icon: "icon-calc", w: 320, h: 440 },
-    calendar: { title: "Calendário", icon: "icon-calendar", w: 360, h: 430 },
-    notes: { title: "Notas", icon: "icon-notes", w: 480, h: 420 },
-    images: { title: "Imagens", icon: "icon-images", w: 720, h: 540 },
+    editor: { title: "Editor", icon: "icon-editor", w: 720, h: 480 },
+    monitor: { title: "Monitor do Sistema", icon: "icon-monitor", w: 620, h: 520 },
+    files: { title: "Explorador de Arquivos", icon: "icon-files", w: 1024, h: 620 },
+    calc: { title: "Calculadora", icon: "icon-calc", w: 340, h: 520 },
+    calendar: { title: "Calendário", icon: "icon-calendar", w: 400, h: 500 },
+    notes: { title: "Notas", icon: "icon-notes", w: 520, h: 460 },
+    images: { title: "Imagens", icon: "icon-images", w: 900, h: 620 },
     paint: { title: "Paint", icon: "icon-editor", w: 920, h: 620 },
-    timer: { title: "Cronômetro", icon: "icon-timer", w: 430, h: 430 },
-    todo: { title: "Tarefas", icon: "icon-todo", w: 480, h: 500 },
+    timer: { title: "Cronômetro", icon: "icon-timer", w: 430, h: 460 },
+    todo: { title: "Tarefas", icon: "icon-todo", w: 500, h: 560 },
   };
 
   const MIN_W = 340;
