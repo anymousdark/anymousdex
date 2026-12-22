@@ -62,7 +62,8 @@ que funcionam de verdade.
 - `Ctrl+K` foca a busca · tecla `Super` abre o menu iniciar
 
 **Central de Ações, calendário e notificações**
-- Central de Ações com **volume real do sistema** (slider + mudo, via PipeWire),
+- Central de Ações com **lista de redes Wi-Fi reais** (SSID, sinal, conectar),
+  **volume real do sistema** (slider + mudo, via PipeWire),
   **estado real do Wi-Fi** (liga/desliga e SSID conectado), Bluetooth, Modo avião,
   Ponto de acesso, Localização e Luz noturna; notificações com botão de limpar
   tudo e contador (badge) no sino

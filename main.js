@@ -162,9 +162,9 @@ function createWindow() {
   });
 }
 
-function runCmd(cmd, args) {
+function runCmd(cmd, args, timeout = 2500) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: 2500 }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout }, (err, stdout, stderr) => {
       resolve({
         ok: !err,
         out: String(stdout || '').trim(),
@@ -428,6 +428,44 @@ function registerWindowIpc() {
     } catch (err) {
       return { error: err.message };
     }
+  });
+
+  ipcMain.handle('sys:wifi-list', async () => {
+    const res = await runCmd('nmcli', ['-t', '-f', 'IN-USE,SSID,SIGNAL,SECURITY', 'dev', 'wifi', 'list', '--rescan', 'yes'], 8000);
+    if (!res.ok) return { error: res.err || 'sem Wi-Fi' };
+    const items = [];
+    for (const line of res.out.split('\n')) {
+      if (!line) continue;
+      const parts = [];
+      let cur = '';
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '\\' && line[i + 1] === ':') {
+          cur += ':';
+          i += 1;
+        } else if (ch === ':') {
+          parts.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      parts.push(cur);
+      const [inUse, ssid, signal, security] = parts;
+      if (!ssid) continue;
+      if (items.some((x) => x.ssid === ssid)) continue;
+      items.push({ ssid, signal: Number(signal) || 0, security: security || '', connected: String(inUse).trim() === '*' });
+    }
+    items.sort((a, b) => Number(b.connected) - Number(a.connected) || b.signal - a.signal);
+    return { items };
+  });
+
+  ipcMain.handle('sys:wifi-connect', async (event, { ssid, password } = {}) => {
+    if (typeof ssid !== 'string' || !ssid) return { error: 'rede inválida' };
+    const args = ['dev', 'wifi', 'connect', ssid];
+    if (typeof password === 'string' && password) args.push('password', password);
+    const res = await runCmd('nmcli', args, 20000);
+    return res.ok ? { ok: true } : { error: res.err || res.out || 'falha ao conectar' };
   });
 
   ipcMain.handle('sys:wifi', async (event, enabled) => {

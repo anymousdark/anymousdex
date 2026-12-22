@@ -67,6 +67,71 @@
 
   function toggleActionCenter(force) {
     togglePanel("actionCenter", force);
+    if (!$("action-center").classList.contains("hidden")) loadWifiList();
+  }
+
+  // ------------------------------------------------------------------ //
+  // Redes Wi-Fi (nmcli)
+  // ------------------------------------------------------------------ //
+
+  async function loadWifiList() {
+    const box = $("wifi-list");
+    if (!box || !window.anymousdex.hardware || !window.anymousdex.hardware.wifiList) return;
+    box.innerHTML = '<div class="wifi-empty">Procurando redes…</div>';
+    let res = null;
+    try {
+      res = await window.anymousdex.hardware.wifiList();
+    } catch (err) {
+      res = { error: err.message };
+    }
+    if (!res || res.error) {
+      box.innerHTML = `<div class="wifi-empty">${escapeHtml((res && res.error) || "sem redes")}</div>`;
+      return;
+    }
+    renderWifiList(res.items || []);
+  }
+
+  function connectWifi(ssid, password) {
+    window.anymousdex.hardware.wifiConnect({ ssid, password }).then((res) => {
+      if (res && res.ok) {
+        notify({ title: "Wi-Fi", body: `Conectado a ${ssid}.`, icon: "icon-wifi" });
+        loadWifiList();
+      } else {
+        notify({ title: "Wi-Fi", body: (res && res.error) || "falha ao conectar", icon: "icon-wifi-off" });
+      }
+    });
+  }
+
+  function renderWifiList(items) {
+    const box = $("wifi-list");
+    if (!box) return;
+    if (!items.length) {
+      box.innerHTML = '<div class="wifi-empty">Nenhuma rede encontrada.</div>';
+      return;
+    }
+    box.innerHTML = "";
+    for (const net of items) {
+      const row = document.createElement("div");
+      row.className = "wifi-item" + (net.connected ? " connected" : "");
+      row.innerHTML = `<svg class="ic"><use href="#icon-wifi"/></svg><span class="wifi-ssid">${escapeHtml(net.ssid)}</span>${net.security ? '<svg class="ic wifi-lock"><use href="#icon-lock"/></svg>' : ""}<span class="wifi-signal">${net.signal}%</span>`;
+      row.addEventListener("click", () => {
+        if (net.connected) return;
+        if (net.security) {
+          row.innerHTML = `<svg class="ic"><use href="#icon-wifi"/></svg><input class="wifi-pass" type="password" placeholder="Senha de ${escapeHtml(net.ssid)}" /><button class="wifi-ok tbtn">Conectar</button>`;
+          const input = row.querySelector("input");
+          input.focus();
+          const go = () => connectWifi(net.ssid, input.value);
+          row.querySelector(".wifi-ok").addEventListener("click", go);
+          input.addEventListener("keydown", (ev) => {
+            ev.stopPropagation();
+            if (ev.key === "Enter") go();
+          });
+          return;
+        }
+        connectWifi(net.ssid, "");
+      });
+      box.appendChild(row);
+    }
   }
 
   // ------------------------------------------------------------------ //
@@ -657,6 +722,9 @@
 
   const trayVol = $("tray-vol");
   if (trayVol) trayVol.addEventListener("click", toggleMute);
+
+  const wifiRefresh = $("wifi-refresh");
+  if (wifiRefresh) wifiRefresh.addEventListener("click", loadWifiList);
 
   const trayMenuIcons = document.querySelector(".tray-menu-icons");
   if (trayMenuIcons) {
