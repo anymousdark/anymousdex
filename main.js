@@ -486,6 +486,39 @@ function registerWindowIpc() {
     return res.ok ? { ok: true } : { error: res.err || res.out || 'falha ao conectar' };
   });
 
+  ipcMain.handle('sys:ext-windows', async () => {
+    const root = await runCmd('xprop', ['-root', '_NET_CLIENT_LIST'], 1500);
+    if (!root.ok) return [];
+    const m = root.out.match(/_NET_CLIENT_LIST\(WINDOW\)(?: = |: window id # )(.*)/);
+    if (!m) return [];
+    const ids = m[1].split(',').map((x) => x.trim()).filter(Boolean);
+    const list = [];
+    for (const id of ids) {
+      const info = await runCmd('xprop', ['-id', id, '_NET_WM_NAME', 'WM_NAME', 'WM_CLASS', '_NET_WM_PID'], 1500);
+      if (!info.ok) continue;
+      const props = {};
+      for (const line of info.out.split('\n')) {
+        const eq = line.indexOf('=');
+        if (eq === -1) continue;
+        props[line.slice(0, eq).replace(/\(.*\)/, '').trim()] = line.slice(eq + 1).trim();
+      }
+      const title = (props['_NET_WM_NAME'] || props['WM_NAME'] || '').replace(/^"|"$/g, '');
+      const cls = (props['WM_CLASS'] || '').replace(/"/g, '');
+      if (!title || /anymousdex/i.test(title) || /anymousdex/i.test(cls)) continue;
+      list.push({ id, title, cls, pid: parseInt(props['_NET_WM_PID'] || '0', 10) });
+    }
+    return list;
+  });
+
+  ipcMain.handle('sys:ext-window-action', async (event, { id, action } = {}) => {
+    if (!/^0x[0-9a-f]+$/i.test(String(id))) return { error: 'janela inválida' };
+    const map = { activate: 'windowactivate', minimize: 'windowminimize', close: 'windowclose' };
+    const cmd = map[action];
+    if (!cmd) return { error: 'ação inválida' };
+    const res = await runCmd('xdotool', [cmd, id], 4000);
+    return res.ok ? { ok: true } : { error: res.err || 'falha ao controlar a janela' };
+  });
+
   ipcMain.handle('sys:bt-list', async () => {
     const power = await runCmd('bluetoothctl', ['show']);
     const enabled = /Powered:\s*yes/.test(power.out);

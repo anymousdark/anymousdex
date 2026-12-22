@@ -51,6 +51,7 @@ que funcionam de verdade.
 - **Menu iniciar redimensionável** (arraste o canto superior direito; tamanho salvo)
 - **Desktops virtuais** no Exibir Tarefas (criar, trocar e ver quantas janelas em cada um;
   `Ctrl+Super+←/→` alterna)
+- **Janelas de apps externos do sistema** aparecem na barra de tarefas (ativar, minimizar e fechar pelo menu de contexto)
 - Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos **só com ícone**
   (sem nomes) e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
 - Bandeja clicável: rede abre a Central de Ações, volume silencia/ativa o som,

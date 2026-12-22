@@ -769,6 +769,53 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Janelas de apps externos na barra de tarefas (EWMH/X11)
+  // ------------------------------------------------------------------ //
+
+  const extButtons = new Map();
+
+  async function refreshExtWindows() {
+    if (!window.anymousdex.system || !window.anymousdex.system.extWindows) return;
+    let list = [];
+    try {
+      list = await window.anymousdex.system.extWindows();
+    } catch (err) {
+      list = [];
+    }
+    if (!Array.isArray(list)) list = [];
+    const ids = new Set(list.map((w) => w.id));
+    for (const [id, btn] of extButtons) {
+      if (!ids.has(id)) {
+        btn.remove();
+        extButtons.delete(id);
+      }
+    }
+    for (const win of list) {
+      if (extButtons.has(win.id)) continue;
+      const btn = document.createElement("button");
+      btn.className = "task-btn ext-task";
+      btn.title = win.title;
+      btn.innerHTML = `${appIcon("monitor", 22, "tb-img")}<span>${escapeHtml(win.title)}</span>`;
+      btn.addEventListener("click", () => {
+        window.anymousdex.system.extWindowAction({ id: win.id, action: "activate" });
+      });
+      btn.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        showTaskCtx(ev.clientX, ev.clientY, [
+          { label: "Ativar", icon: "icon-monitor", run: () => window.anymousdex.system.extWindowAction({ id: win.id, action: "activate" }) },
+          { label: "Minimizar", icon: "icon-monitor", run: () => window.anymousdex.system.extWindowAction({ id: win.id, action: "minimize" }) },
+          { label: "Fechar", icon: "icon-power", run: () => window.anymousdex.system.extWindowAction({ id: win.id, action: "close" }) },
+        ]);
+      });
+      taskbarApps.appendChild(btn);
+      extButtons.set(win.id, btn);
+    }
+  }
+
+  setInterval(refreshExtWindows, 2500);
+  refreshExtWindows();
+
+  // ------------------------------------------------------------------ //
   // Aplicativos instalados no sistema (integração com o Linux)
   // ------------------------------------------------------------------ //
 

@@ -5076,3 +5076,12 @@ body.no-transparency #task-view-overlay {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* janelas externas na barra de tarefas */
+.ext-task {
+  max-width: 190px;
+}
+
+.ext-task span {
+  display: none;
+}
