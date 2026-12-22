@@ -24,6 +24,9 @@ que funcionam de verdade.
   do [B00merang Project](https://github.com/B00merang-Artwork/Windows-10),
   embutido em `assets/icons/win10/` (créditos em `assets/icons/win10/README.md`)
 - Cantos retos, azul de destaque `#0078d4` (cor de destaque personalizável nas Configurações), papel de parede Hero do Windows 10
+- **App de Configurações** com seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
+  volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
+- A janela se ajusta à tela (nunca fica maior que o monitor)
 
 **Área de trabalho**
 - Ícones de atalho (duplo clique abre; Enter também), **arrastáveis** com posição salva,
@@ -89,7 +92,8 @@ que funcionam de verdade.
 - `Ctrl+O` abrir · `Ctrl+S` salvar · `Ctrl+Shift+S` salvar como
 
 **Outros apps**
-- Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede e top processos
+- Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede, top processos
+  e **finalizar processo** (com confirmação)
 - **Paint**: desenho livre no canvas com pincel, borracha, cor, tamanho, desfazer e salvar PNG
 - **Cronômetro** com voltas e **Tarefas** (lista com filtros e salvamento automático)
 - Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
@@ -173,6 +177,8 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Super+←/→/↑/↓` | encaixar à esquerda/direita, maximizar, restaurar/minimizar |
 | `Ctrl+Alt+L` / `Meta+L` | bloquear a tela |
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
+| `F1` | abrir Configurações |
+| `Ctrl+Shift+Esc` | abrir Monitor do Sistema |
 | `F11` | tela cheia |
 | `Esc` | fechar flyouts, menu iniciar, Exibir Tarefas e Configurações |
 

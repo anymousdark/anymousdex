@@ -70,6 +70,10 @@ if (LOW_MEMORY) {
 function createWindow() {
   const display = screen.getPrimaryDisplay();
   const bounds = display.bounds;
+  const area = display.workAreaSize || bounds;
+  // Em modo janela, nunca maior que a tela (evita barra de tarefas fora da área visível).
+  const winW = Math.max(720, Math.min(1440, area.width - 24));
+  const winH = Math.max(480, Math.min(900, area.height - 24));
   const shellOptions = SHELL_MODE
     ? {
         x: bounds.x,
@@ -81,10 +85,11 @@ function createWindow() {
         maximizable: false,
       }
     : {
-        width: 1440,
-        height: 900,
-        minWidth: 960,
-        minHeight: 600,
+        width: winW,
+        height: winH,
+        minWidth: Math.min(960, winW),
+        minHeight: Math.min(600, winH),
+        center: true,
         // O redimensionamento é todo feito pelas alças da interface (estilo Win10);
         // desligar o redimensionamento nativo evita que as bordas da janela do SO
         // "engulam" cliques nas alças quando uma janela está encostada na borda.
@@ -119,7 +124,10 @@ function createWindow() {
 
   if (SHELL_MODE) mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.once('ready-to-show', () => {
+    if (SHELL_MODE) mainWindow.setBounds(bounds);
+    mainWindow.show();
+  });
 
   // Modo de captura para testes visuais: DEX_SHOT=/caminho.png npm start
   if (process.env.DEX_SHOT) {
@@ -310,6 +318,31 @@ function registerWindowIpc() {
   });
 
   ipcMain.handle('sys:apps', () => listSystemApps());
+
+  ipcMain.handle('sys:version', () => app.getVersion());
+
+  ipcMain.handle('sys:kill-process', async (event, pid) => {
+    const id = Number(pid);
+    if (!Number.isInteger(id) || id <= 1) return { error: 'PID inválido' };
+    const own = new Set(app.getAppMetrics().map((m) => m.pid));
+    if (own.has(id)) return { error: 'não é possível finalizar o próprio AnymousDEX' };
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      buttons: ['Cancelar', 'Finalizar'],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Monitor do Sistema',
+      message: `Finalizar o processo ${id}?`,
+      detail: 'O processo será encerrado (SIGTERM).',
+    });
+    if (answer.response !== 1) return { canceled: true };
+    try {
+      process.kill(id, 'SIGTERM');
+      return { ok: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
 
   ipcMain.handle('sys:launch-app', (event, file) => {
     if (typeof file !== 'string' || !file.endsWith('.desktop') || !fs.existsSync(file)) {

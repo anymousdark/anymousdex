@@ -94,6 +94,11 @@
   const editorFont = $("set-editor-font");
   const editorFontVal = $("set-editor-font-val");
   const widgetsChk = $("set-widgets");
+  const reduceMotionChk = $("set-reduce-motion");
+
+  function applyReduceMotion(on) {
+    document.body.classList.toggle("reduce-motion", Boolean(on));
+  }
   const accentInput = $("set-accent");
   const accentReset = $("set-accent-reset");
 
@@ -110,6 +115,7 @@
   function openSettings() {
     syncSettingsInputs();
     overlay.classList.remove("hidden");
+    refreshSettingsHardware();
   }
 
   function closeSettings() {
@@ -126,6 +132,7 @@
     editorFont.value = S.get("editorFontSize");
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
     if (widgetsChk) widgetsChk.checked = S.get("showWidgets") !== false;
+    if (reduceMotionChk) reduceMotionChk.checked = Boolean(S.get("reduceMotion"));
     if (accentInput) {
       accentInput.value =
         S.get("accentColor") ||
@@ -134,6 +141,101 @@
     }
     if (themeSelect) themeSelect.value = document.documentElement.dataset.theme;
   }
+
+  // navegação entre as seções do app de Configurações
+  const settingsNav = document.querySelectorAll("[data-settings-section]");
+  for (const btn of settingsNav) {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.settingsSection;
+      for (const b of settingsNav) b.classList.toggle("active", b === btn);
+      for (const sec of document.querySelectorAll(".settings-section")) {
+        sec.classList.toggle("active", sec.dataset.section === target);
+      }
+    });
+  }
+
+  // hardware real dentro das Configurações
+  const setVolume = $("set-volume");
+  const setVolumeVal = $("set-volume-val");
+  const setWifi = $("set-wifi");
+  const setWifiSsid = $("set-wifi-ssid");
+  const setBattery = $("set-battery");
+  const setSysinfo = $("set-sysinfo");
+  let settingsVolumeTimer = null;
+
+  async function refreshSettingsHardware() {
+    if (overlay.classList.contains("hidden")) return;
+    if (window.anymousdex.hardware) {
+      try {
+        const hw = await window.anymousdex.hardware.status();
+        if (hw.volume) {
+          if (document.activeElement !== setVolume) setVolume.value = hw.volume.percent != null ? hw.volume.percent : 0;
+          setVolumeVal.textContent = `${hw.volume.percent != null ? hw.volume.percent : "--"}%${hw.volume.muted ? " (mudo)" : ""}`;
+        }
+        if (hw.wifi) {
+          setWifi.checked = Boolean(hw.wifi.enabled);
+          setWifiSsid.textContent = hw.wifi.enabled ? hw.wifi.ssid || "ligado (sem rede)" : "desligado";
+        }
+        setBattery.textContent = hw.battery
+          ? `${hw.battery.percent}%${hw.battery.charging ? " (carregando)" : ""}`
+          : "sem bateria";
+      } catch (err) {
+        /* ignora */
+      }
+    }
+    if (window.anymousdex.stats) {
+      try {
+        const info = await window.anymousdex.stats.staticInfo();
+        if (info) setSysinfo.textContent = [info.hostname, info.distro, info.arch].filter(Boolean).join(" · ");
+      } catch (err) {
+        /* ignora */
+      }
+    }
+  }
+
+  if (setVolume) {
+    setVolume.addEventListener("input", () => {
+      setVolumeVal.textContent = `${setVolume.value}%`;
+      clearTimeout(settingsVolumeTimer);
+      settingsVolumeTimer = setTimeout(async () => {
+        if (!window.anymousdex.hardware) return;
+        const res = await window.anymousdex.hardware.volume({ action: "set", value: Number(setVolume.value) / 100 });
+        if (res) setVolumeVal.textContent = `${res.percent}%${res.muted ? " (mudo)" : ""}`;
+      }, 120);
+    });
+  }
+  if (setWifi) {
+    setWifi.addEventListener("change", async () => {
+      if (!window.anymousdex.hardware) return;
+      await window.anymousdex.hardware.wifi(setWifi.checked);
+      refreshSettingsHardware();
+    });
+  }
+
+  const powerMenuBtn = $("set-power-menu");
+  if (powerMenuBtn) {
+    powerMenuBtn.addEventListener("click", () => {
+      closeSettings();
+      if (window.AdexFlyouts) window.AdexFlyouts.togglePowerMenu();
+    });
+  }
+  const lockInline = $("set-lock-inline");
+  if (lockInline) {
+    lockInline.addEventListener("click", () => {
+      closeSettings();
+      if (window.AdexFlyouts) window.AdexFlyouts.lock();
+    });
+  }
+
+  if (window.anymousdex.system && $("settings-version")) {
+    window.anymousdex.system
+      .version()
+      .then((v) => {
+        $("settings-version").textContent = v || "--";
+      })
+      .catch(() => {});
+  }
+  setInterval(refreshSettingsHardware, 5000);
 
   $("settings-close").addEventListener("click", closeSettings);
   overlay.addEventListener("click", (ev) => {
@@ -158,6 +260,13 @@
   if (widgetsChk) {
     widgetsChk.addEventListener("change", () => AdexSettings.set("showWidgets", widgetsChk.checked));
   }
+  if (reduceMotionChk) {
+    reduceMotionChk.addEventListener("change", () => {
+      AdexSettings.set("reduceMotion", reduceMotionChk.checked);
+      applyReduceMotion(reduceMotionChk.checked);
+    });
+  }
+  applyReduceMotion(AdexSettings.get("reduceMotion"));
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
   if (accentInput) {
     accentInput.addEventListener("input", () => {
@@ -186,6 +295,7 @@
     syncSettingsInputs();
     applyTheme("dark");
     applyAccent("");
+    applyReduceMotion(false);
     applyWallpaper();
   });
 
@@ -258,6 +368,10 @@
     if (key === "wallpaper" || key === "*") applyWallpaper();
     if (key === "showWidgets" || key === "*") {
       if (widgetsChk) widgetsChk.checked = AdexSettings.get("showWidgets") !== false;
+    }
+    if (key === "reduceMotion" || key === "*") {
+      if (reduceMotionChk) reduceMotionChk.checked = Boolean(AdexSettings.get("reduceMotion"));
+      applyReduceMotion(AdexSettings.get("reduceMotion"));
     }
     if (key === "accentColor" || key === "*") {
       applyAccent(AdexSettings.get("accentColor"));

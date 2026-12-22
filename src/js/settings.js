@@ -11,6 +11,7 @@ window.AdexSettings = (() => {
     wallpaper: "preset:hero",
     showWidgets: false,
     accentColor: "",
+    reduceMotion: false,
   };
 
   const KEY = "anymousdex-settings";

@@ -1147,6 +1147,12 @@
         ev.preventDefault();
         ev.stopPropagation();
         if (activeApp) closeApp(activeApp);
+      } else if (ev.key === "F1") {
+        ev.preventDefault();
+        openApp("settings");
+      } else if (ev.key === "Escape" && ev.ctrlKey && ev.shiftKey) {
+        ev.preventDefault();
+        openApp("monitor");
       } else if (ev.key === "Meta" && !ev.repeat) {
         if (ev.altKey) return;
         metaDown = true;

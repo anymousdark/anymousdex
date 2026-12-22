@@ -23,8 +23,10 @@ contextBridge.exposeInMainWorld('anymousdex', {
   },
   system: {
     apps: () => ipcRenderer.invoke('sys:apps'),
+    version: () => ipcRenderer.invoke('sys:version'),
     launchApp: (file) => ipcRenderer.invoke('sys:launch-app', file),
     power: (action) => ipcRenderer.invoke('sys:power', action),
+    killProcess: (pid) => ipcRenderer.invoke('sys:kill-process', pid),
   },
   files: {
     on: (cb) => ipcRenderer.on('fs:dir', (event, payload) => cb(payload)),

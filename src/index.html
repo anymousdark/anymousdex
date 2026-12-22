@@ -483,7 +483,7 @@
               <h2>PROCESSOS <span class="dim" id="proc-count"></span></h2>
               <table id="proc-table">
                 <thead>
-                  <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th></tr>
+                  <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th><th></th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
@@ -910,54 +910,127 @@
 
   <!-- ============================ CONFIGURAÇÕES ========================= -->
   <div id="settings-overlay" class="overlay hidden">
-    <div class="settings-card">
+    <div class="settings-card settings-app">
       <header>
         <h3><img class="ic" data-icon="settings" data-icon-size="22" alt="" draggable="false">Configurações</h3>
         <button class="wbtn danger" id="settings-close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
       </header>
-      <div class="settings-body">
-        <label class="setting">
-          <span>Tema</span>
-          <select id="set-theme"></select>
-        </label>
-        <div class="setting">
-          <span>Cor de destaque</span>
-          <div class="accent-row">
-            <input type="color" id="set-accent" value="#0078d4" />
-            <button class="tbtn" id="set-accent-reset" type="button">Padrão do tema</button>
-          </div>
+      <div class="settings-layout">
+        <nav class="settings-nav">
+          <button class="settings-nav-item active" data-settings-section="sistema"><svg class="ic"><use href="#icon-monitor"/></svg><span>Sistema</span></button>
+          <button class="settings-nav-item" data-settings-section="aparencia"><svg class="ic"><use href="#icon-editor"/></svg><span>Aparência</span></button>
+          <button class="settings-nav-item" data-settings-section="terminal"><svg class="ic"><use href="#icon-terminal"/></svg><span>Terminal</span></button>
+          <button class="settings-nav-item" data-settings-section="navegador"><svg class="ic"><use href="#icon-browser"/></svg><span>Navegador</span></button>
+          <button class="settings-nav-item" data-settings-section="editor"><svg class="ic"><use href="#icon-editor"/></svg><span>Editor</span></button>
+          <button class="settings-nav-item" data-settings-section="sobre"><svg class="ic"><use href="#icon-shield"/></svg><span>Sobre</span></button>
+        </nav>
+        <div class="settings-body">
+          <section class="settings-section active" data-section="sistema">
+            <h4>Sistema</h4>
+            <p class="settings-sub">Controles reais do Linux quando disponíveis.</p>
+            <label class="setting">
+              <span>Volume do sistema</span>
+              <input type="range" id="set-volume" min="0" max="100" step="1" />
+              <output id="set-volume-val">--%</output>
+            </label>
+            <label class="setting">
+              <span>Wi-Fi</span>
+              <span class="setting-note" id="set-wifi-ssid">--</span>
+              <input type="checkbox" id="set-wifi" />
+            </label>
+            <div class="setting">
+              <span>Bateria</span>
+              <span class="setting-note" id="set-battery">--</span>
+            </div>
+            <div class="setting">
+              <span>Sistema</span>
+              <span class="setting-note" id="set-sysinfo">--</span>
+            </div>
+            <div class="setting">
+              <span>Energia</span>
+              <button class="tbtn" id="set-power-menu" type="button">Abrir menu de energia</button>
+            </div>
+            <div class="setting">
+              <span>Bloqueio</span>
+              <button class="tbtn" id="set-lock-inline" type="button">Bloquear agora</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="aparencia">
+            <h4>Aparência</h4>
+            <p class="settings-sub">Tema, cores, papel de parede e animações.</p>
+            <label class="setting">
+              <span>Tema</span>
+              <select id="set-theme"></select>
+            </label>
+            <div class="setting">
+              <span>Cor de destaque</span>
+              <div class="accent-row">
+                <input type="color" id="set-accent" value="#0078d4" />
+                <button class="tbtn" id="set-accent-reset" type="button">Padrão do tema</button>
+              </div>
+            </div>
+            <div class="setting">
+              <span>Papel de parede</span>
+              <div id="wallpaper-gallery" class="wallpaper-gallery"></div>
+              <button class="tbtn" id="set-wallpaper" type="button">Escolher imagem…</button>
+            </div>
+            <label class="setting">
+              <span>Mostrar widgets na área de trabalho</span>
+              <input type="checkbox" id="set-widgets" />
+            </label>
+            <label class="setting">
+              <span>Reduzir animações (mais leve)</span>
+              <input type="checkbox" id="set-reduce-motion" />
+            </label>
+          </section>
+
+          <section class="settings-section" data-section="terminal">
+            <h4>Terminal</h4>
+            <p class="settings-sub">Aparência e comportamento do terminal.</p>
+            <label class="setting">
+              <span>Fonte do terminal</span>
+              <input type="range" id="set-term-font" min="10" max="22" step="0.5" />
+              <output id="set-term-font-val"></output>
+            </label>
+            <label class="setting">
+              <span>Cursor piscando</span>
+              <input type="checkbox" id="set-cursor-blink" />
+            </label>
+            <label class="setting">
+              <span>Scrollback (linhas)</span>
+              <input type="number" id="set-scrollback" min="500" max="50000" step="500" />
+            </label>
+          </section>
+
+          <section class="settings-section" data-section="navegador">
+            <h4>Navegador</h4>
+            <p class="settings-sub">Página inicial e comportamento do navegador embutido.</p>
+            <label class="setting">
+              <span>Página inicial</span>
+              <input type="text" id="set-homepage" placeholder="https://…" spellcheck="false" />
+            </label>
+          </section>
+
+          <section class="settings-section" data-section="editor">
+            <h4>Editor</h4>
+            <p class="settings-sub">Tamanho da fonte do editor de texto.</p>
+            <label class="setting">
+              <span>Fonte do editor</span>
+              <input type="range" id="set-editor-font" min="10" max="20" step="1" />
+              <output id="set-editor-font-val"></output>
+            </label>
+          </section>
+
+          <section class="settings-section" data-section="sobre">
+            <h4>Sobre</h4>
+            <p class="settings-sub">AnymousDEX - ambiente de trabalho para Linux inspirado no Windows 10.</p>
+            <div class="setting"><span>Versão</span><span class="setting-note" id="settings-version">--</span></div>
+            <div class="setting"><span>Ícones</span><span class="setting-note">Tema Windows 10 · B00merang Project</span></div>
+            <div class="setting"><span>Base</span><span class="setting-note">Electron · Linux</span></div>
+            <div class="setting"><span>Repositório</span><span class="setting-note">github.com/anymousdark/anymousdex</span></div>
+          </section>
         </div>
-        <div class="setting">
-          <span>Papel de parede</span>
-          <div id="wallpaper-gallery" class="wallpaper-gallery"></div>
-          <button class="tbtn" id="set-wallpaper" type="button">Escolher imagem…</button>
-        </div>
-        <label class="setting">
-          <span>Mostrar widgets na área de trabalho</span>
-          <input type="checkbox" id="set-widgets" />
-        </label>
-        <label class="setting">
-          <span>Fonte do terminal</span>
-          <input type="range" id="set-term-font" min="10" max="22" step="0.5" />
-          <output id="set-term-font-val"></output>
-        </label>
-        <label class="setting">
-          <span>Cursor piscando</span>
-          <input type="checkbox" id="set-cursor-blink" />
-        </label>
-        <label class="setting">
-          <span>Scrollback (linhas)</span>
-          <input type="number" id="set-scrollback" min="500" max="50000" step="500" />
-        </label>
-        <label class="setting">
-          <span>Página inicial do navegador</span>
-          <input type="text" id="set-homepage" placeholder="https://…" spellcheck="false" />
-        </label>
-        <label class="setting">
-          <span>Fonte do editor</span>
-          <input type="range" id="set-editor-font" min="10" max="20" step="1" />
-          <output id="set-editor-font-val"></output>
-        </label>
       </div>
       <footer>
         <button class="tbtn" id="settings-lock">Bloquear tela</button>

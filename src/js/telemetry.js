@@ -164,7 +164,7 @@
       procTableBody.innerHTML = s.processes.list
         .map(
           (p) =>
-            `<tr><td>${p.pid}</td><td>${escapeHtml(p.name)}</td><td class="num">${p.cpu.toFixed(1)}</td><td class="num">${p.mem.toFixed(1)}</td></tr>`
+            `<tr><td>${p.pid}</td><td>${escapeHtml(p.name)}</td><td class="num">${p.cpu.toFixed(1)}</td><td class="num">${p.mem.toFixed(1)}</td><td class="proc-kill"><button data-kill-pid="${p.pid}" title="Finalizar processo"><svg class="ic"><use href="#icon-ui-close"/></svg></button></td></tr>`
         )
         .join("");
     }
@@ -173,6 +173,22 @@
       statusDot.title = `Sistema online · ${fmtUptime(s.uptime)}`;
       statusDot.classList.remove("busy");
     }
+  }
+
+  if (procTableBody) {
+    procTableBody.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-kill-pid]");
+      if (!btn) return;
+      const pid = Number(btn.dataset.killPid);
+      const res = await window.anymousdex.system.killProcess(pid);
+      if (res && res.ok) {
+        if (window.AdexFlyouts) {
+          window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: `Processo ${pid} finalizado.`, icon: "icon-monitor" });
+        }
+      } else if (res && res.error && window.AdexFlyouts) {
+        window.AdexFlyouts.notify({ title: "Monitor do Sistema", body: res.error, icon: "icon-monitor" });
+      }
+    });
   }
 
   window.anymousdex.stats.on(renderStats);
