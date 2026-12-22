@@ -87,6 +87,7 @@ que funcionam de verdade.
 **Outros apps**
 - Monitor do Sistema: CPU total e por núcleo, temperatura, RAM, swap, rede e top processos
 - **Paint**: desenho livre no canvas com pincel, borracha, cor, tamanho, desfazer e salvar PNG
+- **Cronômetro** com voltas e **Tarefas** (lista com filtros e salvamento automático)
 - Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
 - Visualizador de imagens com **zoom, rotação, ajustar e navegar pela pasta**
 
@@ -186,6 +187,8 @@ src/js/widgets.js          widgets da área de trabalho
 src/js/browser.js          navegador embutido
 src/js/editor.js           editor de texto
 src/js/paint.js            Paint (canvas, pincel, borracha, desfazer, salvar PNG)
+src/js/timer.js            Cronômetro com voltas
+src/js/todo.js             Lista de tarefas com filtros e persistência
 src/js/desktop.js          gerenciador de janelas, barra de tarefas, menu iniciar
 src/js/flyouts.js          Central de Ações, calendário, bandeja, poder, usuário, tela de bloqueio
 src/js/app.js              relógio, temas, configurações, atalhos, splash

@@ -23,6 +23,8 @@
     notes: { title: "Notas", icon: "icon-notes", w: 480, h: 420 },
     images: { title: "Imagens", icon: "icon-images", w: 720, h: 540 },
     paint: { title: "Paint", icon: "icon-editor", w: 920, h: 620 },
+    timer: { title: "Cronômetro", icon: "icon-timer", w: 430, h: 430 },
+    todo: { title: "Tarefas", icon: "icon-todo", w: 480, h: 500 },
   };
 
   const MIN_W = 340;
@@ -37,8 +39,13 @@
   let activeDesktop = 1;
   let desktopSeq = 1;
 
-  const appIcon = (app, size, cls) =>
-    window.AdexIcons ? window.AdexIcons.img(app, size, cls) : "";
+  const appIcon = (app, size, cls) => {
+    const themed = window.AdexIcons ? window.AdexIcons.img(app, size, cls) : "";
+    if (themed) return themed;
+    const conf = APPS[app];
+    if (!conf) return "";
+    return `<svg class="ic${cls ? " " + cls : ""}" style="width:${size}px;height:${size}px"><use href="#${conf.icon}"/></svg>`;
+  };
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const layerRect = () => layer.getBoundingClientRect();
 

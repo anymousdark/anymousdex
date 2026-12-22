@@ -243,6 +243,8 @@
     <symbol id="icon-ui-refresh" viewBox="0 0 24 24"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-backspace" viewBox="0 0 24 24"><path d="M9 6h10.5A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5H9L3 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5M17 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l2.6 2.6M9 2.5h6M12 2.5v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-todo" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 9l1.6 1.6 2.9-3M7 15l1.6 1.6 2.9-3M14 9.5h3.5M14 15.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.3l-5.38 2.85 1.03-6L3.3 9.9l6-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -690,6 +692,57 @@
         </div>
       </section>
 
+      <section class="win" data-app="timer" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-timer"/></svg>
+          <span class="win-title">Cronômetro</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="timer">
+            <div class="timer-display" id="timer-display">00:00:00.00</div>
+            <div class="timer-actions">
+              <button class="tbtn accent" id="timer-start">Iniciar</button>
+              <button class="tbtn" id="timer-lap">Volta</button>
+              <button class="tbtn" id="timer-reset">Zerar</button>
+            </div>
+            <div class="timer-laps" id="timer-laps"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="win" data-app="todo" hidden>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-todo"/></svg>
+          <span class="win-title">Tarefas</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="todo">
+            <div class="todo-add-row">
+              <input id="todo-input" type="text" placeholder="Adicionar tarefa…" spellcheck="false" autocomplete="off" />
+              <button class="tbtn accent" id="todo-add">Adicionar</button>
+            </div>
+            <div class="todo-filters">
+              <button class="tf active" data-todo-filter="all">Todas</button>
+              <button class="tf" data-todo-filter="active">Ativas</button>
+              <button class="tf" data-todo-filter="done">Concluídas</button>
+              <span id="todo-count" class="toolbar-label dim"></span>
+              <button class="tbtn" id="todo-clear">Limpar concluídas</button>
+            </div>
+            <div class="todo-list" id="todo-list"></div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- pré-visualização de encaixe (snap) -->
@@ -720,6 +773,8 @@
           <button class="start-app" data-app="notes" data-label="Notas"><span class="sa-icon"><img class="ic" data-icon="notes" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Notas</span></button>
           <button class="start-app" data-app="images" data-label="Imagens"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Imagens</span></button>
           <button class="start-app" data-app="paint" data-label="Paint"><span class="sa-icon"><img class="ic" data-icon="mime-image" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Paint</span></button>
+          <button class="start-app" data-app="timer" data-label="Cronômetro"><span class="sa-icon"><svg class="ic"><use href="#icon-timer"/></svg></span><span class="sa-name">Cronômetro</span></button>
+          <button class="start-app" data-app="todo" data-label="Tarefas"><span class="sa-icon"><svg class="ic"><use href="#icon-todo"/></svg></span><span class="sa-name">Tarefas</span></button>
           <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
       </div>
@@ -740,6 +795,8 @@
           <button class="tile tile-orange start-app" data-app="notes" data-label="Notas"><img class="ic" data-icon="notes" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Notas</span></button>
           <button class="tile tile-purple start-app" data-app="images" data-label="Imagens"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Imagens</span></button>
           <button class="tile tile-rose start-app" data-app="paint" data-label="Paint"><img class="ic" data-icon="mime-image" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Paint</span></button>
+          <button class="tile tile-cyan start-app" data-app="timer" data-label="Cronômetro"><svg class="ic"><use href="#icon-timer"/></svg><span class="tile-label">Cronômetro</span></button>
+          <button class="tile tile-lime start-app" data-app="todo" data-label="Tarefas"><svg class="ic"><use href="#icon-todo"/></svg><span class="tile-label">Tarefas</span></button>
           <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
           <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
         </div>
@@ -942,6 +999,8 @@
   <script src="js/notes.js"></script>
   <script src="js/images.js"></script>
   <script src="js/paint.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/todo.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
   <script src="js/flyouts.js"></script>
