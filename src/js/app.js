@@ -113,8 +113,22 @@
   const editorFontVal = $("set-editor-font-val");
   const widgetsChk = $("set-widgets");
   const reduceMotionChk = $("set-reduce-motion");
+  const performanceModeChk = $("set-performance-mode");
+
+  function applyPerformanceMode(on) {
+    document.body.classList.toggle("perf-mode", Boolean(on));
+  }
   const clockSecondsChk = $("set-clock-seconds");
   const autoLockSelect = $("set-auto-lock");
+  const autoSyncChk = $("set-auto-sync");
+  const syncNowBtn = $("set-sync-now");
+  const syncStatus = $("set-sync-status");
+
+  async function syncWithSystem() {
+    if (window.AdexFlyouts && window.AdexFlyouts.refreshHardware) await window.AdexFlyouts.refreshHardware();
+    await refreshSettingsHardware();
+    if (syncStatus) syncStatus.textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+  }
   const transparencyChk = $("set-transparency");
   const deskIconSizeSel = $("set-desk-icon-size");
   const taskbarIconSizeSel = $("set-taskbar-icon-size");
@@ -181,8 +195,10 @@
     editorFontVal.textContent = `${S.get("editorFontSize")}px`;
     if (widgetsChk) widgetsChk.checked = S.get("showWidgets") !== false;
     if (reduceMotionChk) reduceMotionChk.checked = Boolean(S.get("reduceMotion"));
+    if (performanceModeChk) performanceModeChk.checked = Boolean(S.get("performanceMode"));
     if (clockSecondsChk) clockSecondsChk.checked = Boolean(S.get("clockSeconds"));
     if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
+    if (autoSyncChk) autoSyncChk.checked = S.get("autoSync") !== false;
     if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
     if (deskIconSizeSel) deskIconSizeSel.value = localStorage.getItem("anymousdex-desktop-icon-size") || "medium";
     if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
@@ -319,7 +335,14 @@
       applyReduceMotion(reduceMotionChk.checked);
     });
   }
+  if (performanceModeChk) {
+    performanceModeChk.addEventListener("change", () => {
+      AdexSettings.set("performanceMode", performanceModeChk.checked);
+      applyPerformanceMode(performanceModeChk.checked);
+    });
+  }
   applyReduceMotion(AdexSettings.get("reduceMotion"));
+  applyPerformanceMode(AdexSettings.get("performanceMode"));
   if (clockSecondsChk) {
     clockSecondsChk.addEventListener("change", () => AdexSettings.set("clockSeconds", clockSecondsChk.checked));
   }
@@ -328,6 +351,13 @@
       AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0)
     );
   }
+  if (autoSyncChk) {
+    autoSyncChk.addEventListener("change", () => {
+      AdexSettings.set("autoSync", autoSyncChk.checked);
+      if (window.AdexFlyouts && window.AdexFlyouts.setAutoSync) window.AdexFlyouts.setAutoSync(autoSyncChk.checked);
+    });
+  }
+  if (syncNowBtn) syncNowBtn.addEventListener("click", syncWithSystem);
   if (transparencyChk) {
     transparencyChk.addEventListener("change", () => {
       AdexSettings.set("transparency", transparencyChk.checked);
@@ -486,6 +516,10 @@
     if (key === "reduceMotion" || key === "*") {
       if (reduceMotionChk) reduceMotionChk.checked = Boolean(AdexSettings.get("reduceMotion"));
       applyReduceMotion(AdexSettings.get("reduceMotion"));
+    }
+    if (key === "performanceMode" || key === "*") {
+      if (performanceModeChk) performanceModeChk.checked = Boolean(AdexSettings.get("performanceMode"));
+      applyPerformanceMode(AdexSettings.get("performanceMode"));
     }
     if (key === "accentColor" || key === "*") {
       applyAccent(AdexSettings.get("accentColor"));

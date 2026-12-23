@@ -4386,13 +4386,15 @@ body.night-light #night-light-overlay {
   flex: 0 0 auto;
 }
 
-#ac-volume {
+#ac-volume,
+#ac-brightness {
   flex: 1;
   height: 4px;
   accent-color: var(--accent-fill);
 }
 
-#ac-volume-val {
+#ac-volume-val,
+#ac-brightness-val {
   width: 38px;
   color: #aaaaaa;
   font-family: var(--font-ui);
@@ -5447,4 +5449,29 @@ body.no-transparency .win-titlebar {
 .win-titlebar {
   background: var(--bg-panel);
   backdrop-filter: none;
+}
+
+/* modo desempenho: corta blur e animações de uma vez */
+.perf-mode *,
+.perf-mode *::before,
+.perf-mode *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001s !important;
+}
+
+.perf-mode #taskbar,
+.perf-mode #start-menu,
+.perf-mode .flyout-panel,
+.perf-mode .flyout-menu,
+.perf-mode .toast,
+.perf-mode #ctx-menu,
+.perf-mode #desktop-ctx,
+.perf-mode #media-osd {
+  backdrop-filter: none !important;
+  background: var(--bg-panel) !important;
+}
+
+.perf-mode #taskbar {
+  background: var(--taskbar-bg) !important;
 }

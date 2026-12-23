@@ -819,6 +819,15 @@
               <span>Sistema</span>
               <span class="setting-note" id="set-sysinfo">--</span>
             </div>
+            <label class="setting">
+              <span>Sincronizar com o sistema automaticamente</span>
+              <input type="checkbox" id="set-auto-sync" />
+            </label>
+            <div class="setting">
+              <span>Estado da sincronização</span>
+              <span class="setting-note" id="set-sync-status">--</span>
+              <button class="tbtn" id="set-sync-now" type="button">Sincronizar agora</button>
+            </div>
             <div class="setting">
               <span>Energia</span>
               <button class="tbtn" id="set-power-menu" type="button">Abrir menu de energia</button>
@@ -865,6 +874,10 @@
             <label class="setting">
               <span>Reduzir animações (mais leve)</span>
               <input type="checkbox" id="set-reduce-motion" />
+            </label>
+            <label class="setting">
+              <span>Modo desempenho (sem blur e animações)</span>
+              <input type="checkbox" id="set-performance-mode" />
             </label>
             <label class="setting">
               <span>Relógio com segundos</span>

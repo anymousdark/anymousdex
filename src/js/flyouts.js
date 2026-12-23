@@ -1011,7 +1011,16 @@
   syncVolumeUi();
   applyMuted();
   refreshHardware();
-  setInterval(refreshHardware, 5000);
+
+  let syncTimer = null;
+  function setAutoSync(on) {
+    if (on && !syncTimer) syncTimer = setInterval(refreshHardware, 5000);
+    else if (!on && syncTimer) {
+      clearInterval(syncTimer);
+      syncTimer = null;
+    }
+  }
+  setAutoSync(!window.AdexSettings || AdexSettings.get("autoSync") !== false);
 
   window.AdexFlyouts = {
     notify,
@@ -1028,6 +1037,8 @@
     showLogin,
     getNotifications: () => notifications.slice(),
     getQuickActions: () => ({ ...quick }),
+    refreshHardware,
+    setAutoSync,
     toggleQuickAction,
     setNightLight: (on) => {
       quick.night = Boolean(on);

@@ -12,6 +12,8 @@ window.AdexSettings = (() => {
     showWidgets: false,
     accentColor: "",
     reduceMotion: false,
+    performanceMode: false,
+    autoSync: true,
     clockSeconds: false,
     autoLockMinutes: 0,
     transparency: true,
