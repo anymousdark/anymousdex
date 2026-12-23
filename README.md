@@ -123,6 +123,8 @@ que funcionam de verdade.
 **Editor de texto**
 - CodeMirror com números de linha, realce de sintaxe (JS, HTML, CSS, Markdown,
   shell, Python, C/C++, YAML, JSON…), fechamento de colchetes e linha ativa
+- Quebra de linha, ir para linha (Ctrl+G), autosave opcional, status linha/coluna,
+  duplicar linha (Ctrl+D), comentar (Ctrl+/), tabulação 2/4/8
 - `Ctrl+O` abrir · `Ctrl+S` salvar · `Ctrl+Shift+S` salvar como
 
 **Outros apps**
@@ -137,7 +139,8 @@ que funcionam de verdade.
   **Captura de tela** (preview, atraso de 3s e salvar como)
 - Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−),
   **Calendário com eventos** (criar/editar/excluir/concluir, cores e integração com o flyout),
-  Notas com múltiplas notas (salvamento automático)
+  Notas com múltiplas notas (Markdown, cores, fixar, ordenar, duplicar, exportar/importar,
+  salvamento automático)
 - Visualizador de imagens com **zoom, rotação, ajustar, navegar pela pasta** e definir como papel de parede
 
 **Janelas**
