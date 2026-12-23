@@ -9248,3 +9248,34 @@ body.resizing .win {
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
 }
+
+/* cantos arredondáveis (Configurações → Personalização) */
+.win,
+.flyout-panel,
+.flyout-menu,
+#start-menu,
+#ctx-menu,
+#desktop-ctx,
+.toast,
+.tile,
+.tbtn,
+.pbtn,
+.ac-qbtn,
+.w-quick-btn,
+.settings-nav-item,
+.wifi-item,
+.bt-item,
+#todo-input,
+#bw-url,
+#term-search-input,
+.exp-tab,
+.prompt-box,
+.calc-mem button,
+.ptool,
+.nav-btn {
+  border-radius: var(--ui-radius, 0px);
+}
+
+#taskbar {
+  border-radius: var(--ui-radius, 0px) var(--ui-radius, 0px) 0 0;
+}

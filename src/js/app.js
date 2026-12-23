@@ -76,6 +76,11 @@
   // ------------------------------------------------------------------ //
 
   const themeSelect = $("set-theme");
+  const cornerRadiusSel = $("set-corner-radius");
+
+  function applyCornerRadius(value) {
+    document.documentElement.style.setProperty("--ui-radius", `${Number(value) || 0}px`);
+  }
 
   function applyTheme(name) {
     if (!window.ADEX_THEMES[name]) name = "dark";
@@ -256,6 +261,7 @@
         "#0078d4";
     }
     if (themeSelect) themeSelect.value = document.documentElement.dataset.theme;
+    if (cornerRadiusSel) cornerRadiusSel.value = String(S.get("cornerRadius") || 0);
     syncGraphicsQuality();
     syncGameMode();
     syncContrastIcons();
@@ -584,6 +590,13 @@
   applyUiScale(AdexSettings.get("uiScale"));
   document.body.classList.toggle("taskbar-labels", Boolean(AdexSettings.get("taskbarLabels")));
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+  if (cornerRadiusSel) {
+    cornerRadiusSel.addEventListener("change", () => {
+      AdexSettings.set("cornerRadius", parseInt(cornerRadiusSel.value, 10) || 0);
+      applyCornerRadius(cornerRadiusSel.value);
+    });
+  }
+  applyCornerRadius(AdexSettings.get("cornerRadius"));
   if (accentInput) {
     accentInput.addEventListener("input", () => {
       AdexSettings.set("accentColor", accentInput.value);
