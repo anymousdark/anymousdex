@@ -1114,56 +1114,46 @@
 <div class="settings-layout">
         <nav class="settings-nav">
           <button class="settings-nav-item active" data-settings-section="sistema"><svg class="ic"><use href="#icon-monitor"/></svg><span>Sistema</span></button>
-          <button class="settings-nav-item" data-settings-section="aparencia"><svg class="ic"><use href="#icon-editor"/></svg><span>Aparência</span></button>
-          <button class="settings-nav-item" data-settings-section="terminal"><svg class="ic"><use href="#icon-terminal"/></svg><span>Terminal</span></button>
-          <button class="settings-nav-item" data-settings-section="navegador"><svg class="ic"><use href="#icon-browser"/></svg><span>Navegador</span></button>
-          <button class="settings-nav-item" data-settings-section="editor"><svg class="ic"><use href="#icon-editor"/></svg><span>Editor</span></button>
-          <button class="settings-nav-item" data-settings-section="sobre"><svg class="ic"><use href="#icon-shield"/></svg><span>Sobre</span></button>
+          <button class="settings-nav-item" data-settings-section="desempenho"><svg class="ic"><use href="#icon-timer"/></svg><span>Desempenho</span></button>
+          <button class="settings-nav-item" data-settings-section="dispositivos"><svg class="ic"><use href="#icon-bluetooth"/></svg><span>Dispositivos</span></button>
+          <button class="settings-nav-item" data-settings-section="rede"><svg class="ic"><use href="#icon-wifi"/></svg><span>Rede e Internet</span></button>
+          <button class="settings-nav-item" data-settings-section="personalizacao"><svg class="ic"><use href="#icon-editor"/></svg><span>Personalização</span></button>
+          <button class="settings-nav-item" data-settings-section="apps"><svg class="ic"><use href="#icon-files"/></svg><span>Apps</span></button>
+          <button class="settings-nav-item" data-settings-section="contas"><svg class="ic"><use href="#icon-user"/></svg><span>Contas</span></button>
+          <button class="settings-nav-item" data-settings-section="hora-idioma"><svg class="ic"><use href="#icon-calendar"/></svg><span>Hora e Idioma</span></button>
+          <button class="settings-nav-item" data-settings-section="jogos"><svg class="ic"><use href="#icon-mines"/></svg><span>Jogos</span></button>
+          <button class="settings-nav-item" data-settings-section="acessibilidade"><svg class="ic"><use href="#icon-accessibility"/></svg><span>Acessibilidade</span></button>
+          <button class="settings-nav-item" data-settings-section="privacidade"><svg class="ic"><use href="#icon-lock"/></svg><span>Privacidade</span></button>
+          <button class="settings-nav-item" data-settings-section="atualizacao"><svg class="ic"><use href="#icon-shield"/></svg><span>Atualização e Segurança</span></button>
+          <button class="settings-nav-item" data-settings-section="sobre"><svg class="ic"><use href="#icon-settings"/></svg><span>Sobre</span></button>
         </nav>
         <div class="settings-body">
           <section class="settings-section active" data-section="sistema">
             <h4>Sistema</h4>
-            <p class="settings-sub">Controles reais do Linux quando disponíveis.</p>
+            <p class="settings-sub">Informações reais da máquina, energia e efeitos visuais.</p>
+            <div class="setting"><span>Computador</span><span class="setting-note" id="set-sysinfo">--</span></div>
+            <div class="setting"><span>Processador</span><span class="setting-note" id="set-sys-cpu">--</span></div>
+            <div class="setting"><span>Kernel</span><span class="setting-note" id="set-sys-kernel">--</span></div>
+            <div class="setting"><span>Memória</span><span class="setting-note" id="set-sys-mem">--</span></div>
+            <div class="setting"><span>Bateria</span><span class="setting-note" id="set-battery">--</span></div>
             <label class="setting">
-              <span>Volume do sistema</span>
-              <input type="range" id="set-volume" min="0" max="100" step="1" />
-              <output id="set-volume-val">--%</output>
+              <span>Escala da interface</span>
+              <select id="set-ui-scale">
+                <option value="90">90%</option>
+                <option value="100">100%</option>
+                <option value="110">110%</option>
+                <option value="125">125%</option>
+              </select>
             </label>
             <label class="setting">
-              <span>Wi-Fi</span>
-              <span class="setting-note" id="set-wifi-ssid">--</span>
-              <input type="checkbox" id="set-wifi" />
+              <span>Qualidade gráfica</span>
+              <select id="set-graphics-quality">
+                <option value="alta">Alta (blur e animações)</option>
+                <option value="equilibrada">Equilibrada (blur, animações reduzidas)</option>
+                <option value="desempenho">Desempenho (sem blur e animações)</option>
+              </select>
             </label>
-            <div class="setting">
-              <span>Bateria</span>
-              <span class="setting-note" id="set-battery">--</span>
-            </div>
-            <div class="setting">
-              <span>Sistema</span>
-              <span class="setting-note" id="set-sysinfo">--</span>
-            </div>
-            <div class="setting">
-              <span>Configurações do sistema</span>
-              <span class="setting-note" id="set-system-settings-status"></span>
-              <button class="tbtn" id="set-system-settings" type="button">Abrir configurações do sistema</button>
-            </div>
-            <label class="setting">
-              <span>Sincronizar com o sistema automaticamente</span>
-              <input type="checkbox" id="set-auto-sync" />
-            </label>
-            <div class="setting">
-              <span>Estado da sincronização</span>
-              <span class="setting-note" id="set-sync-status">--</span>
-              <button class="tbtn" id="set-sync-now" type="button">Sincronizar agora</button>
-            </div>
-            <div class="setting">
-              <span>Energia</span>
-              <button class="tbtn" id="set-power-menu" type="button">Abrir menu de energia</button>
-            </div>
-            <div class="setting">
-              <span>Bloqueio</span>
-              <button class="tbtn" id="set-lock-inline" type="button">Bloquear agora</button>
-            </div>
+            <div class="setting"><span>Efeitos ativos</span><span class="setting-note" id="set-graphics-status">--</span></div>
             <label class="setting">
               <span>Bloquear automaticamente após</span>
               <select id="set-auto-lock">
@@ -1174,11 +1164,126 @@
                 <option value="60">1 hora</option>
               </select>
             </label>
+            <label class="setting">
+              <span>Restaurar apps ao iniciar</span>
+              <input type="checkbox" id="set-restore-apps" />
+            </label>
+            <div class="setting">
+              <span>Energia</span>
+              <button class="tbtn" id="set-power-menu" type="button">Abrir menu de energia</button>
+            </div>
+            <div class="setting">
+              <span>Configurações do sistema</span>
+              <span class="setting-note" id="set-system-settings-status"></span>
+              <button class="tbtn" id="set-system-settings" type="button">Abrir</button>
+            </div>
+            <label class="setting">
+              <span>Sincronizar com o sistema automaticamente</span>
+              <input type="checkbox" id="set-auto-sync" />
+            </label>
+            <div class="setting">
+              <span>Estado da sincronização</span>
+              <span class="setting-note" id="set-sync-status">--</span>
+              <button class="tbtn" id="set-sync-now" type="button">Sincronizar agora</button>
+            </div>
           </section>
 
-          <section class="settings-section" data-section="aparencia">
-            <h4>Aparência</h4>
-            <p class="settings-sub">Tema, cores, papel de parede e animações.</p>
+          <section class="settings-section" data-section="desempenho">
+            <h4>Desempenho</h4>
+            <p class="settings-sub">Qualidade gráfica, uso de recursos e FPS da interface em tempo real.</p>
+            <div class="setting">
+              <span>Qualidade gráfica atual</span>
+              <span class="setting-note" id="set-perf-quality">--</span>
+              <button class="tbtn" id="set-perf-quality-open" type="button">Ajustar em Sistema</button>
+            </div>
+            <label class="setting">
+              <span>Efeitos de transparência (blur)</span>
+              <input type="checkbox" id="set-transparency-d" data-mirror="set-transparency" />
+            </label>
+            <label class="setting">
+              <span>Reduzir animações</span>
+              <input type="checkbox" id="set-reduce-motion-d" data-mirror="set-reduce-motion" />
+            </label>
+            <label class="setting">
+              <span>Modo desempenho (sem blur e animações)</span>
+              <input type="checkbox" id="set-performance-mode" />
+            </label>
+            <div class="setting"><span>Uso do AnymousDEX</span><span class="setting-note" id="set-app-usage">--</span></div>
+            <div class="setting"><span>Memória do app</span><span class="setting-note" id="set-app-memory">--</span></div>
+            <div class="setting"><span>Processos</span><span class="setting-note" id="set-app-processes">--</span></div>
+            <div class="setting setting-stack">
+              <span>FPS da interface</span>
+              <div class="settings-fps">
+                <b id="set-fps-value">--</b><span class="settings-fps-unit">fps</span>
+                <canvas id="set-fps-canvas" width="360" height="52" aria-label="Histórico de FPS"></canvas>
+              </div>
+            </div>
+            <div class="setting">
+              <span>Janelas minimizadas</span>
+              <span class="setting-note" id="set-minimized-count">--</span>
+              <button class="tbtn" id="set-close-minimized" type="button">Fechar apps minimizados</button>
+            </div>
+            <div class="setting">
+              <span>Cache do navegador embutido</span>
+              <span class="setting-note" id="set-browser-cache-status"></span>
+              <button class="tbtn" id="set-clear-browser-cache" type="button">Limpar cache</button>
+            </div>
+            <div class="setting">
+              <span>Monitor do Sistema</span>
+              <button class="tbtn" id="set-open-monitor" type="button">Abrir Monitor</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="dispositivos">
+            <h4>Dispositivos</h4>
+            <p class="settings-sub">Som, Bluetooth e dispositivos conectados.</p>
+            <label class="setting">
+              <span>Volume do sistema</span>
+              <input type="range" id="set-volume" min="0" max="100" step="1" />
+              <output id="set-volume-val">--%</output>
+            </label>
+            <div class="setting"><span>Dispositivo de áudio</span><span class="setting-note" id="set-audio-device">--</span></div>
+            <label class="setting">
+              <span>Bluetooth</span>
+              <input type="checkbox" id="set-bt-power" />
+            </label>
+            <div class="setting setting-stack">
+              <span>Dispositivos Bluetooth</span>
+              <div class="settings-list" id="set-bt-list"><div class="settings-empty">Abra esta categoria para procurar dispositivos.</div></div>
+              <span class="setting-note" id="set-bt-status"></span>
+            </div>
+            <div class="setting">
+              <span>Rede e Bluetooth</span>
+              <button class="tbtn" id="set-open-network-flyout" type="button">Abrir flyout</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="rede">
+            <h4>Rede e Internet</h4>
+            <p class="settings-sub">Wi-Fi, conexão atual e navegador embutido.</p>
+            <label class="setting">
+              <span>Wi-Fi</span>
+              <span class="setting-note" id="set-wifi-ssid">--</span>
+              <input type="checkbox" id="set-wifi" />
+            </label>
+            <div class="setting">
+              <span>Rede e Bluetooth</span>
+              <button class="tbtn" id="set-open-network" type="button">Abrir flyout</button>
+            </div>
+            <div class="setting">
+              <span>Configurações de rede do sistema</span>
+              <span class="setting-note" id="set-network-settings-status"></span>
+              <button class="tbtn" id="set-system-network-settings" type="button">Abrir</button>
+            </div>
+            <label class="setting">
+              <span>Página inicial do navegador</span>
+              <input type="text" id="set-homepage" placeholder="https://…" spellcheck="false" />
+            </label>
+          </section>
+
+          <section class="settings-section" data-section="personalizacao">
+            <h4>Personalização</h4>
+            <p class="settings-sub">Tema, cores, papel de parede, barra de tarefas e animações.</p>
             <label class="setting">
               <span>Tema</span>
               <select id="set-theme"></select>
@@ -1209,35 +1314,20 @@
               <input type="checkbox" id="set-widgets" />
             </label>
             <label class="setting">
+              <span>Efeitos de transparência (blur)</span>
+              <input type="checkbox" id="set-transparency" />
+            </label>
+            <label class="setting">
               <span>Reduzir animações (mais leve)</span>
               <input type="checkbox" id="set-reduce-motion" />
             </label>
             <label class="setting">
-              <span>Modo desempenho (sem blur e animações)</span>
-              <input type="checkbox" id="set-performance-mode" />
-            </label>
-            <label class="setting">
-              <span>Relógio com segundos</span>
-              <input type="checkbox" id="set-clock-seconds" />
-            </label>
-            <label class="setting">
-              <span>Formato do relógio</span>
-              <select id="set-clock-format">
-                <option value="24h">24 horas</option>
-                <option value="12h">12 horas (AM/PM)</option>
+              <span>Estilo dos ícones</span>
+              <select id="set-icon-style">
+                <option value="color">Colorido (Windows 10)</option>
+                <option value="mono">Monocromático</option>
+                <option value="contrast">Alto contraste</option>
               </select>
-            </label>
-            <label class="setting">
-              <span>Formato da data</span>
-              <select id="set-clock-date-format">
-                <option value="dd/mm/aaaa">dd/mm/aaaa</option>
-                <option value="aaaa-mm-dd">aaaa-mm-dd</option>
-                <option value="long">23 de dez</option>
-              </select>
-            </label>
-            <label class="setting">
-              <span>Efeitos de transparência (blur)</span>
-              <input type="checkbox" id="set-transparency" />
             </label>
             <label class="setting">
               <span>Tamanho dos ícones da área de trabalho</span>
@@ -1256,28 +1346,18 @@
               </select>
             </label>
             <label class="setting">
-              <span>Estilo dos ícones</span>
-              <select id="set-icon-style">
-                <option value="color">Colorido (Windows 10)</option>
-                <option value="mono">Monocromático</option>
-                <option value="contrast">Alto contraste</option>
-              </select>
-            </label>
-            <label class="setting">
-              <span>Escala da interface</span>
-              <select id="set-ui-scale">
-                <option value="90">90%</option>
-                <option value="100">100%</option>
-                <option value="110">110%</option>
-                <option value="125">125%</option>
-              </select>
-            </label>
-            <label class="setting">
               <span>Tamanho dos tiles do menu Iniciar</span>
               <select id="set-tile-size">
                 <option value="small">Pequeno</option>
                 <option value="medium">Médio</option>
                 <option value="large">Grande</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Posição da barra de tarefas</span>
+              <select id="set-taskbar-position">
+                <option value="bottom">Inferior</option>
+                <option value="top">Superior</option>
               </select>
             </label>
             <label class="setting">
@@ -1289,10 +1369,22 @@
               <input type="checkbox" id="set-auto-hide-taskbar" />
             </label>
             <label class="setting">
-              <span>Posição da barra de tarefas</span>
-              <select id="set-taskbar-position">
-                <option value="bottom">Inferior</option>
-                <option value="top">Superior</option>
+              <span>Formato do relógio</span>
+              <select id="set-clock-format-p" data-mirror="set-clock-format">
+                <option value="24h">24 horas</option>
+                <option value="12h">12 horas (AM/PM)</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Relógio com segundos</span>
+              <input type="checkbox" id="set-clock-seconds-p" data-mirror="set-clock-seconds" />
+            </label>
+            <label class="setting">
+              <span>Formato da data</span>
+              <select id="set-clock-date-format-p" data-mirror="set-clock-date-format">
+                <option value="dd/mm/aaaa">dd/mm/aaaa</option>
+                <option value="aaaa-mm-dd">aaaa-mm-dd</option>
+                <option value="long">23 de dez</option>
               </select>
             </label>
             <label class="setting">
@@ -1311,19 +1403,7 @@
                 <option value="top-right">Canto superior direito</option>
               </select>
             </label>
-            <label class="setting">
-              <span>Não perturbe</span>
-              <input type="checkbox" id="set-dnd" />
-            </label>
-            <label class="setting">
-              <span>Restaurar apps ao iniciar</span>
-              <input type="checkbox" id="set-restore-apps" />
-            </label>
-          </section>
-
-          <section class="settings-section" data-section="terminal">
-            <h4>Terminal</h4>
-            <p class="settings-sub">Aparência e comportamento do terminal.</p>
+            <div class="settings-group-title">Terminal e editor</div>
             <label class="setting">
               <span>Fonte do terminal</span>
               <input type="range" id="set-term-font" min="10" max="22" step="0.5" />
@@ -1341,20 +1421,6 @@
               <span>Copiar ao selecionar</span>
               <input type="checkbox" id="set-copy-on-select" />
             </label>
-          </section>
-
-          <section class="settings-section" data-section="navegador">
-            <h4>Navegador</h4>
-            <p class="settings-sub">Página inicial e comportamento do navegador embutido.</p>
-            <label class="setting">
-              <span>Página inicial</span>
-              <input type="text" id="set-homepage" placeholder="https://…" spellcheck="false" />
-            </label>
-          </section>
-
-          <section class="settings-section" data-section="editor">
-            <h4>Editor</h4>
-            <p class="settings-sub">Tamanho da fonte do editor de texto.</p>
             <label class="setting">
               <span>Fonte do editor</span>
               <input type="range" id="set-editor-font" min="10" max="20" step="1" />
@@ -1362,13 +1428,188 @@
             </label>
           </section>
 
+          <section class="settings-section" data-section="apps">
+            <h4>Apps</h4>
+            <p class="settings-sub">Apps do AnymousDEX, apps instalados no sistema e fixados na barra.</p>
+            <div class="setting setting-stack">
+              <span>Apps do AnymousDEX</span>
+              <div class="settings-list" id="set-apps-list"></div>
+            </div>
+            <div class="setting setting-stack">
+              <span>Apps do sistema <span class="settings-mini" id="set-sys-apps-count"></span></span>
+              <input type="text" id="set-sys-app-search" placeholder="Filtrar apps instalados…" spellcheck="false" />
+              <div class="settings-list settings-list-tall" id="set-sys-apps-list"><div class="settings-empty">Abra esta categoria para listar os apps.</div></div>
+            </div>
+            <div class="setting setting-stack">
+              <span>Fixados na barra de tarefas</span>
+              <div class="settings-list" id="set-pinned-list"></div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="contas">
+            <h4>Contas</h4>
+            <p class="settings-sub">Sua conta local e opções de sessão.</p>
+            <div class="settings-account">
+              <span class="settings-avatar" id="set-account-avatar">U</span>
+              <div class="settings-account-info">
+                <b id="set-account-name">--</b>
+                <span class="setting-note" id="set-account-host">--</span>
+              </div>
+            </div>
+            <div class="setting">
+              <span>Bloquear agora</span>
+              <button class="tbtn" id="set-lock-inline" type="button">Bloquear</button>
+            </div>
+            <div class="setting">
+              <span>Sair do AnymousDEX</span>
+              <button class="tbtn" id="set-signout" type="button">Sair</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="hora-idioma">
+            <h4>Hora e Idioma</h4>
+            <p class="settings-sub">Relógio da barra, idioma da interface e fuso horário real.</p>
+            <label class="setting">
+              <span>Formato do relógio</span>
+              <select id="set-clock-format">
+                <option value="24h">24 horas</option>
+                <option value="12h">12 horas (AM/PM)</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Relógio com segundos</span>
+              <input type="checkbox" id="set-clock-seconds" />
+            </label>
+            <label class="setting">
+              <span>Formato da data</span>
+              <select id="set-clock-date-format">
+                <option value="dd/mm/aaaa">dd/mm/aaaa</option>
+                <option value="aaaa-mm-dd">aaaa-mm-dd</option>
+                <option value="long">23 de dez</option>
+              </select>
+            </label>
+            <div class="setting"><span>Idioma da interface</span><span class="setting-note" id="set-language">--</span></div>
+            <div class="setting"><span>Fuso horário</span><span class="setting-note" id="set-timezone">--</span></div>
+            <div class="setting"><span>Agora</span><span class="setting-note" id="set-current-time">--</span></div>
+            <div class="setting">
+              <span>Data e hora do sistema</span>
+              <span class="setting-note" id="set-datetime-status"></span>
+              <button class="tbtn" id="set-open-datetime-settings" type="button">Abrir configurações</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="jogos">
+            <h4>Jogos</h4>
+            <p class="settings-sub">Campo Minado e modo jogo com efeito real nos efeitos da interface.</p>
+            <div class="setting">
+              <span>Campo Minado</span>
+              <button class="tbtn" id="set-open-mines" type="button">Abrir jogo</button>
+            </div>
+            <label class="setting">
+              <span>Modo jogo (esconde widgets e desliga animações)</span>
+              <input type="checkbox" id="set-game-mode" />
+            </label>
+            <div class="setting"><span>Estado do modo jogo</span><span class="setting-note" id="set-game-mode-status">--</span></div>
+          </section>
+
+          <section class="settings-section" data-section="acessibilidade">
+            <h4>Acessibilidade</h4>
+            <p class="settings-sub">Animações, escala, contraste e atalhos de teclado.</p>
+            <label class="setting">
+              <span>Reduzir animações</span>
+              <input type="checkbox" id="set-reduce-motion-a" data-mirror="set-reduce-motion" />
+            </label>
+            <label class="setting">
+              <span>Escala da interface</span>
+              <select id="set-ui-scale-a" data-mirror="set-ui-scale">
+                <option value="90">90%</option>
+                <option value="100">100%</option>
+                <option value="110">110%</option>
+                <option value="125">125%</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Ícones em alto contraste</span>
+              <input type="checkbox" id="set-contrast-icons" />
+            </label>
+            <div class="setting setting-stack">
+              <span>Atalhos de teclado</span>
+              <ul class="settings-kbd">
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span><span>Bloquear a tela</span></li>
+                <li><span class="keys"><kbd>F11</kbd></span><span>Tela cheia</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>1</kbd></span><span>Abrir Terminal</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>2</kbd></span><span>Abrir Navegador</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>3</kbd></span><span>Abrir Editor</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>4</kbd></span><span>Abrir Configurações</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>E</kbd></span><span>Abrir Explorador de Arquivos</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>K</kbd></span><span>Pesquisar no menu Iniciar</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></span><span>Nova aba do terminal</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>W</kbd></span><span>Fechar aba do terminal</span></li>
+                <li><span class="keys"><kbd>Esc</kbd></span><span>Fechar Configurações</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="privacidade">
+            <h4>Privacidade</h4>
+            <p class="settings-sub">Notificações e limpeza de históricos locais.</p>
+            <label class="setting">
+              <span>Não perturbe</span>
+              <input type="checkbox" id="set-dnd" />
+            </label>
+            <div class="setting"><span>Notificações</span><span class="setting-note" id="set-notif-count">--</span></div>
+            <div class="setting">
+              <span>Histórico do navegador</span>
+              <span class="setting-note" id="set-browser-history-count">--</span>
+              <button class="tbtn" id="set-clear-browser-history" type="button">Limpar</button>
+            </div>
+            <div class="setting">
+              <span>Downloads do navegador</span>
+              <span class="setting-note" id="set-downloads-count">--</span>
+              <button class="tbtn" id="set-clear-downloads" type="button">Limpar</button>
+            </div>
+            <div class="setting">
+              <span>Histórico da área de transferência</span>
+              <span class="setting-note" id="set-clipboard-count">--</span>
+              <button class="tbtn" id="set-clear-clipboard" type="button">Limpar</button>
+            </div>
+            <div class="setting"><span>Status</span><span class="setting-note" id="set-privacy-status"></span></div>
+          </section>
+
+          <section class="settings-section" data-section="atualizacao">
+            <h4>Atualização e Segurança</h4>
+            <p class="settings-sub">Versão, sessão gráfica e bloqueio de tela.</p>
+            <div class="setting"><span>Versão atual</span><span class="setting-note" id="settings-version">--</span></div>
+            <div class="setting">
+              <span>Atualizações</span>
+              <span class="setting-note" id="set-update-status"></span>
+              <button class="tbtn" id="set-check-update" type="button">Verificar atualização</button>
+            </div>
+            <div class="setting"><span>Sessão gráfica</span><span class="setting-note" id="set-session-type">--</span></div>
+            <div class="setting">
+              <span>Repositório</span>
+              <button class="tbtn" id="set-open-repo" type="button">Abrir no navegador</button>
+            </div>
+            <div class="setting">
+              <span>Bloqueio de tela</span>
+              <span class="setting-note" id="set-lock-status">--</span>
+              <button class="tbtn" id="set-lock-security" type="button">Bloquear agora</button>
+            </div>
+          </section>
+
           <section class="settings-section" data-section="sobre">
             <h4>Sobre</h4>
             <p class="settings-sub">AnymousDEX - ambiente de trabalho para Linux inspirado no Windows 10.</p>
-            <div class="setting"><span>Versão</span><span class="setting-note" id="settings-version">--</span></div>
-            <div class="setting"><span>Ícones</span><span class="setting-note">Tema Windows 10 · B00merang Project</span></div>
-            <div class="setting"><span>Base</span><span class="setting-note">Electron · Linux</span></div>
-            <div class="setting"><span>Repositório</span><span class="setting-note">github.com/anymousdark/anymousdex</span></div>
+            <div class="setting"><span>Versão</span><span class="setting-note" id="set-about-version">--</span></div>
+            <div class="setting"><span>Base</span><span class="setting-note" id="set-about-electron">Electron · Linux</span></div>
+            <div class="setting"><span>Tema de ícones</span><span class="setting-note">Windows 10 · B00merang Project</span></div>
+            <div class="setting"><span>Licença</span><span class="setting-note">GPL-3.0</span></div>
+            <div class="setting"><span>Créditos</span><span class="setting-note">AnymousDEX por aycher · ícones do B00merang Project</span></div>
+            <div class="setting">
+              <span>Repositório</span>
+              <span class="setting-note">github.com/anymousdark/anymousdex</span>
+              <button class="tbtn" id="set-about-repo" type="button">Abrir</button>
+            </div>
           </section>
         </div>
       </div>
@@ -1376,8 +1617,8 @@
         <button class="tbtn" id="settings-lock">Bloquear tela</button>
         <button class="tbtn" id="settings-reset">Restaurar padrões</button>
       </footer>
-        </div>
-      </section>
+    </div>
+  </section>
 
       <section class="win" data-app="screenshot" hidden>
         <header class="win-titlebar">

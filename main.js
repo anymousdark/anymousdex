@@ -456,6 +456,30 @@ function registerWindowIpc() {
 
   ipcMain.handle('sys:version', () => app.getVersion());
 
+  // Sessão gráfica atual (X11/Wayland) para as Configurações.
+  ipcMain.handle('sys:session', () => {
+    const ozoneArg = process.argv.find((arg) => arg.startsWith('--ozone-platform='));
+    return {
+      sessionType: process.env.XDG_SESSION_TYPE || '',
+      display: process.env.DISPLAY || '',
+      wayland: process.env.WAYLAND_DISPLAY || '',
+      desktop: process.env.XDG_CURRENT_DESKTOP || '',
+      ozone: ozoneArg ? ozoneArg.split('=')[1] : '',
+    };
+  });
+
+  // Uso de memória do próprio AnymousDEX (soma dos processos do app).
+  ipcMain.handle('sys:app-metrics', () => {
+    try {
+      const metrics = app.getAppMetrics();
+      let memoryKB = 0;
+      for (const m of metrics) memoryKB += (m.memory && m.memory.workingSetSize) || 0;
+      return { processes: metrics.length, memoryKB };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
   ipcMain.handle('shell:screenshot', async () => {
     if (!mainWindow) return { error: 'janela indisponível' };
     try {
@@ -1549,6 +1573,15 @@ function registerBrowserDownloads() {
       removed += 1;
     }
     return { ok: true, removed };
+  });
+
+  ipcMain.handle('browser:clear-cache', async () => {
+    try {
+      await session.fromPartition(BROWSER_PARTITION).clearCache();
+      return { ok: true };
+    } catch (err) {
+      return { error: err.message };
+    }
   });
 }
 

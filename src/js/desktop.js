@@ -167,6 +167,22 @@
     updateTaskbar();
   }
 
+  function getMinimizedApps() {
+    return [...wins.values()]
+      .filter((w) => w.minimized && !w.el.hidden)
+      .map((w) => (APPS[w.app] ? APPS[w.app].title : w.app));
+  }
+
+  function closeMinimizedApps() {
+    let closed = 0;
+    for (const w of [...wins.values()]) {
+      if (!w.minimized || w.el.hidden) continue;
+      closeApp(w.app);
+      closed += 1;
+    }
+    return closed;
+  }
+
   function animateSnap(w) {
     w.el.classList.add("snapping");
     setTimeout(() => w.el.classList.remove("snapping"), 220);
@@ -867,8 +883,9 @@
 
   // Índice local de configurações e ações da busca global.
   const SEARCH_ACTIONS = [
-    { name: "Aparência", keywords: ["tema", "cor", "cores", "aparência", "aparencia", "tema escuro", "tema claro", "modo escuro"], icon: "icon-settings", run: () => openSettingsSection("aparencia") },
-    { name: "Papel de parede", keywords: ["papel de parede", "wallpaper", "fundo", "plano de fundo"], icon: "icon-images", run: () => openSettingsSection("aparencia") },
+    { name: "Aparência", keywords: ["tema", "cor", "cores", "aparência", "aparencia", "tema escuro", "tema claro", "modo escuro"], icon: "icon-settings", run: () => openSettingsSection("personalizacao") },
+    { name: "Papel de parede", keywords: ["papel de parede", "wallpaper", "fundo", "plano de fundo"], icon: "icon-images", run: () => openSettingsSection("personalizacao") },
+    { name: "Qualidade gráfica", keywords: ["qualidade", "gráfica", "grafica", "desempenho", "performance", "blur", "animações", "animacoes", "fps"], icon: "icon-monitor", run: () => openSettingsSection("desempenho") },
     { name: "Configurações", keywords: ["configurações", "configuracoes", "ajustes", "definições", "definicoes", "sistema"], icon: "icon-settings", app: "settings", run: () => openApp("settings") },
     { name: "Volume", keywords: ["volume", "som", "áudio", "audio", "mudo", "alto-falante"], icon: "icon-volume", run: () => openActionCenterSearch() },
     { name: "Brilho", keywords: ["brilho", "luminosidade"], icon: "icon-monitor", run: () => openActionCenterSearch() },
@@ -2306,6 +2323,8 @@
     openPlace,
     closeApp,
     minimizeApp,
+    getMinimizedApps,
+    closeMinimizedApps,
     pinApp,
     unpinApp,
     isPinned,

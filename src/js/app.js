@@ -208,9 +208,11 @@
     syncSettingsInputs();
     if (window.AdexDesktop) window.AdexDesktop.openApp("settings");
     refreshSettingsHardware();
+    refreshSectionExtras(activeSettingsSection());
   }
 
   function closeSettings() {
+    stopFpsMeter();
     if (window.AdexDesktop) window.AdexDesktop.closeApp("settings");
   }
 
@@ -252,6 +254,10 @@
         "#0078d4";
     }
     if (themeSelect) themeSelect.value = document.documentElement.dataset.theme;
+    syncGraphicsQuality();
+    syncGameMode();
+    syncContrastIcons();
+    syncMirrors();
   }
 
   // navegação entre as seções do app de Configurações
@@ -263,6 +269,7 @@
       for (const sec of document.querySelectorAll(".settings-section")) {
         sec.classList.toggle("active", sec.dataset.section === target);
       }
+      refreshSectionExtras(target);
     });
   }
 
@@ -339,11 +346,15 @@
     });
   }
 
+  let appVersion = "--";
   if (window.anymousdex.system && $("settings-version")) {
     window.anymousdex.system
       .version()
       .then((v) => {
-        $("settings-version").textContent = v || "--";
+        appVersion = v || "--";
+        $("settings-version").textContent = appVersion;
+        const aboutVersion = $("set-about-version");
+        if (aboutVersion) aboutVersion.textContent = appVersion;
       })
       .catch(() => {});
   }
@@ -382,12 +393,16 @@
   applyReduceMotion(AdexSettings.get("reduceMotion"));
   applyPerformanceMode(AdexSettings.get("performanceMode"));
   if (clockSecondsChk) {
-    clockSecondsChk.addEventListener("change", () => AdexSettings.set("clockSeconds", clockSecondsChk.checked));
+    clockSecondsChk.addEventListener("change", () => {
+      AdexSettings.set("clockSeconds", clockSecondsChk.checked);
+      tickClock();
+    });
   }
   if (autoLockSelect) {
-    autoLockSelect.addEventListener("change", () =>
-      AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0)
-    );
+    autoLockSelect.addEventListener("change", () => {
+      AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0);
+      refreshLockStatus();
+    });
   }
   if (autoSyncChk) {
     autoSyncChk.addEventListener("change", () => {
@@ -537,10 +552,845 @@
     applyTheme("dark");
     applyAccent("");
     applyReduceMotion(false);
+    applyPerformanceMode(false);
+    applyTransparency(true);
+    applyUiScale(100);
+    applyTileSize("medium");
     applyIconStyle(AdexSettings.get("iconStyle"));
     applyWallpaper();
     tickClock();
+    syncGraphicsQuality();
+    syncGameMode();
   });
+
+  // ------------------------------------------------------------------ //
+  // Configurações: categorias do Windows 10 (seções novas)
+  // ------------------------------------------------------------------ //
+
+  const esc = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function fmtBytes(bytes) {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n <= 0) return "--";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let value = n;
+    let i = 0;
+    while (value >= 1024 && i < units.length - 1) {
+      value /= 1024;
+      i += 1;
+    }
+    return `${value.toFixed(value >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+  }
+
+  // Espelhos: controles extras que reutilizam o mesmo ajuste de um controle principal.
+  function syncMirrors() {
+    for (const mirror of document.querySelectorAll("[data-mirror]")) {
+      const primary = document.getElementById(mirror.dataset.mirror);
+      if (!primary) continue;
+      if (mirror.type === "checkbox") mirror.checked = primary.checked;
+      else mirror.value = primary.value;
+      mirror.disabled = primary.disabled;
+    }
+  }
+
+  function setupMirrors() {
+    for (const mirror of document.querySelectorAll("[data-mirror]")) {
+      const primary = document.getElementById(mirror.dataset.mirror);
+      if (!primary) continue;
+      const event = mirror.tagName === "SELECT" || mirror.type === "checkbox" ? "change" : "input";
+      mirror.addEventListener(event, () => {
+        if (mirror.type === "checkbox") primary.checked = mirror.checked;
+        else primary.value = mirror.value;
+        primary.dispatchEvent(new Event(event, { bubbles: true }));
+        syncMirrors();
+      });
+    }
+    syncMirrors();
+  }
+
+  // ---------------- Qualidade gráfica ----------------
+
+  const graphicsQualitySel = $("set-graphics-quality");
+
+  function graphicsQuality() {
+    if (AdexSettings.get("performanceMode")) return "desempenho";
+    if (AdexSettings.get("reduceMotion")) return "equilibrada";
+    return "alta";
+  }
+
+  function syncGraphicsQuality() {
+    if (graphicsQualitySel) graphicsQualitySel.value = graphicsQuality();
+    const status = $("set-graphics-status");
+    if (status) {
+      status.textContent = [
+        AdexSettings.get("transparency") !== false ? "transparência ligada" : "transparência desligada",
+        AdexSettings.get("performanceMode") ? "sem blur" : "blur ligado",
+        AdexSettings.get("reduceMotion") ? "animações reduzidas" : "animações ligadas",
+      ].join(" · ");
+    }
+    const perfQuality = $("set-perf-quality");
+    if (perfQuality) perfQuality.textContent = { alta: "Alta", equilibrada: "Equilibrada", desempenho: "Desempenho" }[graphicsQuality()];
+  }
+
+  function applyGraphicsQuality(value) {
+    const preset =
+      value === "desempenho"
+        ? { performanceMode: true, reduceMotion: true, transparency: false }
+        : value === "equilibrada"
+          ? { performanceMode: false, reduceMotion: true, transparency: true }
+          : { performanceMode: false, reduceMotion: false, transparency: true };
+    AdexSettings.set("performanceMode", preset.performanceMode);
+    AdexSettings.set("reduceMotion", preset.reduceMotion);
+    AdexSettings.set("transparency", preset.transparency);
+    applyPerformanceMode(preset.performanceMode);
+    applyReduceMotion(preset.reduceMotion);
+    applyTransparency(preset.transparency);
+    syncSettingsInputs();
+  }
+
+  if (graphicsQualitySel) {
+    graphicsQualitySel.addEventListener("change", () => applyGraphicsQuality(graphicsQualitySel.value));
+  }
+  const perfQualityOpen = $("set-perf-quality-open");
+  if (perfQualityOpen) {
+    perfQualityOpen.addEventListener("click", () => {
+      const btn = document.querySelector('[data-settings-section="sistema"]');
+      if (btn) btn.click();
+    });
+  }
+
+  // ---------------- Modo jogo ----------------
+
+  const GAME_PREV_KEY = "anymousdex-game-mode-prev";
+  const gameModeChk = $("set-game-mode");
+
+  function gameModeActive() {
+    return (
+      AdexSettings.get("showWidgets") === false &&
+      Boolean(AdexSettings.get("reduceMotion")) &&
+      Boolean(AdexSettings.get("performanceMode"))
+    );
+  }
+
+  function syncGameMode() {
+    if (gameModeChk) gameModeChk.checked = gameModeActive();
+    const status = $("set-game-mode-status");
+    if (status) status.textContent = gameModeActive() ? "Ativo: widgets ocultos e animações desligadas." : "Desligado: efeitos normais.";
+  }
+
+  if (gameModeChk) {
+    gameModeChk.addEventListener("change", () => {
+      if (gameModeChk.checked) {
+        try {
+          localStorage.setItem(
+            GAME_PREV_KEY,
+            JSON.stringify({
+              showWidgets: AdexSettings.get("showWidgets"),
+              reduceMotion: AdexSettings.get("reduceMotion"),
+              performanceMode: AdexSettings.get("performanceMode"),
+            })
+          );
+        } catch (err) {
+          /* ignora */
+        }
+        AdexSettings.set("showWidgets", false);
+        AdexSettings.set("reduceMotion", true);
+        AdexSettings.set("performanceMode", true);
+      } else {
+        let prev = {};
+        try {
+          prev = JSON.parse(localStorage.getItem(GAME_PREV_KEY) || "{}");
+        } catch (err) {
+          prev = {};
+        }
+        AdexSettings.set("showWidgets", prev.showWidgets === true);
+        AdexSettings.set("reduceMotion", Boolean(prev.reduceMotion));
+        AdexSettings.set("performanceMode", Boolean(prev.performanceMode));
+        try {
+          localStorage.removeItem(GAME_PREV_KEY);
+        } catch (err) {
+          /* ignora */
+        }
+      }
+      syncSettingsInputs();
+      syncGameMode();
+    });
+  }
+  const openMinesBtn = $("set-open-mines");
+  if (openMinesBtn) {
+    openMinesBtn.addEventListener("click", () => {
+      if (window.AdexDesktop) window.AdexDesktop.openApp("mines");
+    });
+  }
+
+  // ---------------- Dispositivos: Bluetooth, áudio ----------------
+
+  const btPowerChk = $("set-bt-power");
+  const btListBox = $("set-bt-list");
+  const btStatus = $("set-bt-status");
+
+  async function refreshBluetoothSettings() {
+    if (!btListBox) return;
+    if (!window.anymousdex.hardware || !window.anymousdex.hardware.btList) {
+      btListBox.innerHTML = '<div class="settings-empty">Bluetooth indisponível neste sistema.</div>';
+      return;
+    }
+    btListBox.innerHTML = '<div class="settings-empty">Procurando dispositivos…</div>';
+    if (btStatus) btStatus.textContent = "";
+    let res = null;
+    try {
+      res = await window.anymousdex.hardware.btList();
+    } catch (err) {
+      res = { error: err.message };
+    }
+    if (!res || res.error) {
+      btListBox.innerHTML = `<div class="settings-empty">${esc((res && res.error) || "Bluetooth indisponível")}</div>`;
+      return;
+    }
+    if (btPowerChk && document.activeElement !== btPowerChk) btPowerChk.checked = Boolean(res.enabled);
+    const items = res.items || [];
+    if (!items.length) {
+      btListBox.innerHTML = '<div class="settings-empty">Nenhum dispositivo emparelhado.</div>';
+      return;
+    }
+    btListBox.innerHTML = "";
+    for (const dev of items) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "settings-app-row" + (dev.connected ? " connected" : "");
+      row.innerHTML = `<svg class="ic"><use href="#icon-bluetooth"/></svg><span>${esc(dev.name)}</span><span class="settings-mini">${dev.connected ? "conectado" : dev.paired ? "emparelhado" : ""}</span>`;
+      row.addEventListener("click", async () => {
+        if (!window.anymousdex.hardware.btAction) return;
+        const action = dev.connected ? "disconnect" : "connect";
+        if (btStatus) btStatus.textContent = `${dev.name}: ${action === "connect" ? "conectando…" : "desconectando…"}`;
+        const r = await window.anymousdex.hardware.btAction({ address: dev.address, action });
+        if (btStatus) {
+          btStatus.textContent =
+            r && r.ok ? `${dev.name}: ${action === "connect" ? "conectado" : "desconectado"}.` : (r && r.error) || "falha no Bluetooth";
+        }
+        refreshBluetoothSettings();
+      });
+      btListBox.appendChild(row);
+    }
+  }
+
+  if (btPowerChk) {
+    btPowerChk.addEventListener("change", async () => {
+      if (!window.anymousdex.hardware || !window.anymousdex.hardware.btPower) return;
+      const res = await window.anymousdex.hardware.btPower(btPowerChk.checked);
+      if (res && typeof res.enabled === "boolean") btPowerChk.checked = res.enabled;
+      refreshBluetoothSettings();
+    });
+  }
+
+  async function refreshAudioDevice() {
+    const el = $("set-audio-device");
+    if (!el) return;
+    let name = "";
+    try {
+      const res = await window.anymousdex.files.read("/proc/asound/cards");
+      if (res && res.content) {
+        const line = res.content.split("\n").find((l) => /^\s*\d+\s+\[/.test(l));
+        if (line) name = line.replace(/^\s*\d+\s+\[[^\]]*\]:\s*/, "").trim();
+      }
+    } catch (err) {
+      /* sem /proc/asound */
+    }
+    if (!name && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const out = devices.find((d) => d.kind === "audiooutput" && d.label);
+        if (out) name = out.label;
+      } catch (err) {
+        /* sem permissão */
+      }
+    }
+    el.textContent = name || "Saída padrão do sistema (PulseAudio/PipeWire)";
+  }
+
+  // ---------------- Informações do sistema e da conta ----------------
+
+  async function refreshSystemInfo() {
+    if (!window.anymousdex.stats) return;
+    try {
+      const info = await window.anymousdex.stats.staticInfo();
+      if (!info) return;
+      const sysinfo = $("set-sysinfo");
+      if (sysinfo) sysinfo.textContent = [info.hostname, info.distro, info.arch].filter(Boolean).join(" · ");
+      const cpu = $("set-sys-cpu");
+      if (cpu) cpu.textContent = [info.cpuBrand, info.cores ? `${info.cores} núcleos` : ""].filter(Boolean).join(" · ") || "--";
+      const name = $("set-account-name");
+      if (name) name.textContent = info.username || "Usuário";
+      const avatar = $("set-account-avatar");
+      if (avatar) avatar.textContent = (info.username || "U").slice(0, 1).toUpperCase();
+      const host = $("set-account-host");
+      if (host) host.textContent = [info.hostname, info.home].filter(Boolean).join(" · ") || "Conta local";
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  async function refreshKernelAndMemory() {
+    if (!window.anymousdex.files) return;
+    try {
+      const k = await window.anymousdex.files.read("/proc/sys/kernel/osrelease");
+      if (k && k.content) {
+        const el = $("set-sys-kernel");
+        if (el) el.textContent = k.content.trim();
+      }
+    } catch (err) {
+      /* ignora */
+    }
+    try {
+      const m = await window.anymousdex.files.read("/proc/meminfo");
+      const match = m && m.content ? m.content.match(/^MemTotal:\s*(\d+)\s*kB/m) : null;
+      if (match) {
+        const el = $("set-sys-mem");
+        if (el) el.textContent = fmtBytes(Number(match[1]) * 1024);
+      }
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  // ---------------- Apps ----------------
+
+  const PINNED_KEY = "anymousdex-taskbar-pinned";
+
+  function pinnedAppList() {
+    try {
+      const value = JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function renderOurApps() {
+    const box = $("set-apps-list");
+    if (!box || !window.AdexDesktop) return;
+    box.innerHTML = "";
+    for (const [appName, conf] of Object.entries(AdexDesktop.apps)) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "settings-app-row";
+      row.innerHTML = `<svg class="ic"><use href="#${conf.icon}"/></svg><span>${esc(conf.title)}</span>`;
+      row.addEventListener("click", () => AdexDesktop.openApp(appName));
+      box.appendChild(row);
+    }
+  }
+
+  function renderPinnedApps() {
+    const box = $("set-pinned-list");
+    if (!box) return;
+    const apps = pinnedAppList();
+    box.innerHTML = "";
+    let shown = 0;
+    for (const appName of apps) {
+      const conf = window.AdexDesktop && AdexDesktop.apps[appName];
+      if (!conf) continue;
+      shown += 1;
+      const row = document.createElement("div");
+      row.className = "settings-app-row";
+      row.innerHTML = `<svg class="ic"><use href="#${conf.icon}"/></svg><span>${esc(conf.title)}</span>`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tbtn";
+      btn.textContent = "Desafixar";
+      btn.addEventListener("click", () => {
+        if (window.AdexDesktop) AdexDesktop.unpinApp(appName);
+        renderPinnedApps();
+      });
+      row.appendChild(btn);
+      box.appendChild(row);
+    }
+    if (!shown) box.innerHTML = '<div class="settings-empty">Nenhum app fixado na barra de tarefas.</div>';
+  }
+
+  let sysAppsCache = null;
+  let sysAppsBusy = false;
+
+  async function renderSystemApps(force) {
+    const box = $("set-sys-apps-list");
+    if (!box) return;
+    if (!sysAppsCache || force) {
+      if (sysAppsBusy) return;
+      sysAppsBusy = true;
+      box.innerHTML = '<div class="settings-empty">Carregando apps do sistema…</div>';
+      try {
+        sysAppsCache = (await window.anymousdex.system.apps()) || [];
+      } catch (err) {
+        sysAppsCache = [];
+      }
+      sysAppsBusy = false;
+    }
+    const search = $("set-sys-app-search");
+    const query = (search ? search.value : "").trim().toLowerCase();
+    const list = sysAppsCache.filter((item) => !query || String(item.name || "").toLowerCase().includes(query));
+    const count = $("set-sys-apps-count");
+    if (count) count.textContent = `${list.length} de ${sysAppsCache.length}`;
+    box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = '<div class="settings-empty">Nenhum app encontrado.</div>';
+      return;
+    }
+    for (const item of list) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "settings-app-row";
+      row.title = item.exec || item.file || "";
+      const icon = item.iconUrl
+        ? `<img class="ic" src="${item.iconUrl}" alt="" draggable="false">`
+        : '<svg class="ic"><use href="#icon-files"/></svg>';
+      row.innerHTML = `${icon}<span>${esc(item.name)}</span>`;
+      row.addEventListener("click", async () => {
+        const res = await window.anymousdex.system.launchApp(item.file);
+        if (res && res.error && count) count.textContent = res.error;
+      });
+      box.appendChild(row);
+    }
+  }
+
+  const sysAppsSearch = $("set-sys-app-search");
+  if (sysAppsSearch) sysAppsSearch.addEventListener("input", () => renderSystemApps(false));
+
+  // ---------------- Hora e Idioma ----------------
+
+  function updateTimeInfo() {
+    const now = new Date();
+    const tz = $("set-timezone");
+    if (tz) {
+      const zone = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "local";
+      const off = -now.getTimezoneOffset();
+      const sign = off >= 0 ? "+" : "-";
+      const hh = String(Math.floor(Math.abs(off) / 60)).padStart(2, "0");
+      const mm = String(Math.abs(off) % 60).padStart(2, "0");
+      tz.textContent = `${zone} · UTC${sign}${hh}:${mm}`;
+    }
+    const lang = $("set-language");
+    if (lang) {
+      const locale = navigator.language || "pt-BR";
+      lang.textContent = `Interface: Português (Brasil) · pt-BR${locale && locale !== "pt-BR" ? ` · sistema: ${locale}` : ""}`;
+    }
+    const clock = $("set-current-time");
+    if (clock) clock.textContent = now.toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "medium" });
+  }
+  setInterval(updateTimeInfo, 1000);
+
+  const dateTimeBtn = $("set-open-datetime-settings");
+  if (dateTimeBtn) {
+    dateTimeBtn.addEventListener("click", async () => {
+      const status = $("set-datetime-status");
+      if (status) status.textContent = "Abrindo…";
+      if (!window.anymousdex.system || !window.anymousdex.system.openSettings) {
+        if (status) status.textContent = "indisponível";
+        return;
+      }
+      const res = await window.anymousdex.system.openSettings();
+      if (status) status.textContent = res && res.ok ? "Configurações do sistema abertas." : (res && res.error) || "não encontradas";
+    });
+  }
+
+  // ---------------- Privacidade ----------------
+
+  function browserHistoryCount() {
+    try {
+      const list = JSON.parse(localStorage.getItem("anymousdex-browser-history") || "[]");
+      return Array.isArray(list) ? list.length : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  async function refreshPrivacyCounts() {
+    const notif = $("set-notif-count");
+    if (notif) {
+      const count = window.AdexFlyouts ? AdexFlyouts.getNotifications().length : 0;
+      notif.textContent = count ? `${count} na Central de Ações` : "Nenhuma notificação";
+    }
+    const hist = $("set-browser-history-count");
+    if (hist) hist.textContent = `${browserHistoryCount()} item(ns)`;
+    const dnd = $("set-dnd");
+    if (dnd && window.AdexFlyouts) dnd.checked = Boolean(AdexFlyouts.getQuickActions().dnd);
+    const downloadsNote = $("set-downloads-count");
+    if (downloadsNote && window.anymousdex.browser && window.anymousdex.browser.downloads) {
+      try {
+        const list = await window.anymousdex.browser.downloads();
+        downloadsNote.textContent = `${Array.isArray(list) ? list.length : 0} arquivo(s)`;
+      } catch (err) {
+        downloadsNote.textContent = "--";
+      }
+    }
+    const clipNote = $("set-clipboard-count");
+    if (clipNote && window.anymousdex.clipboard && window.anymousdex.clipboard.list) {
+      try {
+        const list = await window.anymousdex.clipboard.list();
+        clipNote.textContent = `${Array.isArray(list) ? list.length : 0} item(ns)`;
+      } catch (err) {
+        clipNote.textContent = "--";
+      }
+    }
+  }
+
+  const clearHistoryBtn = $("set-clear-browser-history");
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", () => {
+      const clear = $("bw-history-clear");
+      if (clear) clear.click();
+      try {
+        localStorage.setItem("anymousdex-browser-history", "[]");
+      } catch (err) {
+        /* ignora */
+      }
+      const status = $("set-privacy-status");
+      if (status) status.textContent = "Histórico do navegador limpo.";
+      refreshPrivacyCounts();
+    });
+  }
+
+  const clearDownloadsBtn = $("set-clear-downloads");
+  if (clearDownloadsBtn) {
+    clearDownloadsBtn.addEventListener("click", () => {
+      const clear = $("bw-downloads-clear");
+      if (clear) clear.click();
+      const status = $("set-privacy-status");
+      if (status) status.textContent = "Downloads do navegador limpos.";
+      setTimeout(refreshPrivacyCounts, 500);
+    });
+  }
+
+  const clearClipBtn = $("set-clear-clipboard");
+  if (clearClipBtn) {
+    clearClipBtn.addEventListener("click", async () => {
+      if (!window.anymousdex.clipboard) return;
+      await window.anymousdex.clipboard.clear();
+      const status = $("set-privacy-status");
+      if (status) status.textContent = "Histórico da área de transferência limpo.";
+      refreshPrivacyCounts();
+    });
+  }
+
+  // ---------------- Atualização e Segurança ----------------
+
+  const REPO_URL = "https://github.com/anymousdark/anymousdex";
+
+  function openInBrowser(url) {
+    if (window.AdexDesktop) window.AdexDesktop.openApp("browser");
+    if (window.AdexBrowser) window.AdexBrowser.navigate(url);
+  }
+
+  async function detectSessionType() {
+    const el = $("set-session-type");
+    if (!el) return;
+    let session = "";
+    try {
+      if (window.anymousdex.system && window.anymousdex.system.session) {
+        const info = await window.anymousdex.system.session();
+        if (info) {
+          if (info.wayland) session = `Wayland (${info.wayland})`;
+          else if (info.display) session = `X11 (${info.display})`;
+          else if (info.sessionType) session = info.sessionType;
+          if (info.ozone) session += `${session ? " · " : ""}ozone ${info.ozone}`;
+          if (info.desktop) session += ` · ${info.desktop}`;
+        }
+      }
+    } catch (err) {
+      /* ignora */
+    }
+    if (!session) {
+      try {
+        const env = await window.anymousdex.files.read("/proc/self/environ");
+        const vars = {};
+        if (env && env.content) {
+          for (const pair of env.content.split("\0")) {
+            const idx = pair.indexOf("=");
+            if (idx > 0) vars[pair.slice(0, idx)] = pair.slice(idx + 1);
+          }
+        }
+        if (vars.WAYLAND_DISPLAY) session = `Wayland (${vars.WAYLAND_DISPLAY})`;
+        else if (vars.DISPLAY) session = `X11 (${vars.DISPLAY})`;
+        else if (vars.XDG_SESSION_TYPE) session = vars.XDG_SESSION_TYPE;
+      } catch (err) {
+        /* ignora */
+      }
+    }
+    el.textContent = session || "desconhecida";
+  }
+
+  function refreshLockStatus() {
+    const el = $("set-lock-status");
+    if (!el) return;
+    const minutes = Number(AdexSettings.get("autoLockMinutes")) || 0;
+    el.textContent = minutes ? `Bloqueio automático após ${minutes} min` : "Bloqueio automático desligado";
+  }
+
+  const lockSecurityBtn = $("set-lock-security");
+  if (lockSecurityBtn) {
+    lockSecurityBtn.addEventListener("click", () => {
+      closeSettings();
+      if (window.AdexFlyouts) window.AdexFlyouts.lock();
+    });
+  }
+
+  const checkUpdateBtn = $("set-check-update");
+  if (checkUpdateBtn) {
+    checkUpdateBtn.addEventListener("click", () => {
+      openInBrowser(`${REPO_URL}/releases`);
+      const status = $("set-update-status");
+      if (status) status.textContent = `Releases aberto no navegador interno. Instalada: ${appVersion}.`;
+    });
+  }
+
+  const openRepoBtn = $("set-open-repo");
+  if (openRepoBtn) openRepoBtn.addEventListener("click", () => openInBrowser(REPO_URL));
+  const aboutRepoBtn = $("set-about-repo");
+  if (aboutRepoBtn) aboutRepoBtn.addEventListener("click", () => openInBrowser(REPO_URL));
+
+  function fillAboutInfo() {
+    const aboutVersion = $("set-about-version");
+    if (aboutVersion) aboutVersion.textContent = appVersion;
+    const base = $("set-about-electron");
+    if (base) {
+      const match = navigator.userAgent.match(/Electron\/([\d.]+)/);
+      base.textContent = match ? `Electron ${match[1]} · Linux` : "Electron · Linux";
+    }
+  }
+
+  const signoutBtn = $("set-signout");
+  if (signoutBtn) {
+    signoutBtn.addEventListener("click", () => {
+      if (!window.confirm("Sair do AnymousDEX? Os apps abertos serão fechados.")) return;
+      window.anymousdex.window.close();
+    });
+  }
+
+  // ---------------- Desempenho: métricas e FPS ----------------
+
+  async function refreshAppMetrics() {
+    if (!window.anymousdex.system || !window.anymousdex.system.metrics) return;
+    try {
+      const metrics = await window.anymousdex.system.metrics();
+      if (!metrics || metrics.error) return;
+      const memory = fmtBytes((Number(metrics.memoryKB) || 0) * 1024);
+      const memEl = $("set-app-memory");
+      if (memEl) memEl.textContent = memory;
+      const procEl = $("set-app-processes");
+      if (procEl) procEl.textContent = String(metrics.processes || 0);
+      const usage = $("set-app-usage");
+      if (usage) usage.textContent = `${memory} em ${metrics.processes || 0} processos`;
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  function refreshMinimizedCount() {
+    const el = $("set-minimized-count");
+    if (!el) return;
+    const list = window.AdexDesktop && AdexDesktop.getMinimizedApps ? AdexDesktop.getMinimizedApps() : [];
+    el.textContent = list.length ? `${list.length}: ${list.join(", ")}` : "Nenhuma janela minimizada";
+  }
+
+  const closeMinBtn = $("set-close-minimized");
+  if (closeMinBtn) {
+    closeMinBtn.addEventListener("click", () => {
+      if (window.AdexDesktop && AdexDesktop.closeMinimizedApps) AdexDesktop.closeMinimizedApps();
+      refreshMinimizedCount();
+    });
+  }
+
+  const clearCacheBtn = $("set-clear-browser-cache");
+  if (clearCacheBtn) {
+    clearCacheBtn.addEventListener("click", async () => {
+      const status = $("set-browser-cache-status");
+      if (status) status.textContent = "Limpando…";
+      const res =
+        window.anymousdex.browser && window.anymousdex.browser.clearCache
+          ? await window.anymousdex.browser.clearCache()
+          : { error: "indisponível" };
+      if (status) status.textContent = res && res.ok ? "Cache limpo." : (res && res.error) || "falha ao limpar";
+    });
+  }
+
+  const openMonitorBtn = $("set-open-monitor");
+  if (openMonitorBtn) {
+    openMonitorBtn.addEventListener("click", () => {
+      if (window.AdexDesktop) window.AdexDesktop.openApp("monitor");
+    });
+  }
+
+  const fpsCanvas = $("set-fps-canvas");
+  let fpsRaf = null;
+  let fpsFrames = 0;
+  let fpsLast = 0;
+  const fpsHistory = [];
+
+  function drawFps() {
+    if (!fpsCanvas) return;
+    const ctx = fpsCanvas.getContext("2d");
+    if (!ctx) return;
+    const w = fpsCanvas.width;
+    const h = fpsCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(127,127,127,0.10)";
+    ctx.fillRect(0, 0, w, h);
+    const barW = w / 40;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || "#4cc2ff";
+    fpsHistory.forEach((value, i) => {
+      const ratio = Math.min(1, value / 120);
+      const barH = Math.max(2, ratio * (h - 4));
+      ctx.fillStyle = value >= 50 ? accent : "#e8a33d";
+      ctx.fillRect(i * barW + 1, h - barH, Math.max(1, barW - 2), barH);
+    });
+  }
+
+  function fpsTick(now) {
+    if (!fpsLast) fpsLast = now;
+    fpsFrames += 1;
+    const elapsed = now - fpsLast;
+    if (elapsed >= 500) {
+      const fps = Math.round((fpsFrames * 1000) / elapsed);
+      fpsFrames = 0;
+      fpsLast = now;
+      const value = $("set-fps-value");
+      if (value) value.textContent = String(fps);
+      fpsHistory.push(fps);
+      if (fpsHistory.length > 40) fpsHistory.shift();
+      drawFps();
+    }
+    fpsRaf = requestAnimationFrame(fpsTick);
+  }
+
+  function startFpsMeter() {
+    if (fpsRaf != null || document.visibilityState !== "visible") return;
+    fpsLast = 0;
+    fpsFrames = 0;
+    fpsRaf = requestAnimationFrame(fpsTick);
+  }
+
+  function stopFpsMeter() {
+    if (fpsRaf == null) return;
+    cancelAnimationFrame(fpsRaf);
+    fpsRaf = null;
+  }
+
+  // ---------------- Ativação por categoria ----------------
+
+  function refreshSectionExtras(section) {
+    if (section === "sistema") {
+      refreshSettingsHardware();
+      refreshKernelAndMemory();
+      refreshSystemInfo();
+      syncGraphicsQuality();
+    } else if (section === "desempenho") {
+      refreshAppMetrics();
+      refreshMinimizedCount();
+      syncGraphicsQuality();
+      startFpsMeter();
+    } else if (section === "dispositivos") {
+      refreshBluetoothSettings();
+      refreshAudioDevice();
+      refreshSettingsHardware();
+    } else if (section === "rede") {
+      refreshSettingsHardware();
+    } else if (section === "personalizacao") {
+      syncGraphicsQuality();
+    } else if (section === "apps") {
+      renderOurApps();
+      renderPinnedApps();
+      renderSystemApps(false);
+    } else if (section === "contas") {
+      refreshSystemInfo();
+    } else if (section === "hora-idioma") {
+      updateTimeInfo();
+    } else if (section === "jogos") {
+      syncGameMode();
+    } else if (section === "acessibilidade") {
+      syncContrastIcons();
+    } else if (section === "privacidade") {
+      refreshPrivacyCounts();
+    } else if (section === "atualizacao") {
+      detectSessionType();
+      refreshLockStatus();
+      fillAboutInfo();
+    } else if (section === "sobre") {
+      fillAboutInfo();
+    }
+    if (section !== "desempenho") stopFpsMeter();
+  }
+
+  function activeSettingsSection() {
+    const active = document.querySelector(".settings-section.active");
+    return active ? active.dataset.section : "sistema";
+  }
+
+  // Ícones em alto contraste (Acessibilidade) reutiliza o ajuste de estilo dos ícones.
+  const contrastChk = $("set-contrast-icons");
+  function syncContrastIcons() {
+    if (contrastChk) contrastChk.checked = AdexSettings.get("iconStyle") === "contrast";
+  }
+  if (contrastChk) {
+    contrastChk.addEventListener("change", () => {
+      const style = contrastChk.checked ? "contrast" : "color";
+      AdexSettings.set("iconStyle", style);
+      applyIconStyle(style);
+      if (iconStyleSel) iconStyleSel.value = style;
+    });
+  }
+
+  // ---------------- Botões que abrem flyouts / janelas ----------------
+
+  function openNetworkFlyout(tab) {
+    const btn = $("tray-net");
+    if (btn) btn.click();
+    if (!tab) return;
+    const tabBtn = document.querySelector(`.nf-tab[data-nf-tab="${tab}"]`);
+    if (tabBtn) tabBtn.click();
+  }
+
+  const netFlyoutBtn = $("set-open-network-flyout");
+  if (netFlyoutBtn) netFlyoutBtn.addEventListener("click", () => openNetworkFlyout("bt"));
+  const netBtn = $("set-open-network");
+  if (netBtn) netBtn.addEventListener("click", () => openNetworkFlyout("wifi"));
+
+  const networkSettingsBtn = $("set-system-network-settings");
+  if (networkSettingsBtn) {
+    networkSettingsBtn.addEventListener("click", async () => {
+      const status = $("set-network-settings-status");
+      if (status) status.textContent = "Abrindo…";
+      if (!window.anymousdex.system || !window.anymousdex.system.openSettings) {
+        if (status) status.textContent = "indisponível";
+        return;
+      }
+      const res = await window.anymousdex.system.openSettings();
+      if (status) status.textContent = res && res.ok ? "Configurações abertas." : (res && res.error) || "não encontradas";
+    });
+  }
+
+  // ---------------- Intervalos de atualização ----------------
+
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || !settingsWin || settingsWin.hidden) return;
+    if (activeSettingsSection() === "desempenho") {
+      refreshAppMetrics();
+      refreshMinimizedCount();
+    }
+  }, 2000);
+
+  setInterval(() => {
+    if (!settingsWin || settingsWin.hidden) return;
+    if (activeSettingsSection() === "privacidade") refreshPrivacyCounts();
+  }, 5000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && settingsWin && !settingsWin.hidden && activeSettingsSection() === "desempenho") {
+      startFpsMeter();
+    } else {
+      stopFpsMeter();
+    }
+  });
+
+  setupMirrors();
 
   syncSettingsInputs();
 
@@ -647,10 +1497,34 @@
       if (performanceModeChk) performanceModeChk.checked = Boolean(AdexSettings.get("performanceMode"));
       applyPerformanceMode(AdexSettings.get("performanceMode"));
     }
+    if (key === "transparency" || key === "*") {
+      if (transparencyChk) transparencyChk.checked = AdexSettings.get("transparency") !== false;
+      applyTransparency(AdexSettings.get("transparency") !== false);
+    }
+    if (key === "uiScale" || key === "*") {
+      if (uiScaleSel) uiScaleSel.value = String(AdexSettings.get("uiScale") || 100);
+      applyUiScale(AdexSettings.get("uiScale"));
+    }
+    if (key === "tileSize" || key === "*") {
+      if (tileSizeSel) tileSizeSel.value = AdexSettings.get("tileSize") || "medium";
+      applyTileSize(AdexSettings.get("tileSize"));
+    }
+    if (key === "taskbarLabels" || key === "*") {
+      if (taskbarLabelsChk) taskbarLabelsChk.checked = Boolean(AdexSettings.get("taskbarLabels"));
+      document.body.classList.toggle("taskbar-labels", Boolean(AdexSettings.get("taskbarLabels")));
+    }
+    if (key === "iconStyle" || key === "*") {
+      if (iconStyleSel) iconStyleSel.value = AdexSettings.get("iconStyle") || "color";
+      applyIconStyle(AdexSettings.get("iconStyle"));
+      syncContrastIcons();
+    }
     if (key === "accentColor" || key === "*") {
       applyAccent(AdexSettings.get("accentColor"));
       if (accentInput) syncSettingsInputs();
     }
+    syncGameMode();
+    syncGraphicsQuality();
+    syncMirrors();
   });
 
   buildWallpaperGallery();

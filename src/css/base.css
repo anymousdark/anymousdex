@@ -7238,6 +7238,214 @@ body.no-transparency .bw-panel {
   white-space: nowrap;
 }
 
+/* --- Configurações: listas, conta, atalhos e FPS -------------------- */
+
+.settings-group-title {
+  margin: 16px 0 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.settings-section .setting-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.settings-section .setting-stack > span:first-child {
+  font-weight: 600;
+}
+
+.settings-section .setting-stack input[type="text"] {
+  width: 100%;
+}
+
+.settings-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 70%, transparent);
+}
+
+.settings-list-tall {
+  max-height: 320px;
+}
+
+.settings-app-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+}
+
+.settings-app-row:last-child {
+  border-bottom: none;
+}
+
+button.settings-app-row:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.settings-app-row.connected {
+  color: var(--accent-2);
+}
+
+.settings-app-row .ic {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.settings-app-row > span:first-of-type {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-app-row .tbtn {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.settings-empty {
+  padding: 10px 12px;
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+}
+
+.settings-mini {
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.settings-avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.settings-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.settings-account-info b {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-kbd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-kbd li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.settings-kbd .keys {
+  display: flex;
+  gap: 4px;
+  min-width: 158px;
+}
+
+.settings-kbd kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.settings-fps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-fps b {
+  min-width: 66px;
+  color: var(--accent-2);
+  font-family: var(--font-ui);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: right;
+}
+
+.settings-fps-unit {
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.settings-fps canvas {
+  flex: 1 1 auto;
+  max-width: 360px;
+  height: 52px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 70%, transparent);
+}
+
+@media (max-width: 720px) {
+  .settings-kbd .keys {
+    min-width: 0;
+  }
+}
+
 @media (max-width: 720px) {
   .settings-nav {
     width: 52px;

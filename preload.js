@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld('anymousdex', {
   system: {
     apps: () => ipcRenderer.invoke('sys:apps'),
     version: () => ipcRenderer.invoke('sys:version'),
+    metrics: () => ipcRenderer.invoke('sys:app-metrics'),
+    session: () => ipcRenderer.invoke('sys:session'),
     screenshot: () => ipcRenderer.invoke('shell:screenshot'),
     extWindows: () => ipcRenderer.invoke('sys:ext-windows'),
     extWindowAction: (payload) => ipcRenderer.invoke('sys:ext-window-action', payload),
@@ -75,6 +77,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     openDownload: (id) => ipcRenderer.invoke('browser:download-open', id),
     openDownloadFolder: (id) => ipcRenderer.invoke('browser:download-folder', id),
     clearDownloads: () => ipcRenderer.invoke('browser:downloads-clear'),
+    clearCache: () => ipcRenderer.invoke('browser:clear-cache'),
   },
   clipboard: {
     list: () => ipcRenderer.invoke('clipboard:list'),
