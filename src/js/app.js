@@ -1611,6 +1611,15 @@
   window.AdexDesktop.openApp("terminal");
   if (window.AdexTerm) window.AdexTerm.newTab();
 
+  // Tela de boas-vindas (fundo preto, letras azul neon)
+  const splash = $("splash");
+  if (splash) {
+    setTimeout(() => {
+      splash.classList.add("done");
+      setTimeout(() => splash.remove(), 500);
+    }, 1200);
+  }
+
   window.AdexShell = {
     switchView: (name) => window.AdexDesktop.openApp(name),
     openApp: (name) => window.AdexDesktop.openApp(name),

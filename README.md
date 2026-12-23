@@ -37,7 +37,9 @@ que funcionam de verdade.
 - **Estilo dos ícones** configurável (colorido, monocromático ou alto contraste)
 - **Desempenho**: telemetria pesada só roda com o Monitor aberto ou widgets visíveis, cache das janelas externas e sem blur nas janelas (mantém fluidez ao arrastar/redimensionar)
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
-- **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre) com relógio 12/24h, formato de data, posição da barra de tarefas, slideshow de papel de parede, cantos ativos e abrir configurações do sistema,
+- **App de Configurações independente** no formato do Windows 10: Sistema, Desempenho, Dispositivos, Rede e Internet,
+  Personalização, Apps, Contas, Hora e Idioma, Jogos, Acessibilidade, Privacidade, Atualização e Segurança e Sobre,
+  com relógio 12/24h, formato de data, posição da barra, slideshow, cantos ativos, qualidade gráfica e FPS ao vivo
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
 - A janela se ajusta à tela (nunca fica maior que o monitor); se o compositor
   entregar uma janela maior, a barra de tarefas e os flyouts são reposicionados
@@ -56,7 +58,7 @@ que funcionam de verdade.
 - **8 papéis de parede embutidos**: Hero (Windows 10), Fluxo, Aurora, Montanhas,
   Pôr do sol, Oceano, Floresta e Grafite — ou imagem própria
 - Menu de contexto no botão direito (com Exibir ícones, tamanhos e organizar)
-- Tela de boot estilo Windows 10
+- Tela de boas-vindas preta com letras azul neon
 
 **Barra de tarefas + menu iniciar**
 - **Menu iniciar redimensionável** (arraste o canto superior direito; tamanho salvo)

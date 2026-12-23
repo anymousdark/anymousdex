@@ -1362,7 +1362,7 @@
           ]
         : []),
       {
-        label: "Ocultar tile",
+        label: "Remover do mosaico",
         icon: "icon-monitor",
         run: () => {
           const hidden = readList(TILE_HIDDEN_KEY);
@@ -1370,6 +1370,11 @@
           saveHiddenTiles(hidden);
           tile.classList.add("hidden");
         },
+      },
+      {
+        label: "Adicionar app ao mosaico",
+        icon: "icon-ui-plus",
+        run: () => showAddTileMenu(x, y),
       },
     ];
     if (readList(TILE_HIDDEN_KEY).length) {
@@ -1428,9 +1433,7 @@
     }
   }
 
-  tilesGrid.addEventListener("contextmenu", (ev) => {
-    if (ev.target.closest(".tile")) return;
-    ev.preventDefault();
+  function showAddTileMenu(x, y) {
     const tiled = new Set([...tilesGrid.querySelectorAll(".tile")].map(tileKey));
     const options = [];
     for (const [app, conf] of Object.entries(APPS)) {
@@ -1438,7 +1441,13 @@
       options.push({ label: `Adicionar ${conf.title}`, icon: conf.icon, run: () => addTile(app) });
     }
     if (!options.length) options.push({ label: "Todos os apps já estão no mosaico", run: () => {} });
-    showTaskCtx(ev.clientX, ev.clientY, options.slice(0, 20));
+    showTaskCtx(x, y, options.slice(0, 20));
+  }
+
+  tilesGrid.addEventListener("contextmenu", (ev) => {
+    if (ev.target.closest(".tile")) return;
+    ev.preventDefault();
+    showAddTileMenu(ev.clientX, ev.clientY);
   });
 
   applyTilePrefs();
