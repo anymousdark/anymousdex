@@ -142,6 +142,7 @@
   }
   const dndChk = $("set-dnd");
   const restoreAppsChk = $("set-restore-apps");
+  const autoHideTaskbarChk = $("set-auto-hide-taskbar");
 
   function applyUiScale(scale) {
     const value = Math.max(70, Math.min(150, Number(scale) || 100));
@@ -204,6 +205,7 @@
     if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
     if (uiScaleSel) uiScaleSel.value = String(S.get("uiScale") || 100);
     if (taskbarLabelsChk) taskbarLabelsChk.checked = Boolean(S.get("taskbarLabels"));
+    if (autoHideTaskbarChk) autoHideTaskbarChk.checked = Boolean(S.get("autoHideTaskbar"));
     if (tileSizeSel) tileSizeSel.value = S.get("tileSize") || "medium";
     if (restoreAppsChk) restoreAppsChk.checked = Boolean(S.get("restoreApps"));
     if (dndChk && window.AdexFlyouts) dndChk.checked = Boolean(AdexFlyouts.getQuickActions().dnd);
@@ -408,6 +410,11 @@
   }
   if (restoreAppsChk) {
     restoreAppsChk.addEventListener("change", () => AdexSettings.set("restoreApps", restoreAppsChk.checked));
+  }
+  if (autoHideTaskbarChk) {
+    autoHideTaskbarChk.addEventListener("change", () =>
+      AdexSettings.set("autoHideTaskbar", autoHideTaskbarChk.checked)
+    );
   }
   applyUiScale(AdexSettings.get("uiScale"));
   document.body.classList.toggle("taskbar-labels", Boolean(AdexSettings.get("taskbarLabels")));

@@ -757,6 +757,16 @@ body.dragging webview { pointer-events: none; }
   font-family: var(--font-ui);
   font-size: 12px;
   -webkit-app-region: no-drag;
+  transition: transform 0.16s ease;
+}
+
+/* ocultar a barra de tarefas automaticamente (Configurações) */
+body.taskbar-autohide #taskbar {
+  transform: translateY(calc(100% + var(--bottom-inset, 0px)));
+}
+
+body.taskbar-autohide.taskbar-reveal #taskbar {
+  transform: translateY(0);
 }
 
 #start-btn {

@@ -256,14 +256,18 @@
   }
 
   function updateTaskbar() {
+    syncTaskButtons();
     for (const w of wins.values()) {
-      if (!w.taskBtn) continue;
+      const btn = taskButtons.get(w.app);
+      if (!btn) continue;
       const onCurrent = w.desktop === activeDesktop;
-      const running = !w.el.hidden && onCurrent;
+      const open = !w.el.hidden;
+      const running = open && onCurrent;
       const focused = running && !w.minimized && activeApp === w.app;
-      w.taskBtn.classList.toggle("other-desktop", !onCurrent);
-      w.taskBtn.classList.toggle("running", running);
-      w.taskBtn.classList.toggle("focused", focused);
+      btn.classList.toggle("other-desktop", open && !onCurrent);
+      btn.classList.toggle("running", running);
+      btn.classList.toggle("focused", focused);
+      w.taskBtn = btn;
       w.el.classList.toggle("other-desktop", !onCurrent);
       w.el.classList.toggle("focused", focused);
     }
@@ -393,35 +397,130 @@
     syncMaxButton(w);
 
     // botão correspondente na barra de tarefas (somente ícone)
-    const btn = document.createElement("button");
+    w.taskBtn = ensureTaskButton(w.app);
+  }
+
+  // ------------------------------------------------------------------ //
+  // Barra de tarefas: apps fixados e jump list
+  // ------------------------------------------------------------------ //
+
+  const PINNED_KEY = "anymousdex-taskbar-pinned";
+  const taskButtons = new Map(); // app -> botão único na barra
+  let pinnedApps = readPinnedApps();
+
+  function readPinnedApps() {
+    try {
+      const value = JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
+      return Array.isArray(value) ? value.filter((app) => APPS[app]) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function savePinnedApps() {
+    try {
+      localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedApps));
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  const isPinned = (app) => pinnedApps.includes(app);
+
+  function pinApp(app) {
+    if (!APPS[app] || isPinned(app)) return;
+    pinnedApps.push(app);
+    savePinnedApps();
+    updateTaskbar();
+  }
+
+  function unpinApp(app) {
+    if (!isPinned(app)) return;
+    pinnedApps = pinnedApps.filter((item) => item !== app);
+    savePinnedApps();
+    updateTaskbar();
+  }
+
+  function ensureTaskButton(app) {
+    let btn = taskButtons.get(app);
+    if (btn) return btn;
+    const conf = APPS[app];
+    btn = document.createElement("button");
     btn.className = "task-btn";
-    btn.title = APPS[w.app].title;
-    btn.innerHTML = `${appIcon(w.app, 26, "tb-img")}<span>${APPS[w.app].title}</span>`;
-    btn.addEventListener("click", () => {
-      if (w.el.hidden || w.minimized) {
-        w.el.hidden = false;
-        w.minimized = false;
-        w.el.classList.remove("minimized");
-        focusWin(w);
-      } else if (activeApp === w.app) {
-        minimizeApp(w.app);
-      } else {
-        focusWin(w);
-      }
-    });
+    btn.dataset.app = app;
+    btn.title = conf.title;
+    btn.innerHTML = `${appIcon(app, 26, "tb-img")}<span>${conf.title}</span>`;
+    btn.addEventListener("click", () => activateTaskButton(app));
     btn.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
-      const items = w.el.hidden
-        ? [{ label: "Abrir", icon: APPS[w.app].icon, run: () => openApp(w.app) }]
-        : [
-            { label: "Minimizar", icon: APPS[w.app].icon, run: () => minimizeApp(w.app) },
-            { label: "Fechar", icon: APPS[w.app].icon, run: () => closeApp(w.app) },
-          ];
-      showTaskCtx(ev.clientX, ev.clientY, items);
+      showJumpList(app, ev.clientX, ev.clientY);
     });
-    taskbarApps.appendChild(btn);
-    w.taskBtn = btn;
+    taskButtons.set(app, btn);
+    return btn;
   }
+
+  function activateTaskButton(app) {
+    const w = wins.get(app);
+    if (!w || w.el.hidden || w.minimized || w.desktop !== activeDesktop) {
+      openApp(app);
+      return;
+    }
+    if (activeApp === app) minimizeApp(app);
+    else focusWin(w);
+  }
+
+  function showJumpList(app, x, y) {
+    const conf = APPS[app];
+    if (!conf) return;
+    const w = wins.get(app);
+    const open = Boolean(w && !w.el.hidden);
+    const items = [];
+    if (!open) {
+      items.push({ label: "Abrir", icon: conf.icon, run: () => openApp(app) });
+    } else {
+      items.push({ label: "Abrir", icon: conf.icon, run: () => activateTaskButton(app) });
+      if (!w.minimized) items.push({ label: "Minimizar", icon: "icon-ui-arrow-down", run: () => minimizeApp(app) });
+      items.push({ label: "Fechar janela", icon: "icon-ui-close", run: () => closeApp(app) });
+    }
+    items.push({ sep: true });
+    if (isPinned(app)) {
+      items.push({ label: "Desafixar da barra de tarefas", icon: "icon-ui-close", run: () => unpinApp(app) });
+    } else {
+      items.push({ label: "Fixar na barra de tarefas", icon: "icon-ui-plus", run: () => pinApp(app) });
+    }
+    showTaskCtx(x, y, items);
+  }
+
+  // Mantém um único botão por app: fixados primeiro, depois janelas abertas.
+  function syncTaskButtons() {
+    const openApps = [];
+    for (const w of wins.values()) if (!w.el.hidden) openApps.push(w.app);
+    const keep = new Set([...pinnedApps, ...openApps]);
+    for (const [app, btn] of [...taskButtons]) {
+      if (keep.has(app)) continue;
+      btn.remove();
+      taskButtons.delete(app);
+    }
+    const order = [...pinnedApps];
+    for (const app of openApps) if (!order.includes(app)) order.push(app);
+    for (const app of order) {
+      const btn = ensureTaskButton(app);
+      btn.classList.toggle("pinned", isPinned(app));
+      const w = wins.get(app);
+      btn.classList.toggle("running", Boolean(w && !w.el.hidden));
+    }
+    const current = [...taskbarApps.children];
+    const ordered = order.every((app, i) => current[i] === taskButtons.get(app));
+    if (ordered) return;
+    const firstExt = taskbarApps.querySelector(".ext-task");
+    for (const app of order) {
+      const btn = taskButtons.get(app);
+      if (firstExt && firstExt.parentNode === taskbarApps) taskbarApps.insertBefore(btn, firstExt);
+      else taskbarApps.appendChild(btn);
+    }
+  }
+
+  syncTaskButtons();
 
   // ------------------------------------------------------------------ //
   // Arrastar, encaixar (snap) e redimensionar
@@ -686,10 +785,10 @@
 
   function showTaskCtx(x, y, items) {
     taskCtx.innerHTML = items
-      .map(
-        (item, i) =>
-          `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${item.label}</span></button>`
-      )
+      .map((item, i) => {
+        if (item.sep) return '<div class="ctx-sep"></div>';
+        return `<button class="ctx-item" data-idx="${i}"><svg class="ic"><use href="#${item.icon}"/></svg><span>${item.label}</span></button>`;
+      })
       .join("");
     taskCtx.classList.remove("hidden");
     const r = taskCtx.getBoundingClientRect();
@@ -699,7 +798,7 @@
       btn.addEventListener("click", () => {
         const item = items[parseInt(btn.dataset.idx, 10)];
         hideTaskCtx();
-        item.run();
+        if (item && item.run) item.run();
       });
     });
   }
@@ -723,6 +822,7 @@
     const show = force != null ? force : startMenu.classList.contains("hidden");
     startMenu.classList.toggle("hidden", !show);
     startBtn.classList.toggle("active", show);
+    if (autoHideTaskbar) setTaskbarRevealed(show || taskbarHover);
     if (!show) {
       searchInput.value = "";
       filterStart("");
@@ -1011,6 +1111,30 @@
       if (btn.dataset.place) openPlace(btn.dataset.place);
       else openApp(btn.dataset.app);
     });
+    btn.addEventListener("contextmenu", (ev) => {
+      const app = btn.dataset.app;
+      if (!app || !APPS[app]) return;
+      if (btn.closest(".tiles-grid")) return; // tiles têm menu próprio (showTileMenu)
+      ev.preventDefault();
+      ev.stopPropagation();
+      const items = [
+        {
+          label: "Abrir",
+          icon: APPS[app].icon,
+          run: () => {
+            toggleStart(false);
+            openApp(app);
+          },
+        },
+        { sep: true },
+      ];
+      if (isPinned(app)) {
+        items.push({ label: "Desafixar da barra de tarefas", icon: "icon-ui-close", run: () => unpinApp(app) });
+      } else {
+        items.push({ label: "Fixar na barra de tarefas", icon: "icon-ui-plus", run: () => pinApp(app) });
+      }
+      showTaskCtx(ev.clientX, ev.clientY, items);
+    });
   }
 
   for (const btn of startMenu.querySelectorAll(".rail-btn[data-rail]")) {
@@ -1204,6 +1328,21 @@
           tile.style.top = "";
         },
       },
+      ...(tile.dataset.app && APPS[tile.dataset.app]
+        ? [
+            isPinned(tile.dataset.app)
+              ? {
+                  label: "Desafixar da barra de tarefas",
+                  icon: "icon-ui-close",
+                  run: () => unpinApp(tile.dataset.app),
+                }
+              : {
+                  label: "Fixar na barra de tarefas",
+                  icon: "icon-ui-plus",
+                  run: () => pinApp(tile.dataset.app),
+                },
+          ]
+        : []),
       {
         label: "Ocultar tile",
         icon: "icon-monitor",
@@ -1979,6 +2118,82 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Ocultar a barra de tarefas automaticamente
+  // ------------------------------------------------------------------ //
+
+  const taskbarEl = $("taskbar");
+  let autoHideTaskbar = false;
+  let taskbarHover = false;
+  let autoHideTimer = null;
+  let lastPointerY = null;
+
+  function menusNeedTaskbar() {
+    if (!startMenu.classList.contains("hidden")) return true;
+    if ($("task-view-overlay")) return true;
+    if (document.querySelector("#ctx-menu:not(.hidden), #desktop-ctx:not(.hidden)")) return true;
+    if (document.querySelector(".flyout-panel:not(.hidden), .flyout-menu:not(.hidden)")) return true;
+    return false;
+  }
+
+  function setTaskbarRevealed(on) {
+    document.body.classList.toggle("taskbar-reveal", Boolean(on));
+  }
+
+  function applyAutoHide(on) {
+    autoHideTaskbar = Boolean(on);
+    document.body.classList.toggle("taskbar-autohide", autoHideTaskbar);
+    if (!autoHideTaskbar) setTaskbarRevealed(false);
+    if (autoHideTimer) {
+      clearInterval(autoHideTimer);
+      autoHideTimer = null;
+    }
+    if (autoHideTaskbar) {
+      // Recolhe quando flyouts/menus fecham sem o mouse se mover.
+      autoHideTimer = setInterval(() => {
+        const nearEdge = lastPointerY != null && lastPointerY >= window.innerHeight - 6;
+        setTaskbarRevealed(taskbarHover || nearEdge || menusNeedTaskbar());
+      }, 600);
+    }
+  }
+
+  document.addEventListener(
+    "pointermove",
+    (ev) => {
+      if (!autoHideTaskbar) return;
+      lastPointerY = ev.clientY;
+      taskbarHover = Boolean(taskbarEl && taskbarEl.contains(ev.target));
+      if (taskbarHover || menusNeedTaskbar() || ev.clientY >= window.innerHeight - 6) {
+        setTaskbarRevealed(true);
+      } else if (ev.clientY < window.innerHeight - 48) {
+        setTaskbarRevealed(false);
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("pointerdown", (ev) => {
+    if (!autoHideTaskbar) return;
+    taskbarHover = Boolean(taskbarEl && taskbarEl.contains(ev.target));
+  });
+
+  if (taskbarEl) {
+    taskbarEl.addEventListener("pointerenter", () => {
+      taskbarHover = true;
+      if (autoHideTaskbar) setTaskbarRevealed(true);
+    });
+    taskbarEl.addEventListener("pointerleave", () => {
+      taskbarHover = false;
+    });
+  }
+
+  if (window.AdexSettings) {
+    applyAutoHide(AdexSettings.get("autoHideTaskbar"));
+    AdexSettings.onChange((key) => {
+      if (key === "autoHideTaskbar" || key === "*") applyAutoHide(AdexSettings.get("autoHideTaskbar"));
+    });
+  }
+
+  // ------------------------------------------------------------------ //
   // API
   // ------------------------------------------------------------------ //
 
@@ -2035,6 +2250,9 @@
     openPlace,
     closeApp,
     minimizeApp,
+    pinApp,
+    unpinApp,
+    isPinned,
     toggleMaximize: (app) => {
       const w = wins.get(app);
       if (w) toggleMaximize(w);

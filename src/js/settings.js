@@ -14,6 +14,7 @@ window.AdexSettings = (() => {
     reduceMotion: false,
     performanceMode: false,
     autoSync: true,
+    autoHideTaskbar: false,
     clockSeconds: false,
     autoLockMinutes: 0,
     transparency: true,
