@@ -2300,6 +2300,13 @@
     }
   }
 
+  // Super pressionado com foco na webview do navegador: abre/fecha o menu iniciar.
+  if (window.anymousdex.onShellMeta) {
+    window.anymousdex.onShellMeta((phase) => {
+      if (phase === "up") toggleStart();
+    });
+  }
+
   // Abre caminho vindo do sistema (ex.: clicar numa pasta no gerenciador externo).
   if (window.anymousdex.onOpenPath) {
     window.anymousdex.onOpenPath(async (item) => {

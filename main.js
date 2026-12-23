@@ -1664,6 +1664,15 @@ if (!gotLock) {
   // Links com target=_blank ou window.open vão para o navegador embutido.
   app.on('web-contents-created', (event, contents) => {
     if (contents.getType() === 'webview') {
+      // Encaminha a tecla Super da webview para a interface (menu iniciar).
+      contents.on('before-input-event', (event, input) => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (input.key === 'Meta' && input.type === 'keyDown' && !input.control && !input.alt) {
+          mainWindow.webContents.send('shell:meta', 'down');
+        } else if (input.key === 'Meta' && input.type === 'keyUp') {
+          mainWindow.webContents.send('shell:meta', 'up');
+        }
+      });
       contents.setWindowOpenHandler(({ url }) => {
         if (mainWindow && !mainWindow.isDestroyed() && /^https?:\/\//i.test(url)) {
           mainWindow.webContents.send('browser:open-url', url);
