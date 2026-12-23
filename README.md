@@ -62,6 +62,7 @@ que funcionam de verdade.
 - **Desktops virtuais** no Exibir Tarefas (criar, trocar e ver quantas janelas em cada um;
   `Ctrl+Super+←/→` alterna)
 - **Janelas de apps externos do sistema** aparecem na barra de tarefas (ativar, minimizar e fechar pelo menu de contexto)
+- **Fixar apps** na barra, **jump lists** no botão direito e **auto-hide** configurável
 - Botão Iniciar, busca de apps, Exibir Tarefas, botões dos apps abertos **só com ícone**
   (sem nomes) e linha indicadora, bandeja com relógio/data, botão "mostrar área de trabalho"
 - Bandeja clicável: rede abre a Central de Ações, volume silencia/ativa o som,
@@ -128,6 +129,8 @@ que funcionam de verdade.
   e **finalizar processo** (com confirmação)
 - **Paint**: pincel, borracha, balde de tinta, formas (linha/retângulo/elipse) com pré-visualização,
   abrir imagem, desfazer e salvar PNG
+- **Paint avançado**: texto, seleção com copiar/recortar/colar/apagar/mover, conta-gotas, espelhar e girar
+- **Campo Minado**: níveis, bandeiras, chord, cronômetro e recordes
 - **Cronômetro** com voltas, **Tarefas** (lista com filtros e salvamento automático) e
   **Captura de tela** (preview, atraso de 3s e salvar como)
 - Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−),
