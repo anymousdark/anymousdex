@@ -1241,7 +1241,7 @@
       return [];
     }
   };
-  const tileKey = (tile) => tile.dataset.app || tile.dataset.place || "";
+  const tileKey = (tile) => tile.dataset.extraKey || tile.dataset.app || tile.dataset.place || "";
   const saveTileOrder = () =>
     localStorage.setItem(TILE_ORDER_KEY, JSON.stringify([...tilesGrid.querySelectorAll(".tile")].map(tileKey)));
   const saveHiddenTiles = (list) => localStorage.setItem(TILE_HIDDEN_KEY, JSON.stringify(list));
@@ -1256,6 +1256,73 @@
     }
   };
   const saveFree = (value) => localStorage.setItem(TILE_FREE_KEY, JSON.stringify(value));
+
+  const EXTRA_TILES_KEY = "anymousdex-extra-tiles";
+
+  const readExtras = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(EXTRA_TILES_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (err) {
+      return [];
+    }
+  };
+  const saveExtras = (list) => localStorage.setItem(EXTRA_TILES_KEY, JSON.stringify(list));
+
+  function startTileKey(btn) {
+    if (btn.dataset.app) return btn.dataset.app;
+    if (btn.dataset.place) return btn.dataset.place;
+    if (btn.dataset.extFile) return `ext:${btn.dataset.extFile}`;
+    return `name:${(btn.dataset.label || btn.textContent || "").trim()}`;
+  }
+
+  function createTileFromDef(def, persist) {
+    if (!def || !def.key) return null;
+    if ([...tilesGrid.querySelectorAll(".tile")].some((t) => tileKey(t) === def.key)) return null;
+    const tile = document.createElement("button");
+    tile.className = `tile ${def.color || "tile-blue"} start-app`;
+    tile.dataset.label = def.label || def.key;
+    tile.dataset.extraKey = def.key;
+    if (def.app) tile.dataset.app = def.app;
+    if (def.place) tile.dataset.place = def.place;
+    if (def.extFile) tile.dataset.extFile = def.extFile;
+    tile.innerHTML = `${def.icon || ""}<span class="tile-label"></span>`;
+    tile.querySelector(".tile-label").textContent = def.label || def.key;
+    tile.addEventListener("click", () => {
+      toggleStart(false);
+      if (tile.dataset.extFile) window.anymousdex.system.launchApp(tile.dataset.extFile);
+      else if (tile.dataset.place) openPlace(tile.dataset.place);
+      else openApp(tile.dataset.app);
+    });
+    tilesGrid.appendChild(tile);
+    setupTile(tile);
+    if (persist) {
+      const list = readExtras().filter((d) => d.key !== def.key);
+      list.push(def);
+      saveExtras(list);
+      saveTileOrder();
+    }
+    return tile;
+  }
+
+  function addTileFromStart(btn) {
+    const key = startTileKey(btn);
+    const label = btn.dataset.label || (btn.querySelector(".sa-name") ? btn.querySelector(".sa-name").textContent : btn.textContent).trim();
+    const iconEl = btn.querySelector(".sa-icon");
+    const colors = ["tile-blue", "tile-navy", "tile-dark", "tile-indigo", "tile-teal", "tile-gray", "tile-magenta", "tile-orange", "tile-purple", "tile-rose", "tile-cyan", "tile-lime"];
+    createTileFromDef(
+      {
+        key,
+        label,
+        app: btn.dataset.app || "",
+        place: btn.dataset.place || "",
+        extFile: btn.dataset.extFile || "",
+        icon: iconEl ? iconEl.innerHTML : "",
+        color: colors[tilesGrid.querySelectorAll(".tile").length % colors.length],
+      },
+      true
+    );
+  }
 
   function setupTile(tile) {
     tile.draggable = false;
@@ -1382,6 +1449,18 @@
         run: () => showAddTileMenu(x, y),
       },
     ];
+    if (tile.dataset.extraKey) {
+      items.push({
+        label: "Excluir tile",
+        icon: "icon-trash",
+        run: () => {
+          const key = tile.dataset.extraKey;
+          saveExtras(readExtras().filter((d) => d.key !== key));
+          tile.remove();
+          saveTileOrder();
+        },
+      });
+    }
     if (readList(TILE_HIDDEN_KEY).length) {
       items.push({
         label: "Restaurar tiles ocultos",
@@ -1414,6 +1493,7 @@
   }
 
   function applyTilePrefs() {
+    for (const def of readExtras()) createTileFromDef(def, false);
     const order = readList(TILE_ORDER_KEY);
     if (order.length) {
       const tiles = [...tilesGrid.querySelectorAll(".tile")];
@@ -1441,12 +1521,16 @@
   function showAddTileMenu(x, y) {
     const tiled = new Set([...tilesGrid.querySelectorAll(".tile")].map(tileKey));
     const options = [];
-    for (const [app, conf] of Object.entries(APPS)) {
-      if (tiled.has(app)) continue;
-      options.push({ label: `Adicionar ${conf.title}`, icon: conf.icon, run: () => addTile(app) });
+    const seen = new Set();
+    for (const btn of document.querySelectorAll(".start-apps .start-app")) {
+      const key = startTileKey(btn);
+      if (tiled.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      const label = btn.dataset.label || btn.textContent.trim();
+      options.push({ label: `Adicionar ${label}`, icon: "icon-ui-plus", run: () => addTileFromStart(btn) });
     }
     if (!options.length) options.push({ label: "Todos os apps já estão no mosaico", run: () => {} });
-    showTaskCtx(x, y, options.slice(0, 20));
+    showTaskCtx(x, y, options.slice(0, 24));
   }
 
   tilesGrid.addEventListener("contextmenu", (ev) => {
