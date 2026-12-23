@@ -7520,6 +7520,27 @@ body.no-transparency #task-view-overlay {
 .tb-icons-small .task-btn .ic { width: 20px; height: 20px; }
 .tb-icons-large .task-btn .ic { width: 30px; height: 30px; }
 
+/* estilo dos ícones do sistema (Configurações → Aparência)
+   Aplica-se somente às imagens de ícone do tema; os ícones SVG do sprite
+   usam currentColor e não recebem filtro. */
+body.icons-mono img[data-icon],
+body.icons-mono img[src*="assets/icons"],
+body.icons-mono img.win-icon,
+body.icons-mono .sa-icon img,
+body.icons-mono img.tb-img,
+body.icons-mono .tv-card img {
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+}
+
+body.icons-contrast img[data-icon],
+body.icons-contrast img[src*="assets/icons"],
+body.icons-contrast img.win-icon,
+body.icons-contrast .sa-icon img,
+body.icons-contrast img.tb-img,
+body.icons-contrast .tv-card img {
+  filter: contrast(1.4) saturate(1.6);
+}
+
 /* localizar na página */
 .bw-find {
   display: flex;

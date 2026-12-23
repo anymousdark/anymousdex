@@ -28,6 +28,7 @@ window.AdexSettings = (() => {
     uiScale: 100,
     taskbarLabels: false,
     tileSize: "medium",
+    iconStyle: "color",
     restoreApps: false,
   };
 
