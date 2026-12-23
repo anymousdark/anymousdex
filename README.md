@@ -100,6 +100,8 @@ que funcionam de verdade.
 - **Abrir terminal aqui** (no menu de contexto, já no diretório atual)
 - Nova pasta, **novo arquivo**, renomear (F2), mover para a Lixeira (Delete, com notificação), abrir no Editor ou no Visualizador de imagens
 - **Compactar em ZIP**, **extrair ZIP** e **ZIP com senha** (criptografia) pelo menu de contexto
+- **Arrastar e soltar** para pastas e locais da barra lateral (Ctrl copia), **Propriedades**
+  do item e **painel de prévia** (texto, imagem e pasta)
 - **Lixeira** com restaurar itens e esvaziar (confirmação antes de apagar de vez)
 - Menu de contexto no botão direito; atalhos F5, Enter, Backspace, Alt+←/→/↑
 
@@ -113,6 +115,7 @@ que funcionam de verdade.
   recarregar (`F5`), página inicial e barra de progresso
 - **Favoritos** (`Ctrl+D`; clique para abrir, botão direito remove)
 - **Zoom** (`Ctrl++`, `Ctrl+-`, `Ctrl+0` restaura)
+- **Downloads** com progresso, cancelar, abrir arquivo/pasta e **histórico global** com busca e limpar
 - Webview criada só quando usada (economia de memória); popups (`target=_blank`) abrem na mesma janela
 
 **Editor de texto**
