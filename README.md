@@ -36,7 +36,7 @@ que funcionam de verdade.
 - **Efeitos acrílicos (blur)** na barra de tarefas, menu iniciar, flyouts e menus, com opção de desligar
 - **Desempenho**: telemetria pesada só roda com o Monitor aberto ou widgets visíveis, cache das janelas externas e sem blur nas janelas (mantém fluidez ao arrastar/redimensionar)
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
-- **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre),
+- **App de Configurações independente** (janela própria, com botão na barra de tarefas) e seções (Sistema, Aparência, Terminal, Navegador, Editor, Sobre) com relógio 12/24h, formato de data, posição da barra de tarefas, slideshow de papel de parede, cantos ativos e abrir configurações do sistema,
   volume/Wi-Fi reais, tema, cor de destaque, papel de parede e **reduzir animações**
 - A janela se ajusta à tela (nunca fica maior que o monitor); se o compositor
   entregar uma janela maior, a barra de tarefas e os flyouts são reposicionados
@@ -131,6 +131,7 @@ que funcionam de verdade.
   abrir imagem, desfazer e salvar PNG
 - **Paint avançado**: texto, seleção com copiar/recortar/colar/apagar/mover, conta-gotas, espelhar e girar
 - **Campo Minado**: níveis, bandeiras, chord, cronômetro e recordes
+- **Clima**: dados reais da Open-Meteo, busca de cidade, 7 dias, próximas horas e °C/°F
 - **Cronômetro** com voltas, **Tarefas** (lista com filtros e salvamento automático) e
   **Captura de tela** (preview, atraso de 3s e salvar como)
 - Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−),
