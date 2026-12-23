@@ -3,6 +3,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
+  // ------------------------------------------------------------------ //
+  // Referências do DOM
+  // ------------------------------------------------------------------ //
+
   const cpuFill = $("cpu-fill");
   const cpuPct = $("cpu-pct");
   const cpuTemp = $("cpu-temp");
@@ -36,10 +40,33 @@
   const monTabList = $("mon-tabs");
   const monTabs = Array.from(document.querySelectorAll("#mon-tabs [role='tab']"));
   const monPanels = new Map(monTabs.map((t) => [t.dataset.panel, $(t.getAttribute("aria-controls"))]));
-  const monTempNote = $("mon-temp-note");
-  const monTempFill = $("mon-temp-fill");
-  const diskBox = $("mon-disks");
-  const diskCount = $("mon-disk-count");
+
+  // Desempenho: categorias + detalhes
+  const catList = $("mon-cats");
+  const catTabs = Array.from(document.querySelectorAll("#mon-cats [role='tab']"));
+  const catMain = $("mon-cat-main");
+  const catTitle = $("mon-cat-title");
+  const catBig = $("mon-cat-big");
+  const catDetails = $("mon-cat-details");
+  const catPct = {
+    cpu: $("mon-cat-cpu-pct"),
+    mem: $("mon-cat-mem-pct"),
+    disk: $("mon-cat-disk-pct"),
+    net: $("mon-cat-net-pct"),
+  };
+  const catBlocks = {
+    cpu: $("mon-cat-block-cpu"),
+    mem: $("mon-cat-block-mem"),
+    disk: $("mon-cat-block-disk"),
+    net: $("mon-cat-block-net"),
+  };
+
+  // Detalhes
+  const detSearch = $("det-search");
+  const detBody = $("det-body");
+  const detCount = $("det-count");
+
+  // Sistema
   const ownBody = $("mon-own-body");
   const ownSummary = $("mon-own-summary");
   const sysField = {
@@ -54,11 +81,29 @@
     user: $("mon-sys-user"),
     version: $("mon-sys-version"),
   };
+  const diskBox = $("mon-disks");
+  const diskCount = $("mon-disk-count");
+
+  // ------------------------------------------------------------------ //
+  // Estado e formatação
+  // ------------------------------------------------------------------ //
 
   const cpuHistory = [];
   const ramHistory = [];
+  const diskHistory = [];
   const netHistory = [];
   const HISTORY = 60;
+
+  let staticData = null;
+  let statsTick = 0;
+  let lastCpu = 0;
+  let lastMem = null;
+  let lastMemPct = 0;
+  let lastTemp = null;
+  let lastUptime = null;
+  let lastNet = null;
+  let lastDisks = [];
+  let lastDiskPct = 0;
 
   function fmtBytes(n) {
     if (!Number.isFinite(n)) return "--";
@@ -73,6 +118,10 @@
 
   function fmtRate(n) {
     return `${fmtBytes(n)}/s`;
+  }
+
+  function pctLabel(v) {
+    return `${(Number(v) || 0).toFixed(0)}%`;
   }
 
   function fmtUptime(sec) {
@@ -106,6 +155,22 @@
     if (h) return `${h}h ${String(m).padStart(2, "0")}m ${String(Math.floor(s)).padStart(2, "0")}s`;
     if (m) return `${m}m ${s.toFixed(1)}s`;
     return `${s.toFixed(2)}s`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c]));
+  }
+
+  function notify(body) {
+    if (window.AdexFlyouts) {
+      window.AdexFlyouts.notify({ title: "Monitor do Sistema", body, icon: "icon-monitor" });
+    }
   }
 
   // ------------------------------------------------------------------ //
@@ -176,10 +241,11 @@
     if (!view) return;
     const { ctx, w, h } = view;
 
-    const padL = 8;
-    const padR = 8;
-    const padT = 14;
-    const padB = 12;
+    const mini = opts.mini || h < 44;
+    const padL = mini ? 2 : 8;
+    const padR = mini ? 2 : 8;
+    const padT = mini ? 4 : 14;
+    const padB = mini ? 4 : 12;
     const cw = Math.max(1, w - padL - padR);
     const ch = Math.max(1, h - padT - padB);
 
@@ -187,25 +253,27 @@
     const max = opts.max != null ? opts.max : Math.max(opts.minMax || 1, niceMax(peak * 1.1));
     const fmt = opts.format || ((v) => String(Math.round(v)));
 
-    // Grade discreta
-    const border = themeColor("--border", "#3f3f3f");
-    ctx.save();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = withAlpha(border, 0.5);
-    for (let i = 1; i <= 3; i++) {
-      const y = Math.round(padT + ch - (ch * i) / 4) + 0.5;
+    // Grade discreta + eixo
+    if (!mini) {
+      const border = themeColor("--border", "#3f3f3f");
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = withAlpha(border, 0.5);
+      for (let i = 1; i <= 3; i++) {
+        const y = Math.round(padT + ch - (ch * i) / 4) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + cw, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = withAlpha(border, 0.9);
+      const base = Math.round(padT + ch) + 0.5;
       ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + cw, y);
+      ctx.moveTo(padL, base);
+      ctx.lineTo(padL + cw, base);
       ctx.stroke();
+      ctx.restore();
     }
-    ctx.strokeStyle = withAlpha(border, 0.9);
-    const base = Math.round(padT + ch) + 0.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, base);
-    ctx.lineTo(padL + cw, base);
-    ctx.stroke();
-    ctx.restore();
 
     // Janela fixa de HISTORY amostras, alinhada à direita.
     const step = cw / Math.max(1, HISTORY - 1);
@@ -237,64 +305,93 @@
     stroke.addColorStop(0, c1);
     stroke.addColorStop(1, c2);
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = mini ? 1.2 : 1.6;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke();
 
     // Ponto da amostra atual
     ctx.beginPath();
-    ctx.arc(last.x, last.y, 2.2, 0, Math.PI * 2);
+    ctx.arc(last.x, last.y, mini ? 1.4 : 2.2, 0, Math.PI * 2);
     ctx.fillStyle = c2;
     ctx.fill();
 
     // Rótulos legíveis
-    ctx.save();
-    ctx.textBaseline = "top";
-    ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = c2;
-    ctx.textAlign = "left";
-    ctx.fillText(fmt(data[data.length - 1]), padL, 1);
-    ctx.font = '9px "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = withAlpha(themeColor("--dim", "#c5c5c5"), 0.8);
-    ctx.textAlign = "right";
-    ctx.fillText(fmt(max), padL + cw, 1);
-    ctx.textBaseline = "bottom";
-    ctx.fillText(opts.windowLabel || "60 s", padL + cw, h - 0.5);
-    ctx.restore();
+    if (!mini) {
+      ctx.save();
+      ctx.textBaseline = "top";
+      ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = c2;
+      ctx.textAlign = "left";
+      ctx.fillText(fmt(data[data.length - 1]), padL, 1);
+      ctx.font = '9px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = withAlpha(themeColor("--dim", "#c5c5c5"), 0.8);
+      ctx.textAlign = "right";
+      ctx.fillText(fmt(max), padL + cw, 1);
+      ctx.textBaseline = "bottom";
+      ctx.fillText(opts.windowLabel || "60 amostras", padL + cw, h - 0.5);
+      ctx.restore();
+    }
   }
 
   function drawCpuChart() {
-    drawChart($("cpu-spark"), cpuHistory, {
+    drawChart($("cpu-mini"), cpuHistory, {
+      mini: true,
       max: 100,
       color: themeColor("--accent", "#4cc2ff"),
-      color2: themeColor("--accent-2", "#0091f8"),
-      format: (v) => `${v.toFixed(0)}%`,
     });
   }
 
   function drawRamChart() {
     const green = themeColor("--ok", "#6ccb5f");
-    drawChart($("ram-spark"), ramHistory, {
-      max: 100,
-      color: green,
-      format: (v) => `${v.toFixed(0)}%`,
-    });
+    drawChart($("ram-mini"), ramHistory, { mini: true, max: 100, color: green });
+  }
+
+  function drawDiskChart() {
+    drawChart($("disk-mini"), diskHistory, { mini: true, max: 100, color: "#e0a33c" });
   }
 
   function drawNetChart() {
-    drawChart($("net-spark"), netHistory, {
-      minMax: 1024,
-      color: "#38bdf8",
-      color2: "#a78bfa",
-      format: fmtRate,
-    });
+    drawChart($("net-mini"), netHistory, { mini: true, minMax: 1024, color: "#38bdf8", color2: "#a78bfa" });
+  }
+
+  function drawPerfBig() {
+    const canvas = $("mon-big-spark");
+    const windowLabel = "60 amostras";
+    if (activeCat === "cpu") {
+      drawChart(canvas, cpuHistory, {
+        max: 100,
+        color: themeColor("--accent", "#4cc2ff"),
+        color2: themeColor("--accent-2", "#0091f8"),
+        format: pctLabel,
+        windowLabel,
+      });
+    } else if (activeCat === "mem") {
+      drawChart(canvas, ramHistory, {
+        max: 100,
+        color: themeColor("--ok", "#6ccb5f"),
+        format: pctLabel,
+        windowLabel,
+      });
+    } else if (activeCat === "disk") {
+      drawChart(canvas, diskHistory, { max: 100, color: "#e0a33c", format: pctLabel, windowLabel });
+    } else {
+      drawChart(canvas, netHistory, {
+        minMax: 1024,
+        color: "#38bdf8",
+        color2: "#a78bfa",
+        format: fmtRate,
+        windowLabel,
+      });
+    }
   }
 
   function redrawCharts() {
     drawCpuChart();
     drawRamChart();
+    drawDiskChart();
     drawNetChart();
+    drawPerfBig();
   }
 
   // ------------------------------------------------------------------ //
@@ -327,24 +424,8 @@
     });
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    }[c]));
-  }
-
-  function notify(body) {
-    if (window.AdexFlyouts) {
-      window.AdexFlyouts.notify({ title: "Monitor do Sistema", body, icon: "icon-monitor" });
-    }
-  }
-
   // ------------------------------------------------------------------ //
-  // Abas (Processos / Desempenho / Sistema)
+  // Abas principais (Processos / Desempenho / Detalhes / Sistema)
   // ------------------------------------------------------------------ //
 
   let activeMonTab = "processes";
@@ -362,8 +443,12 @@
       if (panel) panel.hidden = !active;
     }
     if (focus) tab.focus();
-    if (name === "performance") redrawCharts();
-    else if (name === "system") refreshSystemExtras();
+    if (name === "performance") {
+      selectCat(activeCat);
+      redrawCharts();
+    } else if (name === "details") {
+      if (detDirty) renderDetails();
+    } else if (name === "system") refreshSystemExtras();
   }
 
   if (monTabList) {
@@ -382,6 +467,115 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Desempenho: categorias (CPU / Memória / Disco / Rede)
+  // ------------------------------------------------------------------ //
+
+  const CAT_LABELS = { cpu: "CPU", mem: "Memória", disk: "Disco", net: "Rede" };
+  let activeCat = "cpu";
+
+  function selectCat(name, focus = false) {
+    const tab = catTabs.find((t) => t.dataset.cat === name);
+    if (!tab) return;
+    activeCat = name;
+    for (const t of catTabs) {
+      const active = t === tab;
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
+    }
+    for (const [key, block] of Object.entries(catBlocks)) {
+      if (block) block.hidden = key !== name;
+    }
+    if (catMain) catMain.setAttribute("aria-labelledby", tab.id);
+    if (catTitle) catTitle.textContent = CAT_LABELS[name] || name;
+    if (focus) tab.focus();
+    updatePerfSummary();
+    renderPerfDetails();
+    drawPerfBig();
+  }
+
+  if (catList) {
+    catList.addEventListener("keydown", (ev) => {
+      const idx = catTabs.findIndex((t) => t.dataset.cat === activeCat);
+      let next = null;
+      if (ev.key === "ArrowDown") next = (idx + 1) % catTabs.length;
+      else if (ev.key === "ArrowUp") next = (idx - 1 + catTabs.length) % catTabs.length;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = catTabs.length - 1;
+      else return;
+      ev.preventDefault();
+      selectCat(catTabs[next].dataset.cat, true);
+    });
+    catTabs.forEach((t) => t.addEventListener("click", () => selectCat(t.dataset.cat)));
+  }
+
+  function diskPct(disks) {
+    const size = disks.reduce((n, d) => n + (Number(d.size) || 0), 0);
+    const used = disks.reduce((n, d) => n + (Number(d.used) || 0), 0);
+    return size ? (used / size) * 100 : 0;
+  }
+
+  function updatePerfSummary() {
+    if (catPct.cpu) catPct.cpu.textContent = pctLabel(lastCpu);
+    if (catPct.mem) catPct.mem.textContent = pctLabel(lastMemPct);
+    if (catPct.disk) catPct.disk.textContent = pctLabel(lastDiskPct);
+    if (catPct.net) catPct.net.textContent = lastNet ? fmtRate(lastNet.rx + lastNet.tx) : "--";
+    if (catBig) {
+      if (activeCat === "cpu") catBig.textContent = pctLabel(lastCpu);
+      else if (activeCat === "mem") catBig.textContent = pctLabel(lastMemPct);
+      else if (activeCat === "disk") catBig.textContent = pctLabel(lastDiskPct);
+      else catBig.textContent = lastNet ? fmtRate(lastNet.rx + lastNet.tx) : "--";
+    }
+  }
+
+  function perfDetailRows() {
+    if (activeCat === "cpu") {
+      return [
+        ["Modelo", (staticData && staticData.cpuBrand) || "--"],
+        ["Núcleos", staticData && staticData.cores ? String(staticData.cores) : "--"],
+        ["Uso atual", pctLabel(lastCpu)],
+        ["Processos", lastProcAll ? String(lastProcAll) : "--"],
+        ["Temperatura", lastTemp != null ? `${Math.round(lastTemp)}°C` : "indisponível"],
+        ["Tempo ligado", lastUptime != null ? fmtUptimeFull(lastUptime) : "--"],
+      ];
+    }
+    if (activeCat === "mem") {
+      const total = lastMem ? Number(lastMem.total) || 0 : 0;
+      const available = lastMem ? Number(lastMem.available) || 0 : 0;
+      return [
+        ["Total", fmtBytes(total)],
+        ["Usado", fmtBytes(Math.max(0, total - available))],
+        ["Disponível", fmtBytes(available)],
+        ["Swap", lastMem && lastMem.swapTotal ? `${fmtBytes(lastMem.swapUsed)} de ${fmtBytes(lastMem.swapTotal)}` : "desativada"],
+        ["Uso", pctLabel(lastMemPct)],
+      ];
+    }
+    if (activeCat === "disk") {
+      const size = lastDisks.reduce((n, d) => n + (Number(d.size) || 0), 0);
+      const used = lastDisks.reduce((n, d) => n + (Number(d.used) || 0), 0);
+      return [
+        ["Volumes", String(lastDisks.length)],
+        ["Capacidade", fmtBytes(size)],
+        ["Usado", fmtBytes(used)],
+        ["Livre", fmtBytes(Math.max(0, size - used))],
+        ["Uso", pctLabel(lastDiskPct)],
+      ];
+    }
+    return [
+      ["Interface", (lastNet && lastNet.iface) || "--"],
+      ["Recebido", fmtRate(lastNet ? lastNet.rx : 0)],
+      ["Enviado", fmtRate(lastNet ? lastNet.tx : 0)],
+      ["Total", fmtRate(lastNet ? lastNet.rx + lastNet.tx : 0)],
+    ];
+  }
+
+  function renderPerfDetails() {
+    if (!catDetails) return;
+    catDetails.innerHTML = perfDetailRows()
+      .map(([k, v]) => `<div class="mon-sys-row"><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
+      .join("");
+  }
+
+  // ------------------------------------------------------------------ //
   // Processos: estado, ordenação e "processo encerrado"
   // ------------------------------------------------------------------ //
 
@@ -389,12 +583,42 @@
   let lastProcRunning = 0;
   let lastProcAll = 0;
   let prevProcList = null;
-  const endedProcs = new Map(); // pid -> { name, own, at }
+  const endedProcs = new Map(); // pid -> { name, own, group, at }
   const ENDED_TTL = 6000;
   const suspendedPids = new Set();
+  const collapsedGroups = new Set();
   let sortKey = "cpu";
   let sortDir = -1;
   let endedTimer = null;
+
+  const GROUPS = [
+    { key: "apps", label: "Apps" },
+    { key: "own", label: "Processos do AnymousDEX" },
+    { key: "bg", label: "Processos em segundo plano" },
+  ];
+
+  // PIDs de janelas externas (xprop via main) para separar "Apps" do resto.
+  let appPids = new Set();
+  let appPidsBusy = false;
+
+  async function refreshAppPids() {
+    if (appPidsBusy || !window.anymousdex.system.extWindows) return;
+    appPidsBusy = true;
+    try {
+      const list = await window.anymousdex.system.extWindows();
+      appPids = new Set((Array.isArray(list) ? list : []).map((w) => Number(w.pid)).filter((n) => n > 0));
+    } catch (err) {
+      /* sem janelas externas */
+    } finally {
+      appPidsBusy = false;
+    }
+  }
+
+  function groupKey(p) {
+    if (p.own) return "own";
+    if (appPids.has(p.pid)) return "apps";
+    return "bg";
+  }
 
   function matchesQuery(p, q) {
     return (
@@ -424,7 +648,7 @@
     const current = new Set(lastProcList.map((p) => p.pid));
     if (prevProcList) {
       for (const p of prevProcList) {
-        if (!current.has(p.pid)) endedProcs.set(p.pid, { name: p.name, own: p.own, at: Date.now() });
+        if (!current.has(p.pid)) endedProcs.set(p.pid, { name: p.name, own: p.own, group: groupKey(p), at: Date.now() });
       }
     }
     // Um PID que voltou (reutilizado) deixa de ser "encerrado".
@@ -450,15 +674,55 @@
     });
   }
 
+  function heatStyle(usage) {
+    const pct = Math.max(0, Math.min(100, Number(usage) || 0));
+    const alpha = Math.round(Math.min(78, 6 + pct * 0.9));
+    const color = pct >= 80 ? "#ff6b6b" : pct >= 45 ? "#e0a33c" : "var(--accent)";
+    return `background: color-mix(in srgb, ${color} ${alpha}%, transparent)`;
+  }
+
   function renderProcRow(p) {
     const suspended = suspendedPids.has(p.pid);
     const cls = ["proc-row", p.own ? "own" : "", suspended ? "suspended" : ""].filter(Boolean).join(" ");
+    const usage = Math.max(Number(p.cpu) || 0, Number(p.mem) || 0);
     return `<tr class="${cls}" data-pid="${p.pid}" data-name="${escapeHtml(p.name)}">
-      <td>${p.pid}</td>
-      <td><span class="proc-name">${escapeHtml(p.name)}</span>${p.own ? ' <span class="proc-tag own">AnymousDEX</span>' : ""}${suspended ? ' <span class="proc-tag suspended">suspenso</span>' : ""}</td>
-      <td class="num">${Number(p.cpu || 0).toFixed(1)}</td>
-      <td class="num">${Number(p.mem || 0).toFixed(1)}</td>
-      <td class="proc-kill"><button data-kill-pid="${p.pid}" title="Finalizar processo"><svg class="ic"><use href="#icon-ui-close"/></svg></button></td>
+      <td class="proc-name-cell"><span class="proc-name">${escapeHtml(p.name)}</span>${p.own ? ' <span class="proc-tag own">AnymousDEX</span>' : ""}${suspended ? ' <span class="proc-tag suspended">suspenso</span>' : ""}</td>
+      <td class="proc-pid">${p.pid}</td>
+      <td class="proc-status">${suspended ? "Suspenso" : "Em execução"}</td>
+      <td class="num">${Number(p.cpu || 0).toFixed(1)}%</td>
+      <td class="num">${Number(p.mem || 0).toFixed(1)}%</td>
+      <td class="num dim" title="Uso de disco por processo indisponível na telemetria atual">—</td>
+      <td class="num dim" title="Uso de rede por processo indisponível na telemetria atual">—</td>
+      <td class="proc-heat" style="${heatStyle(usage)}"><button data-kill-pid="${p.pid}" title="Finalizar processo"><svg class="ic"><use href="#icon-ui-close"/></svg></button></td>
+    </tr>`;
+  }
+
+  function renderEndedRow(pid, info) {
+    return `<tr class="proc-ended" data-ended-pid="${pid}">
+      <td>${escapeHtml(info.name)} <span class="dim">· processo encerrado</span></td>
+      <td>${pid}</td>
+      <td>Encerrado</td>
+      <td class="num">--</td>
+      <td class="num">--</td>
+      <td class="num">--</td>
+      <td class="num">--</td>
+      <td></td>
+    </tr>`;
+  }
+
+  function renderGroupHeader(group, items, endedItems) {
+    const cpu = items.reduce((n, p) => n + (Number(p.cpu) || 0), 0);
+    const mem = items.reduce((n, p) => n + (Number(p.mem) || 0), 0);
+    const count = items.length + endedItems.length;
+    const collapsed = collapsedGroups.has(group.key);
+    return `<tr class="proc-group" data-group-row="${group.key}">
+      <td colspan="8">
+        <button type="button" class="proc-group-toggle" data-group-toggle="${group.key}" aria-expanded="${collapsed ? "false" : "true"}">
+          <span class="proc-group-name">${escapeHtml(group.label)}</span>
+          <span class="dim">(${count})</span>
+          <span class="proc-group-meta dim">CPU ${cpu.toFixed(1)}% · MEMÓRIA ${mem.toFixed(1)}%</span>
+        </button>
+      </td>
     </tr>`;
   }
 
@@ -471,17 +735,22 @@
     const list = lastProcList.filter((p) => matchesQuery(p, q)).sort(compareProcs);
     if (procCount) procCount.textContent = `${lastProcRunning} rodando / ${lastProcAll}`;
 
-    const rows = list.map(renderProcRow);
-    for (const [pid, info] of endedProcs) {
-      if (list.some((p) => p.pid === pid)) continue;
-      if (!matchesQuery({ pid, name: info.name, own: info.own }, q)) continue;
-      rows.push(`<tr class="proc-ended" data-ended-pid="${pid}">
-        <td>${pid}</td>
-        <td>${escapeHtml(info.name)} <span class="dim">· processo encerrado</span></td>
-        <td class="num">--</td>
-        <td class="num">--</td>
-        <td></td>
-      </tr>`);
+    const rows = [];
+    for (const group of GROUPS) {
+      const items = list.filter((p) => groupKey(p) === group.key);
+      const ended = [...endedProcs].filter(
+        ([pid, info]) => info.group === group.key && !list.some((p) => p.pid === pid) && matchesQuery({ pid, name: info.name, own: info.own }, q)
+      );
+      if (!items.length && !ended.length) continue;
+      rows.push(renderGroupHeader(group, items, ended));
+      if (collapsedGroups.has(group.key)) continue;
+      rows.push(...items.map(renderProcRow));
+      for (const [pid, info] of ended) rows.push(renderEndedRow(pid, info));
+    }
+    if (!rows.length) {
+      rows.push(
+        `<tr class="proc-empty-row"><td colspan="8" class="dim">${q ? "Nenhum processo corresponde ao filtro." : "Aguardando telemetria…"}</td></tr>`
+      );
     }
 
     procTableBody.innerHTML = rows.join("");
@@ -495,7 +764,7 @@
   async function killPid(pid) {
     const res = await window.anymousdex.system.killProcess(pid);
     if (res && res.ok) {
-      endedProcs.set(pid, { name: procName(pid), own: false, at: Date.now() });
+      endedProcs.set(pid, { name: procName(pid), own: false, group: "bg", at: Date.now() });
       notify(`Processo ${pid} finalizado.`);
       renderProcesses();
     } else if (res && res.error) {
@@ -625,6 +894,18 @@
     procCtx = menu;
   }
 
+  function procCtxFromEvent(ev) {
+    const tr = ev.target.closest("tr[data-pid]");
+    if (!tr) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const pid = Number(tr.dataset.pid);
+    const proc =
+      lastProcList.find((p) => p.pid === pid) ||
+      { pid, name: tr.dataset.name || String(pid), own: tr.classList.contains("own") };
+    openProcCtx(proc, ev.clientX, ev.clientY);
+  }
+
   // ------------------------------------------------------------------ //
   // Modal de detalhes
   // ------------------------------------------------------------------ //
@@ -682,6 +963,62 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Aba Detalhes (tabela plana)
+  // ------------------------------------------------------------------ //
+
+  const detCache = new Map(); // pid -> procDetails
+  let detDirty = true;
+
+  function renderDetails() {
+    if (!detBody) return;
+    detDirty = false;
+    const q = (detSearch ? detSearch.value : "").trim().toLowerCase();
+    const list = lastProcList
+      .filter((p) => matchesQuery(p, q))
+      .sort((a, b) => Number(b.cpu || 0) - Number(a.cpu || 0) || a.pid - b.pid);
+    if (detCount) detCount.textContent = `${list.length} de ${lastProcAll || list.length} processos`;
+    const ownUser = staticData ? staticData.username : "";
+    detBody.innerHTML = list
+      .map((p) => {
+        const cached = detCache.get(p.pid);
+        const status = suspendedPids.has(p.pid) ? "Suspenso" : "Em execução";
+        const user = cached ? cached.owner || "—" : p.own ? ownUser || "—" : "—";
+        const desc = cached ? cached.command || cached.exe || "—" : p.own ? "Processo do AnymousDEX" : "—";
+        return `<tr data-pid="${p.pid}" data-name="${escapeHtml(p.name)}" class="${p.own ? "own" : ""}">
+          <td>${p.pid}</td>
+          <td><span class="proc-name">${escapeHtml(p.name)}</span></td>
+          <td>${status}</td>
+          <td class="det-user" title="${escapeHtml(user)}">${escapeHtml(user)}</td>
+          <td class="num">${Number(p.cpu || 0).toFixed(1)}%</td>
+          <td class="num">${Number(p.mem || 0).toFixed(1)}%</td>
+          <td class="det-desc" title="${escapeHtml(desc)}">${escapeHtml(desc)}</td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  if (detSearch) detSearch.addEventListener("input", renderDetails);
+
+  if (detBody) {
+    detBody.addEventListener("contextmenu", procCtxFromEvent);
+    detBody.addEventListener("dblclick", (ev) => {
+      const tr = ev.target.closest("tr[data-pid]");
+      if (tr) showProcessDetails(Number(tr.dataset.pid));
+    });
+    detBody.addEventListener("click", async (ev) => {
+      const tr = ev.target.closest("tr[data-pid]");
+      if (!tr) return;
+      const pid = Number(tr.dataset.pid);
+      if (detCache.has(pid)) return;
+      const info = await window.anymousdex.system.procDetails(pid);
+      if (!info || info.error) return;
+      detCache.set(pid, info);
+      if (detCache.size > 600) detCache.delete(detCache.keys().next().value);
+      renderDetails();
+    });
+  }
+
+  // ------------------------------------------------------------------ //
   // Aba Sistema: processos do AnymousDEX e complementos
   // ------------------------------------------------------------------ //
 
@@ -702,8 +1039,8 @@
             (p) => `<tr class="own" data-pid="${p.pid}">
               <td>${p.pid}</td>
               <td><span class="proc-name">${escapeHtml(p.name)}</span> <span class="proc-tag own">AnymousDEX</span></td>
-              <td class="num">${Number(p.cpu || 0).toFixed(1)}</td>
-              <td class="num">${Number(p.mem || 0).toFixed(1)}</td>
+              <td class="num">${Number(p.cpu || 0).toFixed(1)}%</td>
+              <td class="num">${Number(p.mem || 0).toFixed(1)}%</td>
             </tr>`
           )
           .join("")
@@ -775,36 +1112,32 @@
 
     if (s.cpu) {
       const load = Math.min(100, s.cpu.load || 0);
+      lastCpu = load;
       if (cpuFill) cpuFill.style.width = `${load}%`;
-      if (cpuPct) cpuPct.textContent = `${load.toFixed(0)}%`;
+      if (cpuPct) cpuPct.textContent = pctLabel(load);
       cpuHistory.push(load);
       if (cpuHistory.length > HISTORY) cpuHistory.shift();
       drawCpuChart();
       if (Array.isArray(s.cpu.perCore)) renderCores(s.cpu.perCore);
     }
 
+    lastTemp = s.temp != null ? s.temp : null;
     if (cpuTemp) cpuTemp.textContent = s.temp != null ? `${Math.round(s.temp)}°C` : "--°C";
-    if (monTempNote) monTempNote.textContent = s.temp != null ? "Leitura do sensor da CPU" : "Sensor não disponível";
-    if (monTempFill) {
-      const t = Number(s.temp) || 0;
-      const pct = s.temp != null ? Math.max(0, Math.min(100, ((t - 25) / 75) * 100)) : 0;
-      monTempFill.style.width = `${pct}%`;
-      monTempFill.classList.toggle("warn", t >= 70 && t < 85);
-      monTempFill.classList.toggle("crit", t >= 85);
-    }
 
     if (s.mem) {
       const total = Number(s.mem.total) || 0;
       const available = Number(s.mem.available) || 0;
       const used = Math.max(0, total - available);
       const pct = total ? (used / total) * 100 : 0;
+      lastMem = { total, available, swapTotal: s.mem.swapTotal, swapUsed: s.mem.swapUsed };
+      lastMemPct = pct;
       if (ramFill) {
         ramFill.style.width = `${pct}%`;
         ramFill.classList.toggle("warn", pct >= 75 && pct < 90);
         ramFill.classList.toggle("crit", pct >= 90);
       }
       if (ramText) ramText.textContent = `${fmtBytes(used)} usados de ${fmtBytes(total)}`;
-      if (ramPct) ramPct.textContent = `${pct.toFixed(0)}%`;
+      if (ramPct) ramPct.textContent = pctLabel(pct);
       if (ramDetail) ramDetail.textContent = `Total instalado: ${fmtBytes(total)} · Disponível: ${fmtBytes(available)}`;
       if (sysField.mem) sysField.mem.textContent = `${fmtBytes(total)} no total · ${fmtBytes(available)} disponíveis`;
       ramHistory.push(pct);
@@ -821,6 +1154,7 @@
     }
 
     if (s.net) {
+      lastNet = s.net;
       if (netIface) netIface.textContent = s.net.iface || "";
       if (netRx) netRx.textContent = fmtRate(s.net.rx);
       if (netTx) netTx.textContent = fmtRate(s.net.tx);
@@ -828,30 +1162,50 @@
       if (netHistory.length > HISTORY) netHistory.shift();
       drawNetChart();
     } else {
+      lastNet = null;
       if (netRx) netRx.textContent = "--";
       if (netTx) netTx.textContent = "--";
     }
 
-    if (Array.isArray(s.disks)) renderDisks(s.disks);
+    if (Array.isArray(s.disks)) {
+      lastDisks = s.disks;
+      lastDiskPct = diskPct(lastDisks);
+      diskHistory.push(lastDiskPct);
+      if (diskHistory.length > HISTORY) diskHistory.shift();
+      renderDisks(lastDisks);
+      drawDiskChart();
+    }
 
-    if (s.processes && procTableBody && procCount) {
+    if (s.processes && procTableBody) {
       lastProcList = s.processes.list || [];
       lastProcRunning = s.processes.running || 0;
       lastProcAll = s.processes.all || 0;
       noteEndedProcesses();
       renderProcesses();
       renderOwnProcesses();
+      detDirty = true;
       if (sysField.procs) sysField.procs.textContent = `${lastProcRunning} em execução · ${lastProcAll} no total`;
     }
 
     if (s.uptime != null) {
+      lastUptime = s.uptime;
       if (sysField.uptime) sysField.uptime.textContent = fmtUptimeFull(s.uptime);
       if (statusDot) {
         statusDot.title = `Sistema online · ${fmtUptime(s.uptime)}`;
         statusDot.classList.remove("busy");
       }
     }
+
+    updatePerfSummary();
+    if (!monPanels.get("performance").hidden) {
+      renderPerfDetails();
+      drawPerfBig();
+    }
+    if (!monPanels.get("details").hidden) renderDetails();
+    if (++statsTick % 10 === 1) refreshAppPids();
   }
+
+  let statsTick = 0;
 
   // ------------------------------------------------------------------ //
   // Eventos da interface
@@ -859,21 +1213,21 @@
 
   if (procTableBody) {
     procTableBody.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("[data-kill-pid]");
-      if (btn) killPid(Number(btn.dataset.killPid));
+      const kill = ev.target.closest("[data-kill-pid]");
+      if (kill) {
+        killPid(Number(kill.dataset.killPid));
+        return;
+      }
+      const toggle = ev.target.closest("[data-group-toggle]");
+      if (toggle) {
+        const key = toggle.dataset.groupToggle;
+        if (collapsedGroups.has(key)) collapsedGroups.delete(key);
+        else collapsedGroups.add(key);
+        renderProcesses();
+      }
     });
 
-    procTableBody.addEventListener("contextmenu", (ev) => {
-      const tr = ev.target.closest("tr[data-pid]");
-      if (!tr) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      const pid = Number(tr.dataset.pid);
-      const proc =
-        lastProcList.find((p) => p.pid === pid) ||
-        { pid, name: tr.dataset.name || String(pid), own: tr.classList.contains("own") };
-      openProcCtx(proc, ev.clientX, ev.clientY);
-    });
+    procTableBody.addEventListener("contextmenu", procCtxFromEvent);
   }
 
   document.querySelectorAll("#proc-table th[data-sort]").forEach((th) => {
@@ -951,6 +1305,7 @@
 
   window.anymousdex.stats.staticInfo().then((info) => {
     if (!info) return;
+    staticData = info;
     if (info.cpuBrand && cpuBrand) cpuBrand.textContent = info.cpuBrand;
     if (cpuCores) cpuCores.textContent = info.cores ? `${info.cores} núcleos` : "-- núcleos";
     if (sysField.hostname) sysField.hostname.textContent = info.hostname || "--";
@@ -981,6 +1336,8 @@
       })
       .catch(() => {});
   }
+
+  refreshAppPids();
 
   window.AnymousDEXTelemetry = { fmtBytes };
 })();

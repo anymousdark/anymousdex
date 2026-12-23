@@ -176,9 +176,13 @@ anymousdex --windowed     # força janela 1440x900 (desenvolvimento)
 ANIMOUSDEX_SHELL=1 anymousdex
 ```
 
-O pacote `.deb` é o pacote completo de desktop: além do app, ele instala as
-**sessões de login** da interface (X11 e Wayland), o script de sessão, os atalhos e
-as dependências de compositor (cage ou openbox):
+São **dois pacotes separados**:
+
+- `anymousdex` — o app (abre como janela normal no seu desktop).
+- `anymousdex-desktop` — a **interface real**: instala a sessão de login (labwc),
+  o script de sessão e as dependências do compositor. Ele depende do app.
+
+O pacote da interface instala a sessão de login em `/usr/share/wayland-sessions`:
 
 - `/usr/share/xsessions/anymousdex.desktop` (X11, com openbox) para GDM, LightDM, SDDM etc.;
 - `/usr/share/wayland-sessions/anymousdex.desktop` (Wayland, com o compositor **cage**)

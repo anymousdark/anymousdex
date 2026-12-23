@@ -17,7 +17,6 @@ mkdir -p "$PKG/DEBIAN" \
          "$PKG/opt/$NAME/runtime" \
          "$PKG/usr/bin" \
          "$PKG/usr/share/applications" \
-         "$PKG/usr/share/wayland-sessions" \
          "$PKG/usr/share/icons/hicolor/scalable/apps"
 
 # --- runtime (electron) ---
@@ -69,8 +68,7 @@ cp "$APP_DIR/README.md" "$PKG/usr/share/doc/$NAME/README.md"
 
 
 # --- sessão de interface (login em tela cheia) ---
-install -m 755 "$APP_DIR/scripts/anymousdex-labwc-session.sh" "$PKG/usr/bin/anymousdex-labwc-session"
-install -m 644 "$APP_DIR/scripts/anymousdex-labwc.desktop" "$PKG/usr/share/wayland-sessions/anymousdex-labwc.desktop"
+
 
 # --- control ---
 INSTALLED_SIZE="$(du -sk --exclude=DEBIAN "$PKG" | cut -f1)"
@@ -82,8 +80,8 @@ Priority: optional
 Architecture: $ARCH
 Maintainer: anymousdark <anymousdark@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
-Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils, cage | openbox
-Recommends: network-manager, pipewire, wireplumber, upower, xdg-desktop-portal-gtk, openbox, labwc
+Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnotify4, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, xdg-utils
+Recommends: network-manager, pipewire, wireplumber, upower, xdg-desktop-portal-gtk, pamtester, labwc
 Description: AnymousDEX - ambiente de trabalho estilo Windows 10
  Terminal, navegador, editor de texto, explorador de arquivos,
  monitor de sistema, widgets, calculadora, calendário e notas
