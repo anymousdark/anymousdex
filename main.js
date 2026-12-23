@@ -574,6 +574,108 @@ function registerWindowIpc() {
     }
   });
 
+  ipcMain.handle('sys:proc-details', (event, pid) => processDetails(pid));
+
+  ipcMain.handle('sys:proc-suspend', (event, pid, suspend) => {
+    const target = checkProcessTarget(pid, suspend ? 'suspender' : 'continuar');
+    if (target.error) return target;
+    try {
+      process.kill(target.pid, suspend ? 'SIGSTOP' : 'SIGCONT');
+      return { ok: true, suspended: Boolean(suspend) };
+    } catch (err) {
+      return { error: `não foi possível ${suspend ? 'suspender' : 'continuar'} o processo: ${err.message}` };
+    }
+  });
+
+  ipcMain.handle('sys:proc-priority', async (event, pid, nice) => {
+    const id = validPid(pid);
+    const value = Number(nice);
+    if (!id) return { error: 'PID inválido' };
+    if (!Number.isInteger(value) || value < -20 || value > 19) return { error: 'prioridade inválida' };
+    const target = checkProcessTarget(id, 'alterar a prioridade de');
+    if (target.error) return target;
+    const label = value <= -5 ? 'Alta' : value >= 10 ? 'Baixa' : 'Normal';
+    try {
+      os.setPriority(target.pid, value);
+      return { ok: true, nice: value, label };
+    } catch (err) {
+      // O Node embrulha erros do libuv em ERR_SYSTEM_ERROR: o motivo real
+      // (EPERM/EACCES) aparece na mensagem.
+      const detail = `${err.code || ''} ${err.message || ''}`;
+      if (!/EPERM|EACCES|permission denied|operation not permitted/i.test(detail)) {
+        return { error: `não foi possível alterar a prioridade: ${err.message}` };
+      }
+      const answer = await dialog.showMessageBox(mainWindow, {
+        type: 'warning',
+        buttons: ['Cancelar', 'Continuar'],
+        defaultId: 0,
+        cancelId: 0,
+        title: 'Monitor do Sistema',
+        message: `Alterar a prioridade do processo ${target.pid} exige privilégio de administrador.`,
+        detail: `Prioridade ${label} (nice ${value}). Deseja tentar com pkexec?`,
+      });
+      if (answer.response !== 1) return { canceled: true };
+      const res = await runCmd('pkexec', ['renice', '-n', String(value), '-p', String(target.pid)], 30000);
+      if (res.ok) return { ok: true, nice: value, label, elevated: true };
+      return { error: `sem permissão para alterar a prioridade${res.err ? `: ${res.err}` : ''}` };
+    }
+  });
+
+  ipcMain.handle('sys:proc-tree-kill', async (event, pid) => {
+    const target = checkProcessTarget(pid, 'finalizar');
+    if (target.error) return target;
+    const own = ownProcessPids();
+    const tree = collectProcessTree(target.pid);
+    if (tree.some((id) => own.has(id))) {
+      return { error: 'a árvore inclui processos do próprio AnymousDEX' };
+    }
+    let name = `PID ${target.pid}`;
+    try {
+      name = readProcStat(target.pid).name;
+    } catch (err) {
+      /* usa o PID como nome */
+    }
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      buttons: ['Cancelar', 'Finalizar árvore'],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Monitor do Sistema',
+      message: `Finalizar a árvore de "${name}"?`,
+      detail: `Serão encerrados o PID ${target.pid} e ${tree.length - 1} processo(s) descendente(s) (SIGTERM).`,
+    });
+    if (answer.response !== 1) return { canceled: true };
+    const killed = [];
+    const failed = [];
+    // Filhos primeiro, para não serem reparentados no meio do caminho.
+    for (const id of tree.slice().reverse()) {
+      try {
+        process.kill(id, 'SIGTERM');
+        killed.push(id);
+      } catch (err) {
+        if (err.code !== 'ESRCH') failed.push({ pid: id, error: err.message });
+      }
+    }
+    return { ok: killed.length > 0, killed, failed, total: tree.length };
+  });
+
+  ipcMain.handle('sys:open-path', async (event, target) => {
+    if (typeof target !== 'string' || !target || !path.isAbsolute(target)) return { error: 'caminho inválido' };
+    let dir = target;
+    try {
+      const st = fs.statSync(target);
+      if (!st.isDirectory()) dir = path.dirname(target);
+    } catch (err) {
+      return { error: 'caminho não encontrado' };
+    }
+    try {
+      const err = await shell.openPath(dir);
+      return err ? { error: err } : { ok: true, path: dir };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
   ipcMain.handle('sys:launch-app', (event, file) => {
     if (typeof file !== 'string' || !file.endsWith('.desktop') || !fs.existsSync(file)) {
       return { error: 'aplicativo inválido' };
@@ -933,6 +1035,9 @@ function registerPtyIpc() {
 // ---------------------------------------------------------------------------
 
 const stats = { light: {}, heavy: {} };
+// Intervalo da telemetria pesada (processos, temperatura, discos), controlado
+// pelo seletor do Monitor do Sistema (1s / 2s / 5s).
+let heavyIntervalMs = 2000;
 let staticInfo = null;
 
 async function getStaticInfo() {
@@ -963,6 +1068,7 @@ function pushStats() {
     ...stats.light,
     ...stats.heavy,
     uptime: os.uptime(),
+    interval: heavyIntervalMs,
   });
 }
 
@@ -998,12 +1104,14 @@ async function pollHeavy() {
   try {
     const [procs, temp, disks] = await Promise.all([si.processes(), si.cpuTemperature(), si.fsSize()]);
     const ownPids = new Set(app.getAppMetrics().map((m) => m.pid));
+    // A tabela do Monitor também serve para gerenciar qualquer processo, então
+    // enviamos a lista completa (com um teto de segurança), mais os do próprio app.
     const sortedProcs = (procs.list || []).slice().sort((a, b) => b.cpu - a.cpu);
-    const picked = sortedProcs.slice(0, 8);
+    const picked = sortedProcs.slice(0, 400);
     for (const p of sortedProcs) {
       if (ownPids.has(p.pid) && !picked.some((x) => x.pid === p.pid)) picked.push(p);
     }
-    const list = picked.slice(0, 16).map((p) => ({
+    const list = picked.map((p) => ({
       pid: p.pid,
       name: p.name,
       cpu: Math.round(p.cpu * 10) / 10,
@@ -1014,10 +1122,192 @@ async function pollHeavy() {
       processes: { all: procs.all, running: procs.running, list },
       temp: temp && temp.main > 0 ? temp.main : null,
       disks: (disks || []).map((d) => ({ mount: d.mount, size: d.size, used: d.used })),
+      heavyAt: Date.now(),
     };
     pushStats();
   } catch (err) {
     /* ignora falhas pontuais */
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Processos (ações do Monitor do Sistema)
+// ---------------------------------------------------------------------------
+
+// CLK_TCK padrão do Linux; usado para converter os ticks de CPU de /proc.
+const PROC_CLK_TCK = 100;
+
+function validPid(pid) {
+  const id = Number(pid);
+  return Number.isInteger(id) && id > 1 ? id : null;
+}
+
+function ownProcessPids() {
+  try {
+    return new Set(app.getAppMetrics().map((m) => m.pid));
+  } catch (err) {
+    return new Set([process.pid]);
+  }
+}
+
+// Valida o PID e impede mexer nos processos do próprio AnymousDEX.
+function checkProcessTarget(pid, action) {
+  const id = validPid(pid);
+  if (!id) return { error: 'PID inválido' };
+  if (ownProcessPids().has(id)) return { error: `não é possível ${action} um processo do próprio AnymousDEX` };
+  if (!fs.existsSync(`/proc/${id}`)) return { error: `o processo ${id} não está mais em execução` };
+  return { pid: id };
+}
+
+function readProcStat(pid) {
+  const raw = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+  const open = raw.indexOf('(');
+  const close = raw.lastIndexOf(')');
+  const name = raw.slice(open + 1, close);
+  // Depois de "pid (nome) " vêm os campos 3.. do stat.
+  const rest = raw.slice(close + 2).trim().split(/\s+/);
+  return {
+    pid,
+    name,
+    state: rest[0] || '?',
+    ppid: Number(rest[1]) || 0,
+    utime: Number(rest[11]) || 0,
+    stime: Number(rest[12]) || 0,
+    priority: Number(rest[15]) || 0,
+    nice: Number(rest[16]) || 0,
+    threads: Number(rest[17]) || 0,
+    starttime: Number(rest[19]) || 0,
+    rssPages: Number(rest[21]) || 0,
+  };
+}
+
+function readProcStatus(pid) {
+  const out = {};
+  try {
+    for (const line of fs.readFileSync(`/proc/${pid}/status`, 'utf8').split('\n')) {
+      const idx = line.indexOf(':');
+      if (idx > 0) out[line.slice(0, idx)] = line.slice(idx + 1).trim();
+    }
+  } catch (err) {
+    /* processo encerrado no meio da leitura */
+  }
+  return out;
+}
+
+let passwdCache = null;
+function uidName(uid) {
+  if (!passwdCache) {
+    passwdCache = new Map();
+    try {
+      for (const line of fs.readFileSync('/etc/passwd', 'utf8').split('\n')) {
+        const parts = line.split(':');
+        if (parts.length >= 3) passwdCache.set(Number(parts[2]), parts[0]);
+      }
+    } catch (err) {
+      /* sem /etc/passwd legível */
+    }
+  }
+  return passwdCache.get(Number(uid)) || String(uid);
+}
+
+const PROC_STATE_LABELS = {
+  R: 'Executando',
+  S: 'Dormindo',
+  D: 'Espera de E/S',
+  T: 'Suspenso',
+  t: 'Rastreando',
+  Z: 'Zumbi',
+  X: 'Morto',
+  I: 'Ocioso',
+};
+
+function procStateLabel(state) {
+  return PROC_STATE_LABELS[state] || `Desconhecido (${state || '?'})`;
+}
+
+function collectProcessTree(pid) {
+  const children = new Map();
+  let entries = [];
+  try {
+    entries = fs.readdirSync('/proc');
+  } catch (err) {
+    return [pid];
+  }
+  for (const entry of entries) {
+    if (!/^\d+$/.test(entry)) continue;
+    try {
+      const st = readProcStat(Number(entry));
+      if (!children.has(st.ppid)) children.set(st.ppid, []);
+      children.get(st.ppid).push(Number(entry));
+    } catch (err) {
+      /* processo encerrado durante a varredura */
+    }
+  }
+  const tree = [];
+  const seen = new Set();
+  const stack = [pid];
+  while (stack.length) {
+    const cur = stack.pop();
+    if (seen.has(cur)) continue;
+    seen.add(cur);
+    tree.push(cur);
+    for (const child of children.get(cur) || []) stack.push(child);
+  }
+  return tree;
+}
+
+function processDetails(pid) {
+  // Detalhes são somente leitura: o PID 1 também pode ser inspecionado.
+  const id = Number(pid);
+  if (!Number.isInteger(id) || id <= 0) return { error: 'PID inválido' };
+  if (!fs.existsSync(`/proc/${id}`)) return { error: `o processo ${id} não está mais em execução` };
+  try {
+    const stat = readProcStat(id);
+    const status = readProcStatus(id);
+    let command = '';
+    try {
+      command = fs
+        .readFileSync(`/proc/${id}/cmdline`, 'utf8')
+        .split('\0')
+        .filter(Boolean)
+        .join(' ');
+    } catch (err) {
+      command = '';
+    }
+    let exe = '';
+    try {
+      exe = fs.readlinkSync(`/proc/${id}/exe`);
+    } catch (err) {
+      exe = '';
+    }
+    let owner = '';
+    try {
+      owner = uidName(fs.statSync(`/proc/${id}`).uid);
+    } catch (err) {
+      const uid = (status.Uid || '').split(/\s+/)[0];
+      owner = uid ? uidName(uid) : '';
+    }
+    const rssKb = parseInt(status.VmRSS, 10) || stat.rssPages * 4;
+    const threads = parseInt(status.Threads, 10) || stat.threads;
+    return {
+      ok: true,
+      pid: id,
+      name: stat.name,
+      command: command || `[${stat.name}]`,
+      exe,
+      owner,
+      state: stat.state,
+      stateLabel: procStateLabel(stat.state),
+      rssKb,
+      cpuTimeSec: (stat.utime + stat.stime) / PROC_CLK_TCK,
+      threads,
+      ppid: stat.ppid,
+      nice: stat.nice,
+      priority: stat.priority,
+      treeCount: collectProcessTree(id).length,
+    };
+  } catch (err) {
+    return { error: `não foi possível ler os detalhes do processo ${id}: ${err.message}` };
   }
 }
 
@@ -1699,7 +1989,7 @@ if (!gotLock) {
         pollLight();
         lightTimer = setInterval(pollLight, 1000);
         pollHeavy();
-        heavyTimer = setInterval(pollHeavy, 4000);
+        heavyTimer = setInterval(pollHeavy, heavyIntervalMs);
       } else if (!on) {
         if (lightTimer) clearInterval(lightTimer);
         if (heavyTimer) clearInterval(heavyTimer);
@@ -1707,7 +1997,19 @@ if (!gotLock) {
         heavyTimer = null;
       }
     }
+    // O seletor do Monitor muda o intervalo da telemetria pesada de verdade,
+    // reiniciando o timer em andamento sem ligar/desligar o polling.
+    function setStatsInterval(ms) {
+      const value = Number(ms);
+      if (![1000, 2000, 5000].includes(value)) return;
+      heavyIntervalMs = value;
+      if (heavyTimer) {
+        clearInterval(heavyTimer);
+        heavyTimer = setInterval(pollHeavy, heavyIntervalMs);
+      }
+    }
     ipcMain.on('stats:heavy', (event, on) => setStatsPolling(Boolean(on)));
+    ipcMain.on('stats:interval', (event, ms) => setStatsInterval(ms));
 
     ipcMain.handle('sys:static', () => getStaticInfo());
 

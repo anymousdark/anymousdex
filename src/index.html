@@ -530,9 +530,10 @@
             </section>
 
             <section class="panel">
-              <h2>MEMÓRIA</h2>
+              <h2>MEMÓRIA <span class="dim" id="ram-pct">--%</span></h2>
               <div class="meter"><div class="meter-fill" id="ram-fill"></div></div>
               <div class="meter-value"><span id="ram-text">--</span></div>
+              <div class="meter-value small"><span id="ram-detail">Total instalado: --</span></div>
               <div class="meter thin"><div class="meter-fill alt" id="swap-fill"></div></div>
               <div class="meter-value small"><span id="swap-text">swap --</span></div>
             </section>
@@ -545,20 +546,44 @@
             </section>
 
             <section class="panel grow">
-              <h2>PROCESSOS <span class="dim" id="proc-count"></span></h2>
+              <h2>PROCESSOS
+                <span class="proc-head-right">
+                  <span class="dim" id="proc-count"></span>
+                  <select id="proc-interval" title="Intervalo de atualização da telemetria">
+                    <option value="1000">1 s</option>
+                    <option value="2000" selected>2 s</option>
+                    <option value="5000">5 s</option>
+                  </select>
+                </span>
+              </h2>
               <div class="proc-tools">
                 <input id="proc-search" type="search" placeholder="Filtrar por nome ou PID" />
                 <input id="proc-kill-pid" type="text" inputmode="numeric" placeholder="PID" />
                 <button class="tbtn" id="proc-kill" title="Finalizar processo pelo PID">Finalizar</button>
               </div>
-              <table id="proc-table">
-                <thead>
-                  <tr><th>PID</th><th>NOME</th><th class="num">CPU%</th><th class="num">MEM%</th><th></th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+              <div class="proc-table-wrap">
+                <table id="proc-table">
+                  <thead>
+                    <tr><th data-sort="pid" title="Ordenar por PID">PID</th><th data-sort="name" title="Ordenar por nome">NOME</th><th class="num" data-sort="cpu" title="Ordenar por CPU">CPU%</th><th class="num" data-sort="mem" title="Ordenar por memória">MEM%</th><th></th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </section>
           </aside>
+          <div class="proc-modal-overlay hidden" id="proc-details-overlay">
+            <div class="proc-modal" role="dialog" aria-modal="true" aria-labelledby="proc-details-title">
+              <header class="proc-modal-head">
+                <span id="proc-details-title">Detalhes do processo</span>
+                <button class="proc-modal-close" id="proc-details-close" title="Fechar"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+              </header>
+              <dl class="proc-details" id="proc-details-body"></dl>
+              <footer class="proc-modal-foot">
+                <button class="tbtn" id="proc-details-folder">Abrir pasta do executável</button>
+                <button class="tbtn" id="proc-details-close-btn">Fechar</button>
+              </footer>
+            </div>
+          </div>
         </div>
       </section>
 

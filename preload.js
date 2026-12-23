@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     on: (cb) => ipcRenderer.on('sys:stats', (event, payload) => cb(payload)),
     staticInfo: () => ipcRenderer.invoke('sys:static'),
     setHeavy: (on) => ipcRenderer.send('stats:heavy', on),
+    setInterval: (ms) => ipcRenderer.send('stats:interval', ms),
   },
   hardware: {
     status: () => ipcRenderer.invoke('sys:hardware'),
@@ -40,6 +41,11 @@ contextBridge.exposeInMainWorld('anymousdex', {
     openSettings: () => ipcRenderer.invoke('sys:open-settings'),
     power: (action) => ipcRenderer.invoke('sys:power', action),
     killProcess: (pid) => ipcRenderer.invoke('sys:kill-process', pid),
+    procDetails: (pid) => ipcRenderer.invoke('sys:proc-details', pid),
+    procSuspend: (pid, suspend) => ipcRenderer.invoke('sys:proc-suspend', pid, suspend),
+    procPriority: (pid, nice) => ipcRenderer.invoke('sys:proc-priority', pid, nice),
+    procTreeKill: (pid) => ipcRenderer.invoke('sys:proc-tree-kill', pid),
+    openPath: (target) => ipcRenderer.invoke('sys:open-path', target),
   },
   files: {
     on: (cb) => ipcRenderer.on('fs:dir', (event, payload) => cb(payload)),
