@@ -28,6 +28,7 @@
     todo: { title: "Tarefas", icon: "icon-todo", w: 500, h: 560 },
     mines: { title: "Campo Minado", icon: "icon-mines", w: 720, h: 620 },
     screenshot: { title: "Captura de tela", icon: "icon-images", w: 760, h: 560 },
+    weather: { title: "Clima", icon: "icon-weather", w: 560, h: 640 },
     settings: { title: "Configurações", icon: "icon-settings", w: 980, h: 640 },
   };
 

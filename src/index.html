@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' file: data: blob:; font-src 'self'" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' file: data: blob:; font-src 'self'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com" />
   <title>AnymousDEX</title>
   <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css" />
@@ -1270,6 +1270,115 @@
         </div>
       </section>
 
+      <section class="win" data-app="weather" hidden>
+        <svg class="weather-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+          <symbol id="icon-weather" viewBox="0 0 24 24">
+            <circle cx="16" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M16 2.8v1.5M16 11.7v1.5M21.2 8h-1.5M12.3 8h-1.5M19.7 4.3l-1.1 1.1M13.4 10.6l-1.1 1.1M19.7 11.7l-1.1-1.1M13.4 5.3L12.3 4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M7.2 19.4h8.6a3.1 3.1 0 0 0 .33-6.18 4.45 4.45 0 0 0-8.44-.86A3.4 3.4 0 0 0 7.2 19.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="icon-w-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.2" fill="#f7b733"/>
+            <g stroke="#f7b733" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>
+            </g>
+          </symbol>
+          <symbol id="icon-w-cloud" viewBox="0 0 24 24">
+            <path d="M6.6 18.6h10.8a3.5 3.5 0 0 0 .35-6.98 5 5 0 0 0-9.5-.96A3.85 3.85 0 0 0 6.6 18.6z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="icon-w-partly" viewBox="0 0 24 24">
+            <circle cx="16.4" cy="7.6" r="3.1" fill="#f7b733"/>
+            <g stroke="#f7b733" stroke-width="1.5" stroke-linecap="round">
+              <path d="M16.4 2.4v1.6M16.4 11.2v1.6M21.6 7.6H20M12.8 7.6h-1.6M20.1 3.9l-1.1 1.1M13.8 10.2l-1.1 1.1M20.1 11.3l-1.1-1.1M13.8 5L12.7 3.9"/>
+            </g>
+            <path d="M5.6 19.2h8.9a3.15 3.15 0 0 0 .3-6.28 4.55 4.55 0 0 0-8.6-.86A3.5 3.5 0 0 0 5.6 19.2z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="icon-w-rain" viewBox="0 0 24 24">
+            <path d="M6.4 16.2h10.9a3.3 3.3 0 0 0 .33-6.58 4.75 4.75 0 0 0-9-.9A3.65 3.65 0 0 0 6.4 16.2z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#4cc2ff" stroke-width="1.8" stroke-linecap="round"><path d="M8.2 18.4l-1 2.6M12.5 18.4l-1 2.6M16.8 18.4l-1 2.6"/></g>
+          </symbol>
+          <symbol id="icon-w-drizzle" viewBox="0 0 24 24">
+            <path d="M6.4 16.2h10.9a3.3 3.3 0 0 0 .33-6.58 4.75 4.75 0 0 0-9-.9A3.65 3.65 0 0 0 6.4 16.2z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#4cc2ff" stroke-width="1.6" stroke-linecap="round"><path d="M9 18.6l-.6 1.8M13 18.6l-.6 1.8M17 18.6l-.6 1.8"/></g>
+          </symbol>
+          <symbol id="icon-w-snow" viewBox="0 0 24 24">
+            <path d="M6.4 16.2h10.9a3.3 3.3 0 0 0 .33-6.58 4.75 4.75 0 0 0-9-.9A3.65 3.65 0 0 0 6.4 16.2z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#bfe3ff" stroke-width="1.4" stroke-linecap="round">
+              <path d="M8 18.6v3M6.7 19.4l2.6 1.5M9.3 19.4l-2.6 1.5"/>
+              <path d="M14 18.6v3M12.7 19.4l2.6 1.5M15.3 19.4l-2.6 1.5"/>
+            </g>
+          </symbol>
+          <symbol id="icon-w-fog" viewBox="0 0 24 24">
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".85">
+              <path d="M4 8.5h13M6.5 12.5h15M3 16.5h12.5M7 20.5h13"/>
+            </g>
+            <circle cx="18.5" cy="8.5" r="2.4" fill="currentColor" opacity=".2"/>
+          </symbol>
+          <symbol id="icon-w-thunder" viewBox="0 0 24 24">
+            <path d="M6.4 15.8h10.9a3.3 3.3 0 0 0 .33-6.58 4.75 4.75 0 0 0-9-.9A3.65 3.65 0 0 0 6.4 15.8z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M13 16.4l-2.8 4.1h2.3l-1 3.1 3.4-4.4h-2.3z" fill="#f7c948"/>
+          </symbol>
+        </svg>
+        <header class="win-titlebar">
+          <svg class="ic win-icon"><use href="#icon-weather"/></svg>
+          <span class="win-title">Clima</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="weather-app" id="weather-app">
+            <div class="weather-toolbar">
+              <div class="weather-search">
+                <svg class="ic weather-search-ic"><use href="#icon-search"/></svg>
+                <input id="weather-city" type="text" placeholder="Buscar cidade…" spellcheck="false" autocomplete="off" aria-label="Cidade" />
+                <button class="tbtn accent" id="weather-search" title="Buscar cidade">Buscar</button>
+              </div>
+              <div class="weather-tools">
+                <select id="weather-unit" title="Unidade de temperatura" aria-label="Unidade de temperatura">
+                  <option value="c">°C</option>
+                  <option value="f">°F</option>
+                </select>
+                <button class="tbtn weather-refresh" id="weather-refresh" title="Atualizar previsão" aria-label="Atualizar previsão">
+                  <svg class="ic"><use href="#icon-ui-refresh"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="weather-results hidden" id="weather-results"></div>
+            <div class="weather-status hidden" id="weather-status" role="status" aria-live="polite"></div>
+            <div class="weather-content" id="weather-content">
+              <div class="weather-hero">
+                <div class="weather-place" id="weather-place">São Paulo, Brasil</div>
+                <div class="weather-now">
+                  <div class="weather-icon" id="weather-icon"></div>
+                  <div class="weather-temp" id="weather-temp">--°</div>
+                  <div class="weather-now-text">
+                    <div class="weather-cond" id="weather-cond">…</div>
+                    <div class="weather-updated dim" id="weather-updated"></div>
+                  </div>
+                </div>
+                <div class="weather-details">
+                  <div class="weather-detail"><span>Sensação</span><b id="weather-feels">--</b></div>
+                  <div class="weather-detail"><span>Umidade</span><b id="weather-humidity">--</b></div>
+                  <div class="weather-detail"><span>Vento</span><b id="weather-wind">--</b></div>
+                  <div class="weather-detail"><span>Precipitação</span><b id="weather-precip">--</b></div>
+                </div>
+              </div>
+              <div class="weather-section">
+                <div class="weather-section-title">Próximas horas</div>
+                <div class="weather-hours" id="weather-hours"></div>
+              </div>
+              <div class="weather-section">
+                <div class="weather-section-title">Próximos 7 dias</div>
+                <div class="weather-daily" id="weather-daily"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- pré-visualização de encaixe (snap) -->
@@ -1306,6 +1415,7 @@
           <button class="start-app" data-app="todo" data-label="Tarefas"><span class="sa-icon"><svg class="ic"><use href="#icon-todo"/></svg></span><span class="sa-name">Tarefas</span></button>
           <button class="start-app" data-app="mines" data-label="Campo Minado"><span class="sa-icon"><img class="ic" data-icon="mime-exec" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Campo Minado</span></button>
           <button class="start-app" data-app="screenshot" data-label="Captura de tela"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Captura de tela</span></button>
+          <button class="start-app" data-app="weather" data-label="Clima"><span class="sa-icon"><svg class="ic"><use href="#icon-weather"/></svg></span><span class="sa-name">Clima</span></button>
           <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
       </div>
@@ -1331,6 +1441,7 @@
           <button class="tile tile-lime start-app" data-app="todo" data-label="Tarefas"><svg class="ic"><use href="#icon-todo"/></svg><span class="tile-label">Tarefas</span></button>
           <button class="tile tile-gray start-app" data-app="mines" data-label="Campo Minado"><img class="ic" data-icon="mime-exec" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Campo Minado</span></button>
           <button class="tile tile-purple start-app" data-app="screenshot" data-label="Captura de tela"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Captura de tela</span></button>
+          <button class="tile tile-cyan start-app" data-app="weather" data-label="Clima"><svg class="ic"><use href="#icon-weather"/></svg><span class="tile-label">Clima</span></button>
           <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
           <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
         </div>
@@ -1536,6 +1647,7 @@
   <script src="js/todo.js"></script>
   <script src="js/mines.js"></script>
   <script src="js/screenshot.js"></script>
+  <script src="js/weather.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
   <script src="js/flyouts.js"></script>
