@@ -938,6 +938,48 @@ function listDir(dir) {
   return { cwd: dir, entries };
 }
 
+// Busca simples de arquivos/pastas no home para a pesquisa do menu Iniciar.
+// Percorre em largura até a profundidade 3, sem entrar em pastas ocultas ou
+// pesadas, com limite de resultados e de tempo para não travar a interface.
+const SEARCH_SKIP_DIRS = new Set([
+  'node_modules', '.git', '.cache', 'dist', 'build', 'vendor',
+  '.local', '.config', '.npm', '.nvm', '.cargo', '.rustup', '.steam', 'snap',
+]);
+
+function searchHomeFiles(query, limit = 15, timeoutMs = 2000) {
+  const norm = (value) =>
+    String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  const q = norm(query).trim();
+  if (!q) return { items: [] };
+  const started = Date.now();
+  const items = [];
+  const queue = [{ dir: os.homedir(), depth: 1 }];
+  while (queue.length && items.length < limit && Date.now() - started < timeoutMs) {
+    const { dir, depth } = queue.shift();
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (err) {
+      continue;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const ent of entries) {
+      if (items.length >= limit || Date.now() - started >= timeoutMs) break;
+      const name = ent.name;
+      if (name.startsWith('.') || ent.isSymbolicLink()) continue;
+      const full = path.join(dir, name);
+      const isDir = ent.isDirectory();
+      if (isDir && SEARCH_SKIP_DIRS.has(name)) continue;
+      if (norm(name).includes(q)) items.push({ name, path: full, dir: isDir });
+      if (isDir && depth < 3) queue.push({ dir: full, depth: depth + 1 });
+    }
+  }
+  return { items };
+}
+
 function activeCwd() {
   const p = sessions.get(activeSessionId);
   if (p && process.platform === 'linux') {
@@ -989,6 +1031,8 @@ function registerFilesIpc() {
       make('root', 'Este Computador', path.parse(home).root),
     ];
   });
+
+  ipcMain.handle('shell:search-files', (event, query) => searchHomeFiles(query));
 
   ipcMain.handle('fs:mkdir', (event, dir, name) => {
     if (typeof dir !== 'string' || !dir) return { error: 'pasta inválida' };

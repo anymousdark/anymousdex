@@ -706,6 +706,17 @@
   // Menu iniciar + busca
   // ------------------------------------------------------------------ //
 
+  const startResults = $("start-results");
+  const SEARCH_DEBOUNCE = 220;
+  const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "avif"]);
+  let searchTimer = null;
+  let searchSeq = 0;
+  let searchFiles = [];
+  let searchFilesQuery = "";
+  let searchFilesLoading = false;
+  let searchItems = [];
+  let searchSelected = -1;
+
   function toggleStart(force) {
     const show = force != null ? force : startMenu.classList.contains("hidden");
     startMenu.classList.toggle("hidden", !show);
@@ -716,14 +727,241 @@
     }
   }
 
+  const normText = (value) =>
+    String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
   function filterStart(query) {
-    const q = (query || "").trim().toLowerCase();
+    const q = normText(query).trim();
+    startMenu.classList.toggle("searching", Boolean(q));
     const tiles = startMenu.querySelector(".start-tiles");
     if (tiles) tiles.classList.toggle("hidden", Boolean(q));
     for (const item of startMenu.querySelectorAll(".start-apps .start-app")) {
-      const label = (item.dataset.label || item.textContent || "").toLowerCase();
+      const label = normText(item.dataset.label || item.textContent || "");
       item.classList.toggle("hidden", Boolean(q) && !label.includes(q));
     }
+    if (!q) resetSearchState();
+  }
+
+  function resetSearchState() {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    searchSeq += 1;
+    searchFiles = [];
+    searchFilesQuery = "";
+    searchFilesLoading = false;
+    searchItems = [];
+    searchSelected = -1;
+    if (startResults) {
+      startResults.classList.add("hidden");
+      startResults.innerHTML = "";
+    }
+  }
+
+  // Índice local de configurações e ações da busca global.
+  const SEARCH_ACTIONS = [
+    { name: "Aparência", keywords: ["tema", "cor", "cores", "aparência", "aparencia", "tema escuro", "tema claro", "modo escuro"], icon: "icon-settings", run: () => openSettingsSection("aparencia") },
+    { name: "Papel de parede", keywords: ["papel de parede", "wallpaper", "fundo", "plano de fundo"], icon: "icon-images", run: () => openSettingsSection("aparencia") },
+    { name: "Configurações", keywords: ["configurações", "configuracoes", "ajustes", "definições", "definicoes", "sistema"], icon: "icon-settings", app: "settings", run: () => openApp("settings") },
+    { name: "Volume", keywords: ["volume", "som", "áudio", "audio", "mudo", "alto-falante"], icon: "icon-volume", run: () => openActionCenterSearch() },
+    { name: "Brilho", keywords: ["brilho", "luminosidade"], icon: "icon-monitor", run: () => openActionCenterSearch() },
+    { name: "Wi-Fi e rede", keywords: ["wifi", "wi-fi", "rede", "redes", "internet"], icon: "icon-wifi", run: () => openNetworkSearch("wifi") },
+    { name: "Bluetooth", keywords: ["bluetooth", "bt"], icon: "icon-bluetooth", run: () => openNetworkSearch("bt") },
+    { name: "Central de Ações", keywords: ["central de ações", "central de acoes", "ações rápidas", "acoes rapidas", "notificações", "notificacoes"], icon: "icon-bell", run: () => openActionCenterSearch() },
+    { name: "Bloquear tela", keywords: ["bloquear", "bloqueio", "lock"], icon: "icon-lock", run: () => { if (window.AdexFlyouts) window.AdexFlyouts.lock(); } },
+    { name: "Tela cheia", keywords: ["tela cheia", "fullscreen", "f11"], icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
+    { name: "Calendário", keywords: ["calendário", "calendario", "agenda", "data"], icon: "icon-calendar", app: "calendar", run: () => openApp("calendar") },
+    { name: "Captura de tela", keywords: ["captura", "screenshot", "print"], icon: "icon-images", app: "screenshot", run: () => openApp("screenshot") },
+    { name: "Terminal", keywords: ["terminal", "console", "prompt", "shell"], icon: "icon-terminal", app: "terminal", run: () => openApp("terminal") },
+    { name: "Calculadora", keywords: ["calculadora", "calc", "conta", "cálculo", "calculo"], icon: "icon-calc", app: "calc", run: () => openApp("calc") },
+    { name: "Paint", keywords: ["paint", "pintura", "desenho"], icon: "icon-editor", app: "paint", run: () => openApp("paint") },
+  ];
+
+  function openSettingsSection(section) {
+    openApp("settings");
+    const btn = document.querySelector(`[data-settings-section="${section}"]`);
+    if (btn) btn.click();
+  }
+
+  function openActionCenterSearch() {
+    if (!window.AdexFlyouts) return;
+    window.AdexFlyouts.closeAll();
+    window.AdexFlyouts.toggleActionCenter(true);
+  }
+
+  function openNetworkSearch(tab) {
+    const netBtn = $("tray-net");
+    if (netBtn) netBtn.click();
+    if (!tab) return;
+    const tabBtn = document.querySelector(`.nf-tab[data-nf-tab="${tab}"]`);
+    if (tabBtn) tabBtn.click();
+  }
+
+  function actionMatches(entry, q) {
+    const nq = normText(q);
+    if (normText(entry.name).includes(nq)) return true;
+    return entry.keywords.some((k) => normText(k).includes(nq));
+  }
+
+  function startAppIcon(el, size) {
+    const iconEl = el.querySelector(".sa-icon img, .sa-icon svg");
+    if (iconEl && iconEl.tagName === "IMG" && iconEl.getAttribute("src")) {
+      return `<img class="ic" src="${iconEl.getAttribute("src")}" width="${size}" height="${size}" alt="" draggable="false">`;
+    }
+    if (iconEl && iconEl.tagName === "svg") return iconEl.outerHTML;
+    const key = el.dataset.app || (el.dataset.place === "trash" ? "trash" : el.dataset.place === "root" ? "root" : "");
+    if (key && window.AdexIcons) {
+      const themed = window.AdexIcons.img(key, size);
+      if (themed) return themed;
+    }
+    return el.dataset.app ? appIcon(el.dataset.app, size) : `<svg class="ic"><use href="#icon-files"/></svg>`;
+  }
+
+  function openSearchFile(file) {
+    if (!file || !file.path) return;
+    if (file.dir) {
+      openApp("files");
+      (async () => {
+        if (!window.AdexFiles) return;
+        try {
+          if (window.AdexFiles.ready) await window.AdexFiles.ready;
+          await window.AdexFiles.navigate(file.path);
+        } catch (err) {
+          /* ignora */
+        }
+      })();
+      return;
+    }
+    const ext = (String(file.name || "").split(".").pop() || "").toLowerCase();
+    if (IMAGE_EXT.has(ext)) {
+      openApp("images");
+      if (window.AdexImages) window.AdexImages.openPath(file.path);
+      return;
+    }
+    openApp("editor");
+    if (window.AdexEditor) window.AdexEditor.openPath(file.path);
+  }
+
+  function renderSearchResults(q) {
+    if (!startResults) return;
+    if (!q) {
+      resetSearchState();
+      return;
+    }
+
+    const appItems = [];
+    const seenApps = new Set();
+    for (const el of startMenu.querySelectorAll(".start-apps .start-app:not(.hidden)")) {
+      const label = el.dataset.label || (el.querySelector(".sa-name") || el).textContent.trim();
+      const key = (el.dataset.app || el.dataset.place || label).toLowerCase();
+      if (seenApps.has(key)) continue;
+      seenApps.add(key);
+      appItems.push({
+        name: label,
+        sub: el.dataset.place ? "Local" : "Aplicativo",
+        icon: startAppIcon(el, 22),
+        run: () => el.click(),
+      });
+    }
+
+    const actionItems = [];
+    for (const entry of SEARCH_ACTIONS) {
+      if (actionItems.length >= 8) break;
+      if (entry.app && seenApps.has(entry.app)) continue;
+      if (!actionMatches(entry, q)) continue;
+      actionItems.push({
+        name: entry.name,
+        sub: "Configuração",
+        icon: `<svg class="ic"><use href="#${entry.icon}"/></svg>`,
+        run: entry.run,
+      });
+    }
+
+    const fileItems = [];
+    if (searchFilesQuery === q) {
+      for (const file of searchFiles.slice(0, 15)) {
+        const ext = (String(file.name || "").split(".").pop() || "").toLowerCase();
+        const iconId = file.dir ? "icon-folder" : IMAGE_EXT.has(ext) ? "icon-images" : "icon-file-text";
+        fileItems.push({
+          name: file.name,
+          sub: file.path,
+          icon: `<svg class="ic"><use href="#${iconId}"/></svg>`,
+          run: () => openSearchFile(file),
+        });
+      }
+    }
+
+    searchItems = [...appItems, ...actionItems, ...fileItems];
+    if (searchSelected >= searchItems.length) searchSelected = searchItems.length - 1;
+
+    const groups = [
+      { title: "Aplicativos", items: appItems },
+      { title: "Configurações e ações", items: actionItems },
+      { title: "Arquivos", items: fileItems },
+    ];
+    let html = "";
+    let idx = 0;
+    for (const group of groups) {
+      if (!group.items.length) continue;
+      html += `<div class="sr-group"><div class="sr-group-title">${group.title}</div>`;
+      for (const item of group.items) {
+        html += `<button class="sr-item${idx === searchSelected ? " selected" : ""}" data-idx="${idx}" role="option">
+          <span class="sr-icon">${item.icon || ""}</span>
+          <span class="sr-text"><span class="sr-name">${escapeHtml(item.name)}</span>${
+            item.sub ? `<span class="sr-sub">${escapeHtml(item.sub)}</span>` : ""
+          }</span>
+        </button>`;
+        idx += 1;
+      }
+      html += "</div>";
+    }
+    if (!html) {
+      html = `<div class="sr-empty">${searchFilesQuery === q ? "Nenhum resultado." : "Pesquisando…"}</div>`;
+    } else if (searchFilesLoading && searchFilesQuery !== q) {
+      html += `<div class="sr-hint">Pesquisando arquivos…</div>`;
+    }
+    startResults.innerHTML = html;
+    startResults.classList.remove("hidden");
+    const selectedEl = startResults.querySelector(".sr-item.selected");
+    if (selectedEl) selectedEl.scrollIntoView({ block: "nearest" });
+  }
+
+  function updateSearchSelection() {
+    if (!startResults) return;
+    const rows = startResults.querySelectorAll(".sr-item");
+    rows.forEach((row, i) => row.classList.toggle("selected", i === searchSelected));
+    const selectedEl = rows[searchSelected];
+    if (selectedEl) selectedEl.scrollIntoView({ block: "nearest" });
+  }
+
+  function moveSearchSelection(delta) {
+    if (!searchItems.length) return;
+    if (searchSelected < 0) searchSelected = delta > 0 ? 0 : searchItems.length - 1;
+    else searchSelected = (searchSelected + delta + searchItems.length) % searchItems.length;
+    updateSearchSelection();
+  }
+
+  function runSearchItem(idx) {
+    const item = searchItems[idx];
+    if (!item) return;
+    toggleStart(false);
+    try {
+      item.run();
+    } catch (err) {
+      console.error("[anymousdex] busca:", err);
+    }
+  }
+
+  if (startResults) {
+    startResults.addEventListener("click", (ev) => {
+      const row = ev.target.closest(".sr-item");
+      if (!row) return;
+      runSearchItem(parseInt(row.dataset.idx, 10));
+    });
   }
 
   startBtn.addEventListener("click", () => {
@@ -1157,12 +1395,56 @@
   if (taskViewBtn) taskViewBtn.addEventListener("click", () => toggleTaskView());
 
   searchInput.addEventListener("input", () => {
-    filterStart(searchInput.value);
-    if (searchInput.value.trim()) toggleStart(true);
+    const raw = searchInput.value;
+    filterStart(raw);
+    const q = raw.trim().toLowerCase();
+    if (!q) return;
+    toggleStart(true);
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    const seq = ++searchSeq;
+    searchFiles = [];
+    searchFilesQuery = "";
+    searchFilesLoading = true;
+    searchSelected = -1;
+    renderSearchResults(q);
+    searchTimer = setTimeout(() => {
+      searchTimer = null;
+      const finish = (items) => {
+        if (seq !== searchSeq) return;
+        searchFiles = items;
+        searchFilesQuery = q;
+        searchFilesLoading = false;
+        renderSearchResults(q);
+      };
+      if (!window.anymousdex.files || !window.anymousdex.files.search) {
+        finish([]);
+        return;
+      }
+      window.anymousdex.files
+        .search(q)
+        .then((res) => finish(res && Array.isArray(res.items) ? res.items : []))
+        .catch(() => finish([]));
+    }, SEARCH_DEBOUNCE);
   });
 
   searchInput.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter") {
+    if (ev.key === "ArrowDown") {
+      if (!searchItems.length) return;
+      ev.preventDefault();
+      moveSearchSelection(1);
+    } else if (ev.key === "ArrowUp") {
+      if (!searchItems.length) return;
+      ev.preventDefault();
+      moveSearchSelection(-1);
+    } else if (ev.key === "Enter") {
+      if (searchSelected >= 0 && searchItems[searchSelected]) {
+        ev.preventDefault();
+        runSearchItem(searchSelected);
+        return;
+      }
       const first =
         startMenu.querySelector(".start-apps .start-app:not(.hidden)") ||
         startMenu.querySelector(".start-app:not(.hidden)");
