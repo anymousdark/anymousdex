@@ -26,6 +26,7 @@
     paint: { title: "Paint", icon: "icon-editor", w: 920, h: 620 },
     timer: { title: "Cronômetro", icon: "icon-timer", w: 430, h: 460 },
     todo: { title: "Tarefas", icon: "icon-todo", w: 500, h: 560 },
+    mines: { title: "Campo Minado", icon: "icon-mines", w: 720, h: 620 },
     screenshot: { title: "Captura de tela", icon: "icon-images", w: 760, h: 560 },
     settings: { title: "Configurações", icon: "icon-settings", w: 980, h: 640 },
   };

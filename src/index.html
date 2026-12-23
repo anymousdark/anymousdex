@@ -969,6 +969,52 @@
         </div>
       </section>
 
+      <section class="win" data-app="mines" hidden>
+        <svg class="mines-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+          <symbol id="icon-mines" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="2" fill="url(#g-slate)"/>
+            <g stroke="#4cc2ff" stroke-width="1.3" stroke-linecap="round"><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17"/></g>
+            <circle cx="12" cy="12" r="4.4" fill="#101010"/>
+            <circle cx="10.6" cy="10.6" r="1.1" fill="#ffffff"/>
+          </symbol>
+        </svg>
+        <header class="win-titlebar">
+          <img class="ic win-icon" data-icon="mime-exec" data-icon-size="16" alt="" draggable="false">
+          <span class="win-title">Campo Minado</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="mines-app">
+            <div class="mines-topbar">
+              <label class="mines-level-label" for="mines-level">Nível</label>
+              <select id="mines-level" title="Dificuldade">
+                <option value="easy">Fácil (9×9, 10 minas)</option>
+                <option value="medium">Médio (16×16, 40 minas)</option>
+                <option value="hard">Difícil (16×24, 60 minas)</option>
+              </select>
+              <span class="mines-hint">R reinicia · 1/2/3 troca de nível</span>
+            </div>
+            <div class="mines-hud">
+              <div class="mines-counter" id="mines-counter" title="Minas restantes">010</div>
+              <button class="mines-face" id="mines-face" type="button" title="Novo jogo (R)" aria-label="Novo jogo"></button>
+              <div class="mines-timer" id="mines-timer" title="Tempo (segundos)">000</div>
+            </div>
+            <div class="mines-status" id="mines-status" role="status" aria-live="polite">Clique em qualquer casa para começar.</div>
+            <div class="mines-board-wrap">
+              <div class="mines-board" id="mines-board" data-level="easy" role="grid" aria-label="Tabuleiro do Campo Minado"></div>
+            </div>
+            <div class="mines-footer">
+              <span class="mines-records-title">Recordes</span>
+              <div class="mines-records" id="mines-records"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="win" data-app="settings" hidden>
         <header class="win-titlebar">
           <img class="ic win-icon" data-icon="settings" data-icon-size="16" alt="" draggable="false">
@@ -1254,6 +1300,7 @@
           <button class="start-app" data-app="paint" data-label="Paint"><span class="sa-icon"><img class="ic" data-icon="mime-image" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Paint</span></button>
           <button class="start-app" data-app="timer" data-label="Cronômetro"><span class="sa-icon"><svg class="ic"><use href="#icon-timer"/></svg></span><span class="sa-name">Cronômetro</span></button>
           <button class="start-app" data-app="todo" data-label="Tarefas"><span class="sa-icon"><svg class="ic"><use href="#icon-todo"/></svg></span><span class="sa-name">Tarefas</span></button>
+          <button class="start-app" data-app="mines" data-label="Campo Minado"><span class="sa-icon"><img class="ic" data-icon="mime-exec" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Campo Minado</span></button>
           <button class="start-app" data-app="screenshot" data-label="Captura de tela"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Captura de tela</span></button>
           <button class="start-app" data-app="settings" data-label="Configurações"><span class="sa-icon"><img class="ic" data-icon="settings" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Configurações</span></button>
         </div>
@@ -1278,6 +1325,7 @@
           <button class="tile tile-rose start-app" data-app="paint" data-label="Paint"><img class="ic" data-icon="mime-image" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Paint</span></button>
           <button class="tile tile-cyan start-app" data-app="timer" data-label="Cronômetro"><svg class="ic"><use href="#icon-timer"/></svg><span class="tile-label">Cronômetro</span></button>
           <button class="tile tile-lime start-app" data-app="todo" data-label="Tarefas"><svg class="ic"><use href="#icon-todo"/></svg><span class="tile-label">Tarefas</span></button>
+          <button class="tile tile-gray start-app" data-app="mines" data-label="Campo Minado"><img class="ic" data-icon="mime-exec" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Campo Minado</span></button>
           <button class="tile tile-purple start-app" data-app="screenshot" data-label="Captura de tela"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Captura de tela</span></button>
           <button class="tile tile-blue start-app" data-app="settings" data-label="Configurações"><img class="ic" data-icon="settings" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Configurações</span></button>
           <button class="tile tile-dark start-app" data-place="trash" data-label="Lixeira"><img class="ic" data-icon="trash" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Lixeira</span></button>
@@ -1482,6 +1530,7 @@
   <script src="js/paint.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/todo.js"></script>
+  <script src="js/mines.js"></script>
   <script src="js/screenshot.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/desktop.js"></script>
