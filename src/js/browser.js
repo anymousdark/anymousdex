@@ -10,7 +10,16 @@
   const bookmarksBar = $("bw-bookmarks");
   const zoomBtn = $("bw-zoom");
   const bookmarkBtn = $("bw-bookmark");
+  const downloadsBtn = $("bw-downloads");
+  const historyBtn = $("bw-history");
+  const downloadsPanel = $("bw-downloads-panel");
+  const historyPanel = $("bw-history-panel");
+  const downloadsList = $("bw-downloads-list");
+  const historyList = $("bw-history-list");
+  const historySearch = $("bw-history-search");
   const BOOKMARK_KEY = "anymousdex-browser-bookmarks";
+  const HISTORY_KEY = "anymousdex-browser-history";
+  const HISTORY_MAX = 200;
 
   let tabs = [];
   let tabSeq = 0;
@@ -122,6 +131,8 @@
 
     view.addEventListener("did-stop-loading", () => {
       tab.loading = false;
+      if (!tab.skipRecord) recordHistory(safeUrl(view), tab.title);
+      tab.skipRecord = false;
       if (tab.id === activeId) {
         progress.classList.remove("loading");
         updateToolbar();
@@ -144,6 +155,7 @@
     view.addEventListener("page-title-updated", (ev) => {
       if (!ev.title) return;
       tab.title = ev.title;
+      updateHistoryTitle(safeUrl(view), ev.title);
       if (tab.btn) {
         tab.btn.title = ev.title;
         const span = tab.btn.querySelector(".bw-tab-title");
@@ -197,6 +209,7 @@
       history: [],
       histIdx: -1,
       pendingHistory: false,
+      skipRecord: false,
       loading: false,
       btn: null,
     };
@@ -298,8 +311,190 @@
   }
 
   // ------------------------------------------------------------------ //
-  // Abertura / eventos
+  // Downloads
   // ------------------------------------------------------------------ //
+
+  let downloads = [];
+
+  function formatBytes(value) {
+    const v = Number(value) || 0;
+    if (v < 1024) return `${v} B`;
+    const units = ["KB", "MB", "GB", "TB"];
+    let val = v;
+    let i = -1;
+    do {
+      val /= 1024;
+      i += 1;
+    } while (val >= 1024 && i < units.length - 1);
+    return `${val.toFixed(val >= 10 ? 0 : 1)} ${units[i]}`;
+  }
+
+  function downloadStateLabel(dl) {
+    if (dl.state === "completed") return "Concluído";
+    if (dl.state === "cancelled") return "Cancelado";
+    if (dl.state === "interrupted") return "Falhou";
+    return "Baixando…";
+  }
+
+  function renderDownloads() {
+    downloadsList.innerHTML = "";
+    if (!downloads.length) {
+      downloadsList.innerHTML = `<div class="bw-panel-empty"><svg class="ic"><use href="#icon-ui-download"/></svg><span>Nenhum download.</span></div>`;
+      return;
+    }
+    for (const dl of downloads) {
+      const total = Number(dl.total) || 0;
+      const received = Number(dl.received) || 0;
+      const pct = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : dl.state === "completed" ? 100 : 0;
+      const item = document.createElement("div");
+      item.className = `bw-download ${dl.state}`;
+      const meta = `${formatBytes(received)}${total ? ` de ${formatBytes(total)}` : ""}`;
+      const actions =
+        (dl.state === "progressing" ? `<button type="button" data-action="cancel">Cancelar</button>` : "") +
+        (dl.state === "completed" ? `<button type="button" class="primary" data-action="open">Abrir</button>` : "") +
+        (dl.state !== "progressing" ? `<button type="button" data-action="folder">Pasta</button>` : "");
+      item.innerHTML = `
+        <div class="bw-download-head">
+          <span class="bw-download-name" title="${escapeHtml(dl.path || dl.name || "")}">${escapeHtml(dl.name || "download")}</span>
+          <span class="bw-download-state">${downloadStateLabel(dl)}</span>
+        </div>
+        <div class="bw-download-bar${dl.state === "progressing" && !total ? " indeterminate" : ""}"><div style="width:${pct}%"></div></div>
+        <div class="bw-download-meta"><span>${escapeHtml(meta)}</span>${dl.state === "progressing" ? `<span>${pct}%</span>` : ""}</div>
+        ${actions ? `<div class="bw-download-actions">${actions}</div>` : ""}`;
+      item.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => handleDownloadAction(dl, btn.dataset.action));
+      });
+      downloadsList.appendChild(item);
+    }
+  }
+
+  async function handleDownloadAction(dl, action) {
+    const api = window.anymousdex.browser;
+    if (!api) return;
+    try {
+      if (action === "cancel") await api.cancelDownload(dl.id);
+      else if (action === "open") await api.openDownload(dl.id);
+      else if (action === "folder") await api.openDownloadFolder(dl.id);
+    } catch (err) {
+      console.error("[browser] ação de download falhou:", err);
+    }
+  }
+
+  function updateDownloadsBadge() {
+    downloadsBtn.classList.toggle("busy", downloads.some((d) => d.state === "progressing"));
+  }
+
+  // ------------------------------------------------------------------ //
+  // Histórico global (persistido no localStorage)
+  // ------------------------------------------------------------------ //
+
+  let historyItems = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    historyItems = Array.isArray(stored)
+      ? stored.filter((h) => h && typeof h.url === "string").slice(0, HISTORY_MAX)
+      : [];
+  } catch (err) {
+    historyItems = [];
+  }
+
+  function persistHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems));
+    } catch (err) {
+      /* armazenamento cheio ou indisponível */
+    }
+  }
+
+  function recordHistory(url, title) {
+    if (!url || !/^(https?|file):/i.test(url)) return;
+    const cleanTitle = title && title !== "Nova guia" ? title : url;
+    const top = historyItems[0];
+    if (top && top.url === url) {
+      if (cleanTitle && top.title !== cleanTitle) {
+        top.title = cleanTitle;
+        persistHistory();
+        if (!historyPanel.classList.contains("hidden")) renderHistory();
+      }
+      return;
+    }
+    historyItems = historyItems.filter((h) => h.url !== url);
+    historyItems.unshift({ url, title: cleanTitle, time: Date.now() });
+    if (historyItems.length > HISTORY_MAX) historyItems.length = HISTORY_MAX;
+    persistHistory();
+    if (!historyPanel.classList.contains("hidden")) renderHistory();
+  }
+
+  function updateHistoryTitle(url, title) {
+    if (!url || !title) return;
+    const entry = historyItems.find((h) => h.url === url);
+    if (!entry || entry.title === title) return;
+    entry.title = title;
+    persistHistory();
+    if (!historyPanel.classList.contains("hidden")) renderHistory();
+  }
+
+  function formatHistoryTime(time) {
+    try {
+      const date = new Date(time);
+      const timeText = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      if (date.toDateString() === new Date().toDateString()) return `Hoje ${timeText}`;
+      return `${date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${timeText}`;
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function renderHistory() {
+    const query = (historySearch.value || "").trim().toLowerCase();
+    const items = query
+      ? historyItems.filter(
+          (h) => (h.title || "").toLowerCase().includes(query) || h.url.toLowerCase().includes(query)
+        )
+      : historyItems;
+    historyList.innerHTML = "";
+    $("bw-history-clear").disabled = !historyItems.length;
+    if (!items.length) {
+      const msg = query ? "Nada encontrado no histórico." : "Nenhum histórico.";
+      historyList.innerHTML = `<div class="bw-panel-empty"><svg class="ic"><use href="#icon-ui-history"/></svg><span>${escapeHtml(msg)}</span></div>`;
+      return;
+    }
+    for (const entry of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bw-history-item";
+      btn.title = entry.url;
+      btn.innerHTML = `<span class="bw-history-title">${escapeHtml(entry.title || entry.url)}</span>
+        <span class="bw-history-time">${escapeHtml(formatHistoryTime(entry.time))}</span>
+        <span class="bw-history-url">${escapeHtml(entry.url)}</span>`;
+      btn.addEventListener("click", () => {
+        navigate(entry.url);
+        closePanels();
+      });
+      historyList.appendChild(btn);
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Painéis de downloads e histórico
+  // ------------------------------------------------------------------ //
+
+  function closePanels() {
+    downloadsPanel.classList.add("hidden");
+    historyPanel.classList.add("hidden");
+    downloadsBtn.classList.remove("active");
+    historyBtn.classList.remove("active");
+  }
+
+  function togglePanel(panel, btn) {
+    const willOpen = panel.classList.contains("hidden");
+    closePanels();
+    if (!willOpen) return;
+    panel.classList.remove("hidden");
+    btn.classList.add("active");
+    if (panel === downloadsPanel) renderDownloads();
+    else renderHistory();
+  }
 
   // ------------------------------------------------------------------ //
   // Localizar na página, mudo e DevTools
@@ -350,6 +545,7 @@
     activeId = 0;
     closedTabs.length = 0;
     urlInput.value = "";
+    closePanels();
     renderTabs();
     updateToolbar();
   }
@@ -384,6 +580,30 @@
   $("bw-home").addEventListener("click", () => navigate(homepage()));
   $("bw-new-tab").addEventListener("click", () => newTab(homepage()));
   $("bw-bookmark").addEventListener("click", toggleBookmark);
+  downloadsBtn.addEventListener("click", () => togglePanel(downloadsPanel, downloadsBtn));
+  historyBtn.addEventListener("click", () => togglePanel(historyPanel, historyBtn));
+  historySearch.addEventListener("input", renderHistory);
+  $("bw-history-clear").addEventListener("click", () => {
+    historyItems = [];
+    persistHistory();
+    renderHistory();
+  });
+  $("bw-downloads-clear").addEventListener("click", async () => {
+    const api = window.anymousdex.browser;
+    if (!api) return;
+    try {
+      await api.clearDownloads();
+      downloads = await api.downloads();
+      renderDownloads();
+      updateDownloadsBadge();
+    } catch (err) {
+      console.error("[browser] falha ao limpar downloads:", err);
+    }
+  });
+  document.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest(".bw-panel") || ev.target.closest("#bw-downloads") || ev.target.closest("#bw-history")) return;
+    closePanels();
+  });
   zoomBtn.addEventListener("click", () => setZoom(1 - ((activeTab() && activeTab().zoom) || 1)));
   function goHistory(delta) {
     const tab = activeTab();
@@ -392,8 +612,10 @@
     if (next < 0 || next >= tab.history.length) return;
     tab.histIdx = next;
     tab.pendingHistory = true;
+    tab.skipRecord = true;
     tab.view.loadURL(tab.history[next]).catch(() => {
       tab.pendingHistory = false;
+      tab.skipRecord = false;
     });
     updateToolbar();
   }
@@ -455,6 +677,14 @@
     } else if (mod && key === "d") {
       ev.preventDefault();
       toggleBookmark();
+    } else if (mod && key === "j") {
+      ev.preventDefault();
+      togglePanel(downloadsPanel, downloadsBtn);
+    } else if (mod && key === "h") {
+      ev.preventDefault();
+      togglePanel(historyPanel, historyBtn);
+    } else if (ev.key === "Escape") {
+      closePanels();
     } else if (ev.key === "F5" || (mod && key === "r")) {
       ev.preventDefault();
       $("bw-reload").click();
@@ -476,5 +706,31 @@
 
   renderBookmarks();
   renderTabs();
+  renderDownloads();
+  renderHistory();
+
+  if (window.anymousdex.browser) {
+    window.anymousdex.browser.onDownload((payload) => {
+      const dl = payload && payload.download;
+      if (!dl) return;
+      const idx = downloads.findIndex((d) => d.id === dl.id);
+      if (idx === -1) downloads.push(dl);
+      else downloads[idx] = dl;
+      downloads.sort((a, b) => b.id - a.id);
+      renderDownloads();
+      updateDownloadsBadge();
+    });
+    window.anymousdex.browser
+      .downloads()
+      .then((list) => {
+        downloads = Array.isArray(list) ? list : [];
+        renderDownloads();
+        updateDownloadsBadge();
+      })
+      .catch(() => {
+        /* sem downloads disponíveis */
+      });
+  }
+
   window.AdexBrowser = { navigate, onShow, reset };
 })();

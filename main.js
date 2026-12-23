@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell, screen, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen, clipboard, session } = require('electron');
 const { execFile } = require('child_process');
 const path = require('path');
 const os = require('os');
@@ -1354,6 +1354,133 @@ function readImage(filePath) {
 }
 
 // ---------------------------------------------------------------------------
+// Navegador: downloads (a webview usa a partição persist:anymousdex-browser)
+// ---------------------------------------------------------------------------
+
+const BROWSER_PARTITION = 'persist:anymousdex-browser';
+const downloads = new Map(); // id -> { id, name, path, url, state, received, total, item }
+let downloadSeq = 0;
+
+function downloadsDir() {
+  // Pasta padrão de downloads do usuário; cria se ainda não existir.
+  const dir = path.join(os.homedir(), 'Downloads');
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function uniqueDownloadPath(dir, filename) {
+  const safe = path.basename(String(filename || 'download')).replace(/[\u0000-\u001f]/g, '').trim() || 'download';
+  const ext = path.extname(safe);
+  const base = path.basename(safe, ext);
+  let target = path.join(dir, safe);
+  let n = 1;
+  while (fs.existsSync(target)) {
+    n += 1;
+    target = path.join(dir, `${base} (${n})${ext}`);
+  }
+  return target;
+}
+
+function downloadSnapshot(dl) {
+  return { id: dl.id, name: dl.name, path: dl.path, url: dl.url, state: dl.state, received: dl.received, total: dl.total };
+}
+
+function sendDownloadEvent(dl) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('browser:download', { download: downloadSnapshot(dl) });
+  }
+}
+
+function registerBrowserDownloads() {
+  const browserSession = session.fromPartition(BROWSER_PARTITION);
+
+  browserSession.on('will-download', (event, item) => {
+    let savePath;
+    try {
+      savePath = uniqueDownloadPath(downloadsDir(), item.getFilename());
+    } catch (err) {
+      console.error('[anymousdex] pasta de downloads indisponível:', err.message);
+      item.cancel();
+      return;
+    }
+    item.setSavePath(savePath);
+
+    const dl = {
+      id: ++downloadSeq,
+      name: path.basename(savePath),
+      path: savePath,
+      url: item.getURL(),
+      state: 'progressing',
+      received: 0,
+      total: item.getTotalBytes(),
+      item,
+    };
+    downloads.set(dl.id, dl);
+    sendDownloadEvent(dl);
+
+    item.on('updated', (event, state) => {
+      if (dl.item !== item) return;
+      dl.received = item.getReceivedBytes();
+      dl.total = item.getTotalBytes() || dl.total;
+      dl.state = state === 'interrupted' ? 'interrupted' : 'progressing';
+      sendDownloadEvent(dl);
+    });
+
+    item.once('done', (event, state) => {
+      dl.received = item.getReceivedBytes();
+      dl.total = item.getTotalBytes() || dl.received || dl.total;
+      dl.state = state; // completed | cancelled | interrupted
+      dl.item = null;
+      sendDownloadEvent(dl);
+    });
+  });
+
+  ipcMain.handle('browser:downloads-list', () =>
+    [...downloads.values()].sort((a, b) => b.id - a.id).map(downloadSnapshot)
+  );
+
+  ipcMain.handle('browser:download-cancel', (event, id) => {
+    const dl = downloads.get(Number(id));
+    if (!dl) return { error: 'download não encontrado' };
+    if (dl.state !== 'progressing' || !dl.item) return { error: 'download não está em andamento' };
+    dl.item.cancel();
+    return { ok: true };
+  });
+
+  ipcMain.handle('browser:download-open', async (event, id) => {
+    const dl = downloads.get(Number(id));
+    if (!dl) return { error: 'download não encontrado' };
+    if (dl.state !== 'completed') return { error: 'o download ainda não terminou' };
+    if (!fs.existsSync(dl.path)) return { error: 'arquivo não encontrado' };
+    const err = await shell.openPath(dl.path);
+    return err ? { error: err } : { ok: true };
+  });
+
+  ipcMain.handle('browser:download-folder', async (event, id) => {
+    const dl = downloads.get(Number(id));
+    if (!dl) return { error: 'download não encontrado' };
+    const dir = path.dirname(dl.path);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+    } catch (err) {
+      return { error: err.message };
+    }
+    const err = await shell.openPath(dir);
+    return err ? { error: err } : { ok: true };
+  });
+
+  ipcMain.handle('browser:downloads-clear', () => {
+    let removed = 0;
+    for (const [id, dl] of downloads) {
+      if (dl.state === 'progressing') continue;
+      downloads.delete(id);
+      removed += 1;
+    }
+    return { ok: true, removed };
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Ciclo de vida
 // ---------------------------------------------------------------------------
 
@@ -1385,6 +1512,7 @@ if (!gotLock) {
     registerPtyIpc();
     registerFilesIpc();
     registerClipboardIpc();
+    registerBrowserDownloads();
 
     setInterval(pollLight, 1000);
     pollLight();

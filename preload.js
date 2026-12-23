@@ -67,6 +67,12 @@ contextBridge.exposeInMainWorld('anymousdex', {
   },
   browser: {
     onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),
+    onDownload: (cb) => ipcRenderer.on('browser:download', (event, payload) => cb(payload)),
+    downloads: () => ipcRenderer.invoke('browser:downloads-list'),
+    cancelDownload: (id) => ipcRenderer.invoke('browser:download-cancel', id),
+    openDownload: (id) => ipcRenderer.invoke('browser:download-open', id),
+    openDownloadFolder: (id) => ipcRenderer.invoke('browser:download-folder', id),
+    clearDownloads: () => ipcRenderer.invoke('browser:downloads-clear'),
   },
   clipboard: {
     list: () => ipcRenderer.invoke('clipboard:list'),
