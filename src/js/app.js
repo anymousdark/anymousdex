@@ -41,16 +41,30 @@
     }
   }
 
+  function formatClockTime(now) {
+    const format = window.AdexSettings ? AdexSettings.get("clockFormat") : "24h";
+    const opts = { hour: "2-digit", minute: "2-digit", hour12: format === "12h" };
+    if (window.AdexSettings && AdexSettings.get("clockSeconds")) opts.second = "2-digit";
+    return now.toLocaleTimeString("pt-BR", opts);
+  }
+
+  function formatClockDate(now) {
+    const format = window.AdexSettings ? AdexSettings.get("clockDateFormat") : "dd/mm/aaaa";
+    if (format === "aaaa-mm-dd") {
+      const pad = (v) => String(v).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+    if (format === "long") {
+      const month = now.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      return `${now.getDate()} de ${month}`;
+    }
+    return now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
   function tickClock() {
     const now = new Date();
-    const clockOpts = { hour: "2-digit", minute: "2-digit" };
-    if (window.AdexSettings && AdexSettings.get("clockSeconds")) clockOpts.second = "2-digit";
-    $("tray-time").textContent = now.toLocaleTimeString("pt-BR", clockOpts);
-    $("tray-date").textContent = now.toLocaleDateString("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    $("tray-time").textContent = formatClockTime(now);
+    $("tray-date").textContent = formatClockDate(now);
     updateCalendarTile(now);
   }
 
@@ -119,6 +133,14 @@
     document.body.classList.toggle("perf-mode", Boolean(on));
   }
   const clockSecondsChk = $("set-clock-seconds");
+  const clockFormatSel = $("set-clock-format");
+  const clockDateSel = $("set-clock-date-format");
+  const taskbarPositionSel = $("set-taskbar-position");
+  const wallpaperSlideshowSel = $("set-wallpaper-slideshow");
+  const hotCornerSel = $("set-hot-corner");
+  const hotCornerPositionSel = $("set-hot-corner-position");
+  const systemSettingsBtn = $("set-system-settings");
+  const systemSettingsStatus = $("set-system-settings-status");
   const autoLockSelect = $("set-auto-lock");
   const autoSyncChk = $("set-auto-sync");
   const syncNowBtn = $("set-sync-now");
@@ -198,6 +220,12 @@
     if (reduceMotionChk) reduceMotionChk.checked = Boolean(S.get("reduceMotion"));
     if (performanceModeChk) performanceModeChk.checked = Boolean(S.get("performanceMode"));
     if (clockSecondsChk) clockSecondsChk.checked = Boolean(S.get("clockSeconds"));
+    if (clockFormatSel) clockFormatSel.value = S.get("clockFormat") || "24h";
+    if (clockDateSel) clockDateSel.value = S.get("clockDateFormat") || "dd/mm/aaaa";
+    if (taskbarPositionSel) taskbarPositionSel.value = S.get("taskbarPosition") || "bottom";
+    if (wallpaperSlideshowSel) wallpaperSlideshowSel.value = String(Number(S.get("wallpaperSlideshow")) || 0);
+    if (hotCornerSel) hotCornerSel.value = S.get("hotCorner") || "off";
+    if (hotCornerPositionSel) hotCornerPositionSel.value = S.get("hotCornerPosition") || "bottom-right";
     if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
     if (autoSyncChk) autoSyncChk.checked = S.get("autoSync") !== false;
     if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
@@ -416,6 +444,53 @@
       AdexSettings.set("autoHideTaskbar", autoHideTaskbarChk.checked)
     );
   }
+  if (clockFormatSel) {
+    clockFormatSel.addEventListener("change", () => {
+      AdexSettings.set("clockFormat", clockFormatSel.value);
+      tickClock();
+    });
+  }
+  if (clockDateSel) {
+    clockDateSel.addEventListener("change", () => {
+      AdexSettings.set("clockDateFormat", clockDateSel.value);
+      tickClock();
+    });
+  }
+  if (taskbarPositionSel) {
+    taskbarPositionSel.addEventListener("change", () => AdexSettings.set("taskbarPosition", taskbarPositionSel.value));
+  }
+  if (wallpaperSlideshowSel) {
+    wallpaperSlideshowSel.addEventListener("change", () =>
+      AdexSettings.set("wallpaperSlideshow", parseInt(wallpaperSlideshowSel.value, 10) || 0)
+    );
+  }
+  if (hotCornerSel) {
+    hotCornerSel.addEventListener("change", () => AdexSettings.set("hotCorner", hotCornerSel.value));
+  }
+  if (hotCornerPositionSel) {
+    hotCornerPositionSel.addEventListener("change", () =>
+      AdexSettings.set("hotCornerPosition", hotCornerPositionSel.value)
+    );
+  }
+  if (systemSettingsBtn) {
+    systemSettingsBtn.addEventListener("click", async () => {
+      const showStatus = (text) => {
+        if (systemSettingsStatus) systemSettingsStatus.textContent = text;
+      };
+      showStatus("Abrindo…");
+      if (!window.anymousdex.system || !window.anymousdex.system.openSettings) {
+        showStatus("configurações do sistema não encontradas");
+        return;
+      }
+      try {
+        const res = await window.anymousdex.system.openSettings();
+        if (res && res.ok) showStatus("Configurações do sistema abertas.");
+        else showStatus((res && res.error) || "configurações do sistema não encontradas");
+      } catch (err) {
+        showStatus("configurações do sistema não encontradas");
+      }
+    });
+  }
   applyUiScale(AdexSettings.get("uiScale"));
   document.body.classList.toggle("taskbar-labels", Boolean(AdexSettings.get("taskbarLabels")));
   if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
@@ -448,6 +523,7 @@
     applyAccent("");
     applyReduceMotion(false);
     applyWallpaper();
+    tickClock();
   });
 
   syncSettingsInputs();
@@ -469,6 +545,32 @@
     for (const thumb of document.querySelectorAll(".wall-thumb")) {
       thumb.classList.toggle("active", thumb.dataset.wall === AdexSettings.get("wallpaper"));
     }
+  }
+
+  // Slideshow: alterna entre os papéis de parede embutidos no intervalo escolhido.
+  let wallpaperSlideshowTimer = null;
+  let wallpaperSlideshowAt = 0;
+
+  function applyWallpaperSlideshow(minutes) {
+    const value = Number(minutes) || 0;
+    if (wallpaperSlideshowTimer) {
+      clearInterval(wallpaperSlideshowTimer);
+      wallpaperSlideshowTimer = null;
+    }
+    if (value <= 0 || !window.AdexWallpapers) return;
+    wallpaperSlideshowAt = Date.now();
+    wallpaperSlideshowTimer = setInterval(() => {
+      const currentMinutes = Number(AdexSettings.get("wallpaperSlideshow")) || 0;
+      if (currentMinutes <= 0) return;
+      if (Date.now() - wallpaperSlideshowAt < currentMinutes * 60000) return;
+      wallpaperSlideshowAt = Date.now();
+      const list = AdexWallpapers.list || [];
+      if (!list.length) return;
+      const current = AdexSettings.get("wallpaper");
+      const idx = list.findIndex((preset) => `preset:${preset.id}` === current);
+      const next = list[(idx + 1) % list.length];
+      if (next) AdexSettings.set("wallpaper", `preset:${next.id}`);
+    }, 1000);
   }
 
   function buildWallpaperGallery() {
@@ -517,6 +619,7 @@
 
   AdexSettings.onChange((key) => {
     if (key === "wallpaper" || key === "*") applyWallpaper();
+    if (key === "wallpaperSlideshow" || key === "*") applyWallpaperSlideshow(AdexSettings.get("wallpaperSlideshow"));
     if (key === "showWidgets" || key === "*") {
       if (widgetsChk) widgetsChk.checked = AdexSettings.get("showWidgets") !== false;
     }
@@ -536,6 +639,7 @@
 
   buildWallpaperGallery();
   applyWallpaper();
+  applyWallpaperSlideshow(AdexSettings.get("wallpaperSlideshow"));
 
   // ------------------------------------------------------------------ //
   // Abas do terminal

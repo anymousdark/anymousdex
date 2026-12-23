@@ -1057,6 +1057,11 @@
               <span>Sistema</span>
               <span class="setting-note" id="set-sysinfo">--</span>
             </div>
+            <div class="setting">
+              <span>Configurações do sistema</span>
+              <span class="setting-note" id="set-system-settings-status"></span>
+              <button class="tbtn" id="set-system-settings" type="button">Abrir configurações do sistema</button>
+            </div>
             <label class="setting">
               <span>Sincronizar com o sistema automaticamente</span>
               <input type="checkbox" id="set-auto-sync" />
@@ -1106,6 +1111,15 @@
               <button class="tbtn" id="set-wallpaper" type="button">Escolher imagem…</button>
             </div>
             <label class="setting">
+              <span>Slideshow de papel de parede</span>
+              <select id="set-wallpaper-slideshow">
+                <option value="0">Desligado</option>
+                <option value="5">A cada 5 minutos</option>
+                <option value="15">A cada 15 minutos</option>
+                <option value="30">A cada 30 minutos</option>
+              </select>
+            </label>
+            <label class="setting">
               <span>Mostrar widgets na área de trabalho</span>
               <input type="checkbox" id="set-widgets" />
             </label>
@@ -1120,6 +1134,21 @@
             <label class="setting">
               <span>Relógio com segundos</span>
               <input type="checkbox" id="set-clock-seconds" />
+            </label>
+            <label class="setting">
+              <span>Formato do relógio</span>
+              <select id="set-clock-format">
+                <option value="24h">24 horas</option>
+                <option value="12h">12 horas (AM/PM)</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Formato da data</span>
+              <select id="set-clock-date-format">
+                <option value="dd/mm/aaaa">dd/mm/aaaa</option>
+                <option value="aaaa-mm-dd">aaaa-mm-dd</option>
+                <option value="long">23 de dez</option>
+              </select>
             </label>
             <label class="setting">
               <span>Efeitos de transparência (blur)</span>
@@ -1165,6 +1194,29 @@
             <label class="setting">
               <span>Ocultar a barra de tarefas automaticamente</span>
               <input type="checkbox" id="set-auto-hide-taskbar" />
+            </label>
+            <label class="setting">
+              <span>Posição da barra de tarefas</span>
+              <select id="set-taskbar-position">
+                <option value="bottom">Inferior</option>
+                <option value="top">Superior</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Canto ativo (hot corner)</span>
+              <select id="set-hot-corner">
+                <option value="off">Desligado</option>
+                <option value="start">Menu Iniciar</option>
+                <option value="tasks">Exibir tarefas</option>
+                <option value="action-center">Central de Ações</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Posição do canto ativo</span>
+              <select id="set-hot-corner-position">
+                <option value="bottom-right">Canto inferior direito</option>
+                <option value="top-right">Canto superior direito</option>
+              </select>
             </label>
             <label class="setting">
               <span>Não perturbe</span>

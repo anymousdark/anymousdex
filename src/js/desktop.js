@@ -2128,6 +2128,17 @@
   let autoHideTimer = null;
   let lastPointerY = null;
 
+  function taskbarAtTop() {
+    return window.AdexSettings ? AdexSettings.get("taskbarPosition") === "top" : false;
+  }
+
+  function applyTaskbarPosition(position) {
+    document.body.classList.toggle("taskbar-top", position === "top");
+  }
+
+  const nearTaskbarEdge = (y) => (taskbarAtTop() ? y <= 6 : y >= window.innerHeight - 6);
+  const awayFromTaskbar = (y) => (taskbarAtTop() ? y > 48 : y < window.innerHeight - 48);
+
   function menusNeedTaskbar() {
     if (!startMenu.classList.contains("hidden")) return true;
     if ($("task-view-overlay")) return true;
@@ -2151,7 +2162,7 @@
     if (autoHideTaskbar) {
       // Recolhe quando flyouts/menus fecham sem o mouse se mover.
       autoHideTimer = setInterval(() => {
-        const nearEdge = lastPointerY != null && lastPointerY >= window.innerHeight - 6;
+        const nearEdge = lastPointerY != null && nearTaskbarEdge(lastPointerY);
         setTaskbarRevealed(taskbarHover || nearEdge || menusNeedTaskbar());
       }, 600);
     }
@@ -2163,9 +2174,9 @@
       if (!autoHideTaskbar) return;
       lastPointerY = ev.clientY;
       taskbarHover = Boolean(taskbarEl && taskbarEl.contains(ev.target));
-      if (taskbarHover || menusNeedTaskbar() || ev.clientY >= window.innerHeight - 6) {
+      if (taskbarHover || menusNeedTaskbar() || nearTaskbarEdge(ev.clientY)) {
         setTaskbarRevealed(true);
-      } else if (ev.clientY < window.innerHeight - 48) {
+      } else if (awayFromTaskbar(ev.clientY)) {
         setTaskbarRevealed(false);
       }
     },
@@ -2189,10 +2200,54 @@
 
   if (window.AdexSettings) {
     applyAutoHide(AdexSettings.get("autoHideTaskbar"));
+    applyTaskbarPosition(AdexSettings.get("taskbarPosition"));
     AdexSettings.onChange((key) => {
       if (key === "autoHideTaskbar" || key === "*") applyAutoHide(AdexSettings.get("autoHideTaskbar"));
+      if (key === "taskbarPosition" || key === "*") applyTaskbarPosition(AdexSettings.get("taskbarPosition"));
     });
   }
+
+  // ------------------------------------------------------------------ //
+  // Cantos ativos (hot corners)
+  // ------------------------------------------------------------------ //
+
+  const HOT_CORNER_PX = 8;
+  let hotCornerArmed = true;
+
+  function inHotCorner(x, y) {
+    if (!window.AdexSettings) return false;
+    const pos = AdexSettings.get("hotCornerPosition") || "bottom-right";
+    if (x < window.innerWidth - HOT_CORNER_PX) return false;
+    return pos === "top-right" ? y <= HOT_CORNER_PX : y >= window.innerHeight - HOT_CORNER_PX;
+  }
+
+  function fireHotCorner() {
+    const mode = window.AdexSettings ? AdexSettings.get("hotCorner") : "off";
+    if (!mode || mode === "off") return;
+    if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
+    if (mode === "start") toggleStart();
+    else if (mode === "tasks") toggleTaskView();
+    else if (mode === "action-center" && window.AdexFlyouts) window.AdexFlyouts.toggleActionCenter();
+  }
+
+  document.addEventListener(
+    "pointermove",
+    (ev) => {
+      const mode = window.AdexSettings ? AdexSettings.get("hotCorner") : "off";
+      if (!mode || mode === "off") {
+        hotCornerArmed = true;
+        return;
+      }
+      const inside = inHotCorner(ev.clientX, ev.clientY);
+      if (inside && hotCornerArmed) {
+        hotCornerArmed = false;
+        fireHotCorner();
+      } else if (!inside) {
+        hotCornerArmed = true;
+      }
+    },
+    { passive: true }
+  );
 
   // ------------------------------------------------------------------ //
   // API

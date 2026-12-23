@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     extWindows: () => ipcRenderer.invoke('sys:ext-windows'),
     extWindowAction: (payload) => ipcRenderer.invoke('sys:ext-window-action', payload),
     launchApp: (file) => ipcRenderer.invoke('sys:launch-app', file),
+    openSettings: () => ipcRenderer.invoke('sys:open-settings'),
     power: (action) => ipcRenderer.invoke('sys:power', action),
     killProcess: (pid) => ipcRenderer.invoke('sys:kill-process', pid),
   },

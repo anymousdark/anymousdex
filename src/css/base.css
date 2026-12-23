@@ -8100,3 +8100,64 @@ body.no-transparency .win-titlebar {
 .weather-app.empty .weather-section {
   display: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Barra de tarefas na parte superior (Configurações)                  */
+/* ------------------------------------------------------------------ */
+
+body.taskbar-top #taskbar {
+  top: 0;
+  bottom: auto;
+}
+
+body.taskbar-top.taskbar-autohide #taskbar {
+  transform: translateY(-100%);
+}
+
+body.taskbar-top.taskbar-autohide.taskbar-reveal #taskbar {
+  transform: translateY(0);
+}
+
+body.taskbar-top #windows-layer {
+  inset: 40px var(--right-inset, 0px) 0 0;
+}
+
+body.taskbar-top #start-menu {
+  top: 40px;
+  bottom: auto;
+  animation-name: startInTop;
+}
+
+@keyframes startInTop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+body.taskbar-top #action-center {
+  top: 40px;
+  bottom: 0;
+}
+
+body.taskbar-top #calendar-flyout,
+body.taskbar-top #tray-menu,
+body.taskbar-top #clipboard-flyout {
+  top: 46px;
+  bottom: auto;
+}
+
+body.taskbar-top #power-menu,
+body.taskbar-top #user-menu {
+  top: 46px;
+  bottom: auto;
+}
+
+body.taskbar-top #network-flyout {
+  top: 40px;
+  bottom: auto;
+}

@@ -492,6 +492,22 @@ function registerWindowIpc() {
     }
   });
 
+  ipcMain.handle('sys:open-settings', () => {
+    const candidates = ['cutefish-settings', 'gnome-control-center', 'systemsettings', 'xfce4-settings-manager'];
+    for (const name of candidates) {
+      const file = path.join('/usr/share/applications', `${name}.desktop`);
+      if (!fs.existsSync(file)) continue;
+      try {
+        const child = execFile('gio', ['launch', file], { detached: true }, () => {});
+        child.unref();
+        return { ok: true, file };
+      } catch (err) {
+        return { error: err.message };
+      }
+    }
+    return { error: 'configurações do sistema não encontradas' };
+  });
+
   ipcMain.handle('sys:power', async (event, action) => {
     if (!['suspend', 'reboot', 'poweroff'].includes(action)) return { error: 'ação inválida' };
     const labels = { suspend: 'Suspender', reboot: 'Reiniciar', poweroff: 'Desligar' };
