@@ -610,18 +610,6 @@
   window.AdexDesktop.openApp("terminal");
   if (window.AdexTerm) window.AdexTerm.newTab();
 
-  // ------------------------------------------------------------------ //
-  // Splash de inicialização
-  // ------------------------------------------------------------------ //
-
-  const splash = $("splash");
-  if (splash) {
-    setTimeout(() => {
-      splash.classList.add("done");
-      setTimeout(() => splash.remove(), 700);
-    }, 1400);
-  }
-
   window.AdexShell = {
     switchView: (name) => window.AdexDesktop.openApp(name),
     openApp: (name) => window.AdexDesktop.openApp(name),
