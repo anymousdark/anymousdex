@@ -1,7 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, ipcMain, dialog, shell, screen, clipboard, session } = require('electron');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -67,10 +67,10 @@ if (LOW_MEMORY) {
 
 // Caminhos passados na linha de comando (ex.: "anymousdex /home/user") para
 // integrar com o gerenciador de arquivos padrão do sistema.
-function shellArgPaths() {
+function shellArgPaths(argv = process.argv) {
   const selfDir = path.resolve(__dirname);
   const result = [];
-  for (const arg of process.argv.slice(1)) {
+  for (const arg of argv.slice(1)) {
     if (!arg || arg.startsWith('-')) continue;
     const resolved = path.resolve(arg);
     if (resolved === selfDir) continue;
@@ -454,6 +454,60 @@ function registerWindowIpc() {
   ipcMain.handle('sys:apps', () => listSystemApps());
 
   ipcMain.handle('sys:version', () => app.getVersion());
+
+  // Autenticação real pelo PAM via pamtester (usa um PTY porque o PAM exige terminal).
+  ipcMain.handle('auth:check', (event, password) => {
+    if (typeof password !== 'string' || !password) return { ok: false, error: 'senha vazia' };
+    if (!pty) return { ok: false, error: 'autenticação indisponível (node-pty não carregou)' };
+    let username = '';
+    try {
+      username = os.userInfo().username;
+    } catch (err) {
+      username = os.homedir().split(path.sep).filter(Boolean).pop() || '';
+    }
+    return new Promise((resolve) => {
+      let done = false;
+      let sent = false;
+      let output = '';
+      const finish = (result) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try {
+          proc.kill();
+        } catch (err) {
+          /* já saiu */
+        }
+        resolve(result);
+      };
+      let proc;
+      try {
+        proc = pty.spawn('pamtester', ['login', username, 'authenticate'], {
+          name: 'xterm',
+          cols: 80,
+          rows: 24,
+          env: { ...process.env, TERM: 'xterm' },
+        });
+      } catch (err) {
+        resolve({ ok: false, error: err.message });
+        return;
+      }
+      const timer = setTimeout(() => finish({ ok: false, error: 'tempo esgotado' }), 8000);
+      proc.onData((data) => {
+        output += data;
+        if (!sent && /password/i.test(output)) {
+          sent = true;
+          proc.write(password + '\r');
+        }
+        if (/authentication failure|falha/i.test(output)) {
+          finish({ ok: false, error: 'senha incorreta' });
+        }
+      });
+      proc.onExit(({ exitCode }) => {
+        finish(exitCode === 0 ? { ok: true } : { ok: false, error: 'senha incorreta' });
+      });
+    });
+  });
 
   // Sessão gráfica atual (X11/Wayland) para as Configurações.
   ipcMain.handle('sys:session', () => {
@@ -1592,10 +1646,19 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (event, argv) => {
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
     mainWindow.focus();
+    // Reaproveita a instância aberta quando o sistema manda abrir um arquivo/pasta.
+    const target = shellArgPaths(argv)[0];
+    if (!target) return;
+    if (mainWindow.webContents.isLoading()) {
+      mainWindow.webContents.once('did-finish-load', () => mainWindow.webContents.send('shell:open-path', target));
+    } else {
+      mainWindow.webContents.send('shell:open-path', target);
+    }
   });
 
   // Links com target=_blank ou window.open vão para o navegador embutido.

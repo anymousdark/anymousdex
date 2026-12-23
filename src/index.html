@@ -1155,6 +1155,10 @@
             </label>
             <div class="setting"><span>Efeitos ativos</span><span class="setting-note" id="set-graphics-status">--</span></div>
             <label class="setting">
+              <span>Exigir senha ao desbloquear a tela</span>
+              <input type="checkbox" id="set-lock-password" />
+            </label>
+            <label class="setting">
               <span>Bloquear automaticamente após</span>
               <select id="set-auto-lock">
                 <option value="0">Desligado</option>
@@ -1979,6 +1983,7 @@
         <input type="password" id="lock-pass" placeholder="Senha" autocomplete="off" />
         <button id="lock-enter" title="Entrar"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
       </div>
+      <div class="lock-error" id="lock-error"></div>
       <div class="lock-hint">Pressione Enter para entrar</div>
     </div>
   </div>

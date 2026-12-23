@@ -1109,8 +1109,34 @@
       showLogin();
     });
   }
+  async function tryUnlock() {
+    const pass = $("lock-pass");
+    const error = $("lock-error");
+    const value = pass ? pass.value : "";
+    if (window.AdexSettings && AdexSettings.get("lockPassword")) {
+      if (error) error.textContent = "Verificando…";
+      let res = null;
+      try {
+        res = await window.anymousdex.auth.check(value);
+      } catch (err) {
+        res = { ok: false, error: err.message };
+      }
+      if (!res || !res.ok) {
+        if (error) error.textContent = (res && res.error) || "Senha incorreta.";
+        if (pass) {
+          pass.classList.add("wrong");
+          setTimeout(() => pass.classList.remove("wrong"), 400);
+          pass.select();
+        }
+        return;
+      }
+    }
+    if (error) error.textContent = "";
+    unlock();
+  }
+
   const lockEnter = $("lock-enter");
-  if (lockEnter) lockEnter.addEventListener("click", (ev) => { ev.stopPropagation(); unlock(); });
+  if (lockEnter) lockEnter.addEventListener("click", (ev) => { ev.stopPropagation(); tryUnlock(); });
   const lockPass = $("lock-pass");
   if (lockPass) {
     lockPass.addEventListener("click", (ev) => ev.stopPropagation());
@@ -1118,7 +1144,7 @@
       ev.stopPropagation();
       if (ev.key === "Enter") {
         ev.preventDefault();
-        unlock();
+        tryUnlock();
       }
     });
   }

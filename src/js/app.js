@@ -142,6 +142,7 @@
   const systemSettingsBtn = $("set-system-settings");
   const systemSettingsStatus = $("set-system-settings-status");
   const autoLockSelect = $("set-auto-lock");
+  const lockPasswordChk = $("set-lock-password");
   const autoSyncChk = $("set-auto-sync");
   const syncNowBtn = $("set-sync-now");
   const syncStatus = $("set-sync-status");
@@ -236,6 +237,7 @@
     if (hotCornerSel) hotCornerSel.value = S.get("hotCorner") || "off";
     if (hotCornerPositionSel) hotCornerPositionSel.value = S.get("hotCornerPosition") || "bottom-right";
     if (autoLockSelect) autoLockSelect.value = String(S.get("autoLockMinutes") || 0);
+    if (lockPasswordChk) lockPasswordChk.checked = Boolean(S.get("lockPassword"));
     if (autoSyncChk) autoSyncChk.checked = S.get("autoSync") !== false;
     if (transparencyChk) transparencyChk.checked = S.get("transparency") !== false;
     if (deskIconSizeSel) deskIconSizeSel.value = localStorage.getItem("anymousdex-desktop-icon-size") || "medium";
@@ -402,6 +404,64 @@
     autoLockSelect.addEventListener("change", () => {
       AdexSettings.set("autoLockMinutes", parseInt(autoLockSelect.value, 10) || 0);
       refreshLockStatus();
+    });
+  }
+  function askPassword(title) {
+    return new Promise((resolve) => {
+      const overlay = $("prompt-overlay");
+      const input = $("prompt-input");
+      const okBtn = $("prompt-ok");
+      const cancelBtn = $("prompt-cancel");
+      if (!overlay || !input) {
+        resolve(null);
+        return;
+      }
+      $("prompt-title").textContent = title;
+      input.value = "";
+      overlay.classList.remove("hidden");
+      input.focus();
+      const done = (value) => {
+        overlay.classList.add("hidden");
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        input.removeEventListener("keydown", onKey);
+        resolve(value);
+      };
+      const onOk = () => done(input.value);
+      const onCancel = () => done(null);
+      const onKey = (ev) => {
+        ev.stopPropagation();
+        if (ev.key === "Enter") onOk();
+        else if (ev.key === "Escape") onCancel();
+      };
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      input.addEventListener("keydown", onKey);
+    });
+  }
+
+  if (lockPasswordChk) {
+    lockPasswordChk.addEventListener("change", async () => {
+      // Só ativa depois de confirmar a senha da conta (evita ficar trancado fora).
+      if (!lockPasswordChk.checked) {
+        AdexSettings.set("lockPassword", false);
+        return;
+      }
+      const pass = await askPassword("Confirme a senha da sua conta para ativar o bloqueio com senha");
+      if (pass == null) {
+        lockPasswordChk.checked = false;
+        return;
+      }
+      const res = await window.anymousdex.auth.check(pass);
+      if (!res || !res.ok) {
+        lockPasswordChk.checked = false;
+        AdexSettings.set("lockPassword", false);
+        if (window.AdexFlyouts) {
+          window.AdexFlyouts.notify({ title: "Segurança", body: "Senha incorreta: o bloqueio com senha não foi ativado.", icon: "icon-lock" });
+        }
+        return;
+      }
+      AdexSettings.set("lockPassword", true);
     });
   }
   if (autoSyncChk) {

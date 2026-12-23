@@ -90,6 +90,9 @@ contextBridge.exposeInMainWorld('anymousdex', {
   },
   getPathForFile: (file) => webUtils.getPathForFile(file),
   onOpenPath: (cb) => ipcRenderer.on('shell:open-path', (event, item) => cb(item)),
+  auth: {
+    check: (password) => ipcRenderer.invoke('auth:check', password),
+  },
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),
     maximize: () => ipcRenderer.send('win:maximize'),

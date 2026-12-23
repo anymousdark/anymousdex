@@ -96,6 +96,8 @@ que funcionam de verdade.
 - `Ctrl+Alt+L` ou `Meta+L` bloqueia; relógio e data grandes; clique mostra o login,
   digitar a senha e Enter (ou seta →) desbloqueia
 - Atalhos são ignorados enquanto bloqueado
+- Senha opcional da conta ao desbloquear (autenticação PAM via pamtester; só ativa
+  depois de confirmar a senha)
 
 **Explorador de Arquivos**
 - Navegação com histórico (voltar/avançar/acima), barra de endereço editável e barra lateral de locais
@@ -183,6 +185,9 @@ as dependências de compositor (cage ou openbox):
   para gerenciadores que só listam sessões Wayland, como o cutefish-dm;
 - `/usr/share/wayland-sessions/anymousdex-labwc.desktop` (Wayland com **labwc**, que
   gerencia janelas de apps externos com decorações).
+
+Abrir uma pasta ou arquivo em outro app reaproveita a instância que já está aberta
+(instância única) e abre no Explorador/Editor/Imagens certo.
 
 Abrir uma pasta no gerenciador de arquivos do sistema agora abre o AnymousDEX
 (o app é registrado como manipulador de diretórios).
