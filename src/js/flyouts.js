@@ -439,6 +439,10 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  function calEvents(dayKey) {
+    return window.AdexCalendar && window.AdexCalendar.eventsFor ? window.AdexCalendar.eventsFor(dayKey) : [];
+  }
+
   function sameDay(a, b) {
     return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   }
@@ -476,16 +480,55 @@
       if (muted) classes.push("muted");
       if (sameDay(d, now)) classes.push("today");
       if (calSelected && sameDay(d, calSelected)) classes.push("selected");
-      frag.push(`<button class="${classes.join(" ")}" data-date="${isoDay(d)}">${d.getDate()}</button>`);
+      const key = isoDay(d);
+      const dayEvents = calEvents(key);
+      if (dayEvents.length) classes.push("has-events");
+      const label = d.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+      const aria = dayEvents.length ? `${label}, ${dayEvents.length} ${dayEvents.length === 1 ? "evento" : "eventos"}` : label;
+      const dot = dayEvents.length
+        ? `<span class="cf-dot" style="--dot:${escapeHtml(dayEvents[0].color || "#0078d7")}" aria-hidden="true"></span>`
+        : "";
+      frag.push(`<button class="${classes.join(" ")}" data-date="${key}" aria-label="${escapeHtml(aria)}">${d.getDate()}${dot}</button>`);
     }
     grid.innerHTML = frag.join("");
 
     const events = document.querySelector("#calendar-flyout .cf-events");
     if (events) {
       const target = calSelected || now;
+      const key = isoDay(target);
+      const list = calEvents(key);
       const label = target.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-      events.innerHTML = `<svg class="ic"><use href="#icon-calendar"/></svg>
-        <div><b>Nenhum evento em ${label}</b><span>Você está em dia.</span></div>`;
+      if (!list.length) {
+        events.innerHTML = `<svg class="ic"><use href="#icon-calendar"/></svg>
+          <div><b>Nenhum evento em ${label}</b><span>Você está em dia.</span></div>`;
+      } else {
+        const done = list.filter((ev) => ev.done).length;
+        const plural = list.length === 1 ? "evento" : "eventos";
+        events.innerHTML = `<svg class="ic"><use href="#icon-calendar"/></svg>
+          <div class="cf-ev-wrap">
+            <b>${list.length} ${plural} em ${label}${done ? ` · ${done} concluído${done === 1 ? "" : "s"}` : ""}</b>
+            <ul class="cf-ev-list">
+              ${list
+                .map(
+                  (ev) => `<li class="cf-ev${ev.done ? " done" : ""}">
+                    <span class="cf-ev-dot" style="--dot:${escapeHtml(ev.color || "#0078d7")}" aria-hidden="true"></span>
+                    <span class="cf-ev-time">${ev.time || "dia todo"}</span>
+                    <span class="cf-ev-title">${escapeHtml(ev.title)}</span>
+                  </li>`
+                )
+                .join("")}
+            </ul>
+            <button type="button" class="cf-ev-new" id="cf-new-from-flyout">Novo evento</button>
+          </div>`;
+        const newBtn = document.getElementById("cf-new-from-flyout");
+        if (newBtn) {
+          newBtn.addEventListener("click", () => {
+            togglePanel("calendar", false);
+            if (window.AdexDesktop) window.AdexDesktop.openApp("calendar");
+            if (window.AdexCalendar) window.AdexCalendar.startNewEvent(key);
+          });
+        }
+      }
     }
   }
 
@@ -498,6 +541,10 @@
     }
     renderCalendarFlyout();
   }
+
+  document.addEventListener("adex-calendar-changed", () => {
+    if (openPanel === "calendar") renderCalendarFlyout();
+  });
 
   // ------------------------------------------------------------------ //
   // Bandeja: menu de ícones ocultos, volume, rede

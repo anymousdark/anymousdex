@@ -649,14 +649,55 @@
         <div class="win-body">
           <div class="calendar">
             <div class="cal-header">
-              <button class="tbtn" id="cal-prev"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
-              <span id="cal-title">--</span>
-              <button class="tbtn" id="cal-next"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              <button class="tbtn" id="cal-prev" title="Mês anterior" aria-label="Mês anterior"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
+              <span id="cal-title" aria-live="polite">--</span>
+              <div class="cal-header-nav">
+                <button class="tbtn" id="cal-today" title="Ir para hoje">Hoje</button>
+                <button class="tbtn" id="cal-next" title="Próximo mês" aria-label="Próximo mês"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
+              </div>
             </div>
             <div class="cal-weekdays">
               <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
             </div>
-            <div class="cal-grid" id="cal-grid"></div>
+            <div class="cal-grid" id="cal-grid" role="group" aria-label="Dias do mês"></div>
+            <div class="cal-agenda">
+              <div class="cal-agenda-head">
+                <div class="cal-agenda-heading">
+                  <b id="cal-agenda-title">--</b>
+                  <span class="cal-event-count" id="cal-event-count">Nenhum evento</span>
+                </div>
+                <button class="tbtn accent" id="cal-new" type="button">Novo evento</button>
+              </div>
+              <form class="cal-form" id="cal-form" hidden>
+                <div class="cal-form-head" id="cal-form-heading">Novo evento</div>
+                <label class="cal-field">
+                  <span>Título</span>
+                  <input id="cal-form-title" type="text" maxlength="120" required autocomplete="off" placeholder="Ex.: Reunião de equipe">
+                </label>
+                <div class="cal-form-row">
+                  <label class="cal-field">
+                    <span>Data</span>
+                    <input id="cal-form-date" type="date" required>
+                  </label>
+                  <label class="cal-field">
+                    <span>Hora</span>
+                    <input id="cal-form-time" type="time">
+                  </label>
+                  <label class="cal-field cal-field-color">
+                    <span>Cor</span>
+                    <input id="cal-form-color" type="color" value="#0078d7">
+                  </label>
+                </div>
+                <label class="cal-form-done" id="cal-form-done-wrap" hidden>
+                  <input type="checkbox" id="cal-form-done"> Concluído
+                </label>
+                <div class="cal-form-actions">
+                  <button type="submit" class="tbtn accent" id="cal-form-save">Salvar</button>
+                  <button type="button" class="tbtn" id="cal-form-cancel">Cancelar</button>
+                </div>
+              </form>
+              <div id="cal-events" class="cal-events" aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1281,8 +1322,8 @@
     <div class="cal-weekdays">
       <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
     </div>
-    <div class="cf-grid" id="cf-grid"></div>
-    <div class="cf-events">
+    <div class="cf-grid" id="cf-grid" role="group" aria-label="Dias do mês"></div>
+    <div class="cf-events" aria-live="polite">
       <svg class="ic"><use href="#icon-calendar"/></svg>
       <div><b>Nenhum evento hoje</b><span>Você está em dia.</span></div>
     </div>
