@@ -55,12 +55,10 @@ const SHELL_MODE =
   (process.env.ANIMOUSDEX_SHELL === '1' || process.argv.includes('--shell')) &&
   !process.argv.includes('--windowed');
 
-// Modo econômico: menos memória/GPU. Ligado por padrão na interface (shell);
-// use --high-performance (ou ANIMOUSDEX_HIGH_PERF=1) para desligar.
+// Modo econômico: menos memória/GPU, só quando pedido (--low-memory).
+// Na interface real deixamos a GPU ligada para as animações ficarem suaves.
 const LOW_MEMORY =
-  process.env.ANIMOUSDEX_LOW_MEMORY === '1' ||
-  process.argv.includes('--low-memory') ||
-  (SHELL_MODE && process.env.ANIMOUSDEX_HIGH_PERF !== '1' && !process.argv.includes('--high-performance'));
+  process.env.ANIMOUSDEX_LOW_MEMORY === '1' || process.argv.includes('--low-memory');
 
 if (LOW_MEMORY) {
   app.disableHardwareAcceleration();

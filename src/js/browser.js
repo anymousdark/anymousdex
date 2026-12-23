@@ -85,6 +85,12 @@
   function setActive(tab) {
     if (!tab) return;
     activeId = tab.id;
+    tab.lastActive = Date.now();
+    if (!tab.view && tab.url) {
+      const view = ensureView(tab);
+      tab.pendingHistory = true;
+      view.loadURL(tab.url).catch(() => {});
+    }
     for (const t of tabs) {
       if (t.view) t.view.style.display = t === tab ? "flex" : "none";
     }
@@ -211,6 +217,7 @@
       pendingHistory: false,
       skipRecord: false,
       loading: false,
+      lastActive: Date.now(),
       btn: null,
     };
     tabs.push(tab);
@@ -530,6 +537,28 @@
     if (tab.btn) tab.btn.classList.toggle("muted", Boolean(tab.muted));
   }
 
+  // Descartar abas inativas antigas (ou além do limite) para liberar memória;
+  // o URL fica guardado e a aba recarrega ao ser ativada de novo.
+  function sweep(limitMs = 5 * 60 * 1000, maxLive = 4) {
+    const now = Date.now();
+    let live = tabs.filter((t) => t.view).length;
+    for (const tab of tabs) {
+      if (tab.id === activeId || !tab.view) continue;
+      if (live <= maxLive && now - tab.lastActive < limitMs) continue;
+      try {
+        if (tab.view.isCurrentlyAudible && tab.view.isCurrentlyAudible()) continue;
+      } catch (err) {
+        /* ignora */
+      }
+      tab.view.remove();
+      tab.view = null;
+      tab.ready = false;
+      live -= 1;
+    }
+  }
+
+  setInterval(() => sweep(), 60000);
+
   function onShow() {
     if (!tabs.length) newTab(homepage());
     else setActive(activeTab());
@@ -732,5 +761,5 @@
       });
   }
 
-  window.AdexBrowser = { navigate, onShow, reset };
+  window.AdexBrowser = { navigate, onShow, reset, sweep };
 })();
