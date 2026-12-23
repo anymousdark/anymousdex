@@ -646,11 +646,32 @@
               <button data-mem="mr" title="Ler memória">MR</button>
               <button data-mem="m+" title="Somar à memória">M+</button>
               <button data-mem="m-" title="Subtrair da memória">M−</button>
+              <button id="calc-sci-toggle" class="calc-tool" title="Mostrar/esconder teclas científicas" aria-pressed="false">Científica</button>
+              <button id="calc-copy" class="calc-tool" title="Copiar resultado (Ctrl+C)">Copiar</button>
             </div>
-            <output id="calc-display">0</output>
+            <div class="calc-display">
+              <div id="calc-expr" class="calc-expr" aria-live="off"></div>
+              <output id="calc-display">0</output>
+            </div>
             <div class="calc-history" id="calc-history" hidden>
               <div class="calc-history-head"><span>Histórico</span><button id="calc-history-clear" title="Limpar histórico"><svg class="ic"><use href="#icon-ui-close"/></svg></button></div>
               <div class="calc-history-list" id="calc-history-list"></div>
+            </div>
+            <div class="calc-sci" id="calc-sci-keys" hidden>
+              <button data-k="√" title="Raiz quadrada">√</button>
+              <button data-k="^2" title="Elevar ao quadrado">x²</button>
+              <button data-k="^" title="Potência (x^y)">x^y</button>
+              <button data-k="π" title="Pi">π</button>
+              <button data-k="e" title="Número de Euler">e</button>
+              <button data-k="%" title="Porcentagem (x/100)">%</button>
+              <button data-k="±" title="Trocar o sinal">±</button>
+              <button data-k="1/x" title="Inverso (1/x)">1/x</button>
+              <button data-k="sin" title="Seno">sin</button>
+              <button data-k="cos" title="Cosseno">cos</button>
+              <button data-k="tan" title="Tangente">tan</button>
+              <button data-k="log" title="Logaritmo base 10">log</button>
+              <button data-k="ln" title="Logaritmo natural">ln</button>
+              <button data-k="angle" id="calc-angle" title="Alternar graus/radianos">DEG</button>
             </div>
             <div class="calc-keys">
               <button data-k="C" class="fn">C</button>
@@ -793,7 +814,7 @@
         </header>
         <div class="win-body">
           <div class="images">
-            <div class="app-toolbar">
+            <div class="app-toolbar images-toolbar">
               <button class="tbtn" id="img-open">Abrir imagem…</button>
               <button class="tbtn" id="img-prev" title="Imagem anterior (←)"><svg class="ic"><use href="#icon-ui-arrow-left"/></svg></button>
               <button class="tbtn" id="img-next" title="Próxima imagem (→)"><svg class="ic"><use href="#icon-ui-arrow-right"/></svg></button>
@@ -802,8 +823,17 @@
               <button class="tbtn" id="img-zoom-in" title="Aumentar zoom (+)">+</button>
               <button class="tbtn" id="img-rotate" title="Girar (R)"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
               <button class="tbtn" id="img-fit" title="Ajustar (0)">Ajustar</button>
+              <button class="tbtn" id="img-crop" title="Salvar a seleção como PNG" disabled>Recortar</button>
+              <button class="tbtn" id="img-crop-cancel" title="Cancelar seleção (Esc)" hidden>Cancelar</button>
+              <button class="tbtn" id="img-edit-paint" title="Abrir a imagem no Paint">Editar no Paint</button>
+              <button class="tbtn" id="img-delete" title="Mover para a Lixeira (Delete)">Excluir</button>
+              <button class="tbtn" id="img-slideshow" title="Slideshow automático (S)">Slideshow</button>
               <button class="tbtn" id="img-wallpaper" title="Usar como papel de parede">Papel de parede</button>
               <span id="img-path" class="toolbar-label dim"></span>
+            </div>
+            <div class="images-info">
+              <span id="img-info" class="toolbar-label dim">nenhuma imagem aberta</span>
+              <span id="img-status" class="images-status" role="status" aria-live="polite"></span>
             </div>
             <div class="images-stage" id="images-stage"><span class="dim">nenhuma imagem aberta</span></div>
           </div>
