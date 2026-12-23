@@ -9847,3 +9847,67 @@ body.resizing .win {
 #desktop-icons .desk-icon.hidden {
   display: none;
 }
+
+/* visual das Configurações */
+.win[data-app="settings"] .settings-body {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-panel) 92%, #000), var(--bg-panel));
+}
+
+.settings-section h4 {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.settings-nav-item {
+  border-radius: 2px;
+}
+
+.settings-nav-item.active {
+  box-shadow: inset 3px 0 0 var(--accent-fill);
+}
+
+.win[data-app="settings"] .setting {
+  padding: 9px 12px;
+  border-radius: 2px;
+  transition: background 0.1s ease;
+}
+
+.win[data-app="settings"] .setting:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.win[data-app="settings"] .setting + .setting {
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+/* checkboxes quadrados viram chaves estilo Windows 10 nas Configurações */
+.win[data-app="settings"] .setting input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 20px;
+  border-radius: 10px;
+  background: #6b6b6b;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.win[data-app="settings"] .setting input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.win[data-app="settings"] .setting input[type="checkbox"]:checked {
+  background: var(--accent-fill);
+}
+
+.win[data-app="settings"] .setting input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}

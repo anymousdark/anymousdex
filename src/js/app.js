@@ -654,6 +654,46 @@
     });
   }
 
+  const breakReminderSel = $("set-break-reminder");
+  const wellbeingStart = Date.now();
+  let breakTimer = null;
+
+  function fmtSession(ms) {
+    const minutes = Math.floor(ms / 60000);
+    const hours = Math.floor(minutes / 60);
+    return `${hours}h ${String(minutes % 60).padStart(2, "0")}min`;
+  }
+
+  function updateWellbeing() {
+    const session = $("wellbeing-session");
+    if (session) session.textContent = fmtSession(Date.now() - wellbeingStart);
+    const apps = $("wellbeing-apps");
+    if (apps) apps.textContent = String([...document.querySelectorAll(".win")].filter((w) => !w.hidden).length);
+  }
+
+  function scheduleBreakReminder() {
+    clearInterval(breakTimer);
+    breakTimer = null;
+    const minutes = Number(AdexSettings.get("breakReminderMinutes")) || 0;
+    if (!minutes) return;
+    breakTimer = setInterval(() => {
+      if (window.AdexFlyouts) {
+        window.AdexFlyouts.notify({ title: "Bem-estar", body: "Hora de uma pausa: beba água e alongue-se.", icon: "icon-bell" });
+      }
+    }, minutes * 60000);
+  }
+
+  if (breakReminderSel) {
+    breakReminderSel.value = String(AdexSettings.get("breakReminderMinutes") || 0);
+    breakReminderSel.addEventListener("change", () => {
+      AdexSettings.set("breakReminderMinutes", parseInt(breakReminderSel.value, 10) || 0);
+      scheduleBreakReminder();
+    });
+  }
+  setInterval(updateWellbeing, 30000);
+  updateWellbeing();
+  scheduleBreakReminder();
+
   $("settings-reset").addEventListener("click", () => {
     AdexSettings.reset();
     syncSettingsInputs();
@@ -663,6 +703,8 @@
     applyPerformanceMode(false);
     applyTransparency(true);
     applyUiScale(100);
+    if (breakReminderSel) breakReminderSel.value = "0";
+    scheduleBreakReminder();
     applyTileSize("medium");
     applyIconStyle(AdexSettings.get("iconStyle"));
     applyWallpaper();

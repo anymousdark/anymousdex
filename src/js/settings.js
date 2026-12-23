@@ -18,6 +18,7 @@ window.AdexSettings = (() => {
     termCopyOnSelect: false,
     lockPassword: true,
     cornerRadius: 0,
+    breakReminderMinutes: 0,
     taskbarPosition: "bottom",
     clockSeconds: false,
     clockFormat: "24h",

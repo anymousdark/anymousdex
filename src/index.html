@@ -1255,6 +1255,7 @@
           <button class="settings-nav-item" data-settings-section="hora-idioma"><svg class="ic"><use href="#icon-calendar"/></svg><span>Hora e Idioma</span></button>
           <button class="settings-nav-item" data-settings-section="jogos"><svg class="ic"><use href="#icon-mines"/></svg><span>Jogos</span></button>
           <button class="settings-nav-item" data-settings-section="acessibilidade"><svg class="ic"><use href="#icon-accessibility"/></svg><span>Acessibilidade</span></button>
+          <button class="settings-nav-item" data-settings-section="bemestar"><svg class="ic"><use href="#icon-bell"/></svg><span>Bem-estar</span></button>
           <button class="settings-nav-item" data-settings-section="privacidade"><svg class="ic"><use href="#icon-lock"/></svg><span>Privacidade</span></button>
           <button class="settings-nav-item" data-settings-section="atualizacao"><svg class="ic"><use href="#icon-shield"/></svg><span>Atualização e Segurança</span></button>
           <button class="settings-nav-item" data-settings-section="sobre"><svg class="ic"><use href="#icon-settings"/></svg><span>Sobre</span></button>
@@ -1714,6 +1715,22 @@
                 <li><span class="keys"><kbd>Esc</kbd></span><span>Fechar Configurações</span></li>
               </ul>
             </div>
+          </section>
+
+          <section class="settings-section" data-section="bemestar">
+            <h4>Bem-estar digital</h4>
+            <p class="settings-sub">Tempo de uso e pausas.</p>
+            <div class="setting"><span>Tempo desta sessão</span><span class="setting-note" id="wellbeing-session">--</span></div>
+            <div class="setting"><span>Apps abertos agora</span><span class="setting-note" id="wellbeing-apps">--</span></div>
+            <label class="setting">
+              <span>Lembrete de pausa</span>
+              <select id="set-break-reminder">
+                <option value="0">Desligado</option>
+                <option value="20">A cada 20 min</option>
+                <option value="40">A cada 40 min</option>
+                <option value="60">A cada 60 min</option>
+              </select>
+            </label>
           </section>
 
           <section class="settings-section" data-section="privacidade">
