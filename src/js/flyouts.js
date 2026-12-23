@@ -300,6 +300,15 @@
         }
       } else if (id === "plane") {
         await window.anymousdex.hardware.wifi(!next);
+        if (next) await window.anymousdex.hardware.btPower(false);
+      } else if (id === "bluetooth") {
+        const res = await window.anymousdex.hardware.btPower(quick.bluetooth);
+        if (res) {
+          quick.bluetooth = Boolean(res.enabled);
+          persistQuick();
+          applyQuickEffects();
+          renderQuickActions();
+        }
       }
     }
 

@@ -662,8 +662,27 @@
         </header>
         <div class="win-body">
           <div class="notes">
-            <textarea id="notes-area" placeholder="anotações rápidas… (salva sozinho)" spellcheck="false"></textarea>
-            <div class="notes-footer"><span id="notes-status" class="dim"></span></div>
+            <aside class="notes-sidebar">
+              <div class="notes-side-head">
+                <button class="tbtn accent notes-new" id="notes-new" title="Criar nota (Ctrl+N)">Nova nota</button>
+                <span class="notes-count dim" id="notes-count">0</span>
+              </div>
+              <input id="notes-search" class="notes-search" type="search" placeholder="Pesquisar notas…" spellcheck="false" autocomplete="off">
+              <div id="notes-list" class="notes-list" role="listbox" aria-label="Notas"></div>
+            </aside>
+            <div class="notes-main">
+              <input id="notes-title" class="notes-title" type="text" placeholder="Título da nota" maxlength="120" spellcheck="false" autocomplete="off">
+              <textarea id="notes-area" placeholder="anotações rápidas… (salva sozinho)" spellcheck="false"></textarea>
+              <div class="notes-footer" id="notes-footer">
+                <button class="tbtn notes-delete" id="notes-delete" title="Excluir nota">Excluir</button>
+                <span id="notes-status" class="dim"></span>
+              </div>
+              <div class="notes-empty" id="notes-empty" hidden>
+                <svg class="ic notes-empty-icon"><use href="#icon-notes"/></svg>
+                <p class="notes-empty-title">Nenhuma nota ainda</p>
+                <p class="dim">Clique em “Nova nota” para criar a primeira.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
