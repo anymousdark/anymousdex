@@ -1586,21 +1586,24 @@ if (!gotLock) {
     registerClipboardIpc();
     registerBrowserDownloads();
 
-    setInterval(pollLight, 1000);
-    pollLight();
-    // Telemetria pesada (processos, discos, temperatura) só roda quando a
-    // interface precisa dela: Monitor do Sistema aberto ou widgets visíveis.
+    // Telemetria só roda quando a interface precisa dela: Monitor do Sistema
+    // aberto ou widgets visíveis. Fora isso, zero polling em segundo plano.
+    let lightTimer = null;
     let heavyTimer = null;
-    function setHeavyPolling(on) {
-      if (on && !heavyTimer) {
+    function setStatsPolling(on) {
+      if (on && !lightTimer) {
+        pollLight();
+        lightTimer = setInterval(pollLight, 1000);
         pollHeavy();
         heavyTimer = setInterval(pollHeavy, 4000);
-      } else if (!on && heavyTimer) {
-        clearInterval(heavyTimer);
+      } else if (!on) {
+        if (lightTimer) clearInterval(lightTimer);
+        if (heavyTimer) clearInterval(heavyTimer);
+        lightTimer = null;
         heavyTimer = null;
       }
     }
-    ipcMain.on('stats:heavy', (event, on) => setHeavyPolling(Boolean(on)));
+    ipcMain.on('stats:heavy', (event, on) => setStatsPolling(Boolean(on)));
 
     ipcMain.handle('sys:static', () => getStaticInfo());
 
