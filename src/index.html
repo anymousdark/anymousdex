@@ -1097,13 +1097,30 @@
         </header>
         <div class="win-body">
           <div class="screenshot">
-            <div class="app-toolbar">
+            <div class="app-toolbar shot-toolbar">
               <button class="tbtn accent" id="shot-capture">Capturar agora</button>
               <button class="tbtn" id="shot-delay">Capturar em 3s</button>
-              <button class="tbtn" id="shot-save" disabled>Salvar como…</button>
               <span class="toolbar-label dim" id="shot-status">Pronto para capturar</span>
             </div>
-            <div class="shot-stage" id="shot-stage"><span class="dim">nenhuma captura ainda</span></div>
+            <div class="app-toolbar shot-toolbar shot-editbar">
+              <button class="tbtn shot-tool active" data-shot-tool="select" id="shot-tool-select" title="Selecionar região" disabled>Selecionar</button>
+              <button class="tbtn shot-tool" data-shot-tool="pen" id="shot-tool-pen" title="Caneta" disabled>Caneta</button>
+              <button class="tbtn shot-tool" data-shot-tool="rect" id="shot-tool-rect" title="Retângulo" disabled>Retângulo</button>
+              <button class="tbtn shot-tool" data-shot-tool="arrow" id="shot-tool-arrow" title="Seta" disabled>Seta</button>
+              <button class="tbtn shot-tool" data-shot-tool="text" id="shot-tool-text" title="Texto" disabled>Texto</button>
+              <input type="text" id="shot-text" class="shot-text" placeholder="Texto…" maxlength="200" title="Texto a inserir no clique do canvas" disabled>
+              <label class="shot-color" title="Cor do traço"><input type="color" id="shot-color" value="#e81123" disabled></label>
+              <label class="shot-size" title="Tamanho do traço">Traço <input type="range" id="shot-size" min="1" max="24" value="6" disabled></label>
+              <span class="shot-sep"></span>
+              <button class="tbtn" id="shot-crop" title="Recortar a seleção (Enter)" disabled>Recortar</button>
+              <button class="tbtn" id="shot-undo" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button>
+              <button class="tbtn" id="shot-restore" title="Restaurar a captura original" disabled>Restaurar original</button>
+              <button class="tbtn accent" id="shot-save" title="Salvar como… (Ctrl+S)" disabled>Salvar como…</button>
+            </div>
+            <div class="shot-stage" id="shot-stage">
+              <span class="dim" id="shot-empty">nenhuma captura ainda</span>
+              <canvas id="shot-canvas" hidden></canvas>
+            </div>
           </div>
         </div>
       </section>

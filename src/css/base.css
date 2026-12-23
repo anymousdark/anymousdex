@@ -6125,19 +6125,94 @@ body.no-transparency #task-view-overlay {
   padding: 10px;
 }
 
+.shot-toolbar {
+  flex-wrap: wrap;
+}
+
+.shot-editbar {
+  gap: 6px;
+}
+
+.shot-tool.active {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.shot-tool.active:hover:not(:disabled) {
+  background: var(--accent-fill-2);
+  border-color: var(--accent-fill-2);
+}
+
+.shot-color {
+  display: flex;
+  align-items: center;
+}
+
+.shot-color input {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+}
+
+.shot-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.shot-size input {
+  width: 80px;
+}
+
+.shot-text {
+  width: 120px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.shot-text:focus {
+  outline: 1px solid var(--accent);
+}
+
+.shot-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
 .shot-stage {
   flex: 1;
-  display: grid;
-  place-items: center;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  padding: 8px;
   background: var(--bg);
   border: 1px solid var(--border);
 }
 
-.shot-stage img {
+#shot-canvas {
+  display: block;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: crosshair;
+  touch-action: none;
 }
 
 .shot-stage .dim {
