@@ -15,6 +15,7 @@ window.AdexSettings = (() => {
     performanceMode: false,
     autoSync: true,
     autoHideTaskbar: false,
+    termCopyOnSelect: false,
     taskbarPosition: "bottom",
     clockSeconds: false,
     clockFormat: "24h",

@@ -409,6 +409,24 @@ function registerClipboardIpc() {
     return { ok: true };
   });
 
+  // Leitura/escrita direta usada pelo terminal (copiar/colar).
+  ipcMain.handle('clipboard:read-text', async () => {
+    try {
+      return (await clipboard.readText()) || '';
+    } catch (err) {
+      return '';
+    }
+  });
+
+  ipcMain.handle('clipboard:write-text', async (event, text) => {
+    try {
+      await clipboard.writeText(String(text ?? ''));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
   setInterval(pollClipboard, CLIP_POLL_MS);
   pollClipboard();
 }

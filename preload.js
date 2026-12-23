@@ -1,6 +1,6 @@
 'use strict';
 
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('anymousdex', {
   pty: {
@@ -81,8 +81,11 @@ contextBridge.exposeInMainWorld('anymousdex', {
     copy: (id) => ipcRenderer.invoke('clipboard:copy', id),
     remove: (id) => ipcRenderer.invoke('clipboard:remove', id),
     clear: () => ipcRenderer.invoke('clipboard:clear'),
+    readText: () => ipcRenderer.invoke('clipboard:read-text'),
+    writeText: (text) => ipcRenderer.invoke('clipboard:write-text', text),
     onChange: (cb) => ipcRenderer.on('clipboard:changed', () => cb()),
   },
+  getPathForFile: (file) => webUtils.getPathForFile(file),
   onOpenPath: (cb) => ipcRenderer.on('shell:open-path', (event, item) => cb(item)),
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),
