@@ -5308,6 +5308,29 @@ body.night-light #night-light-overlay {
   touch-action: none;
 }
 
+#paint-canvas[data-tool="text"] {
+  cursor: text;
+}
+
+#paint-canvas[data-tool="eyedropper"] {
+  cursor: copy;
+}
+
+.paint-text-input {
+  position: absolute;
+  z-index: 3;
+  min-width: 140px;
+  max-width: 260px;
+  padding: 2px 5px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: #111111;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #0078d4;
+  outline: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 .paint-status {
   display: flex;
   justify-content: space-between;
