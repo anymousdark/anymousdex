@@ -127,7 +127,9 @@ que funcionam de verdade.
   abrir imagem, desfazer e salvar PNG
 - **Cronômetro** com voltas, **Tarefas** (lista com filtros e salvamento automático) e
   **Captura de tela** (preview, atraso de 3s e salvar como)
-- Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−), Calendário, Notas (salvamento automático)
+- Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−),
+  **Calendário com eventos** (criar/editar/excluir/concluir, cores e integração com o flyout),
+  Notas com múltiplas notas (salvamento automático)
 - Visualizador de imagens com **zoom, rotação, ajustar, navegar pela pasta** e definir como papel de parede
 
 **Janelas**
