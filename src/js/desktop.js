@@ -1837,13 +1837,26 @@
     showOsd.timer = setTimeout(() => osd.classList.remove("show"), 1500);
   }
 
-  async function handleMediaKey(key) {
+  const MEDIA_KEYS = {
+    F6: "vol-down",
+    F7: "vol-up",
+    F8: "mute",
+    F9: "bright-down",
+    F10: "bright-up",
+    XF86AudioLowerVolume: "vol-down",
+    XF86AudioRaiseVolume: "vol-up",
+    XF86AudioMute: "mute",
+    XF86MonBrightnessDown: "bright-down",
+    XF86MonBrightnessUp: "bright-up",
+  };
+
+  async function handleMediaKey(action) {
     if (!window.anymousdex.hardware) return;
-    if (key === "F6" || key === "F7") {
-      const res = await window.anymousdex.hardware.volume({ action: key === "F7" ? "up" : "down" });
+    if (action === "vol-down" || action === "vol-up" || action === "mute") {
+      const res = await window.anymousdex.hardware.volume({ action: action === "mute" ? "mute" : action === "vol-up" ? "up" : "down" });
       if (res) showOsd("Volume", res.percent != null ? res.percent : 0, res.muted ? "icon-volume-mute" : "icon-volume");
-    } else if (key === "F9" || key === "F10") {
-      const res = await window.anymousdex.hardware.brightness(key === "F10" ? "up" : "down");
+    } else if (action === "bright-down" || action === "bright-up") {
+      const res = await window.anymousdex.hardware.brightness(action === "bright-up" ? "up" : "down");
       if (res && !res.error) showOsd("Brilho", res.percent != null ? res.percent : 0, "icon-monitor");
       else if (res && res.error && window.AdexFlyouts) {
         window.AdexFlyouts.notify({ title: "Brilho", body: res.error, icon: "icon-monitor" });
@@ -2087,10 +2100,10 @@
       } else if (ev.key === "PrintScreen") {
         ev.preventDefault();
         takeScreenshot();
-      } else if (["F6", "F7", "F9", "F10"].includes(ev.key) && !ev.ctrlKey && !ev.altKey && !ev.shiftKey && !ev.metaKey) {
+      } else if (MEDIA_KEYS[ev.key] && !ev.ctrlKey && !ev.altKey && !ev.shiftKey && !ev.metaKey) {
         ev.preventDefault();
         ev.stopPropagation();
-        handleMediaKey(ev.key);
+        handleMediaKey(MEDIA_KEYS[ev.key]);
       } else if (ev.key === "F1") {
         ev.preventDefault();
         openApp("settings");
@@ -2382,6 +2395,13 @@
     } catch (err) {
       /* ignora */
     }
+  }
+
+  // Teclas de volume/brilho vindas da webview (quando o navegador está focado).
+  if (window.anymousdex.onMediaKey) {
+    window.anymousdex.onMediaKey((key) => {
+      if (MEDIA_KEYS[key]) handleMediaKey(MEDIA_KEYS[key]);
+    });
   }
 
   // Super pressionado com foco na webview do navegador: abre/fecha o menu iniciar.

@@ -7,6 +7,7 @@
   const cpuPct = $("cpu-pct");
   const cpuTemp = $("cpu-temp");
   const cpuBrand = $("cpu-brand");
+  const cpuCores = $("cpu-cores");
   const coresBox = $("cores");
   const ramFill = $("ram-fill");
   const ramText = $("ram-text");
@@ -31,7 +32,31 @@
   const detailsClose = $("proc-details-close");
   const detailsCloseBtn = $("proc-details-close-btn");
 
+  // Abas do Monitor
+  const monTabList = $("mon-tabs");
+  const monTabs = Array.from(document.querySelectorAll("#mon-tabs [role='tab']"));
+  const monPanels = new Map(monTabs.map((t) => [t.dataset.panel, $(t.getAttribute("aria-controls"))]));
+  const monTempNote = $("mon-temp-note");
+  const monTempFill = $("mon-temp-fill");
+  const diskBox = $("mon-disks");
+  const diskCount = $("mon-disk-count");
+  const ownBody = $("mon-own-body");
+  const ownSummary = $("mon-own-summary");
+  const sysField = {
+    hostname: $("mon-sys-hostname"),
+    os: $("mon-sys-os"),
+    kernel: $("mon-sys-kernel"),
+    arch: $("mon-sys-arch"),
+    uptime: $("mon-sys-uptime"),
+    procs: $("mon-sys-procs"),
+    mem: $("mon-sys-mem"),
+    cpu: $("mon-sys-cpu"),
+    user: $("mon-sys-user"),
+    version: $("mon-sys-version"),
+  };
+
   const cpuHistory = [];
+  const ramHistory = [];
   const netHistory = [];
   const HISTORY = 60;
 
@@ -60,6 +85,18 @@
     return `ligado há ${m}m`;
   }
 
+  function fmtUptimeFull(sec) {
+    if (!Number.isFinite(sec)) return "--";
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const parts = [];
+    if (d) parts.push(`${d} d`);
+    if (d || h) parts.push(`${h} h`);
+    parts.push(`${m} min`);
+    return parts.join(" ");
+  }
+
   function fmtCpuTime(sec) {
     if (!Number.isFinite(sec)) return "--";
     const total = Math.max(0, sec);
@@ -71,46 +108,204 @@
     return `${s.toFixed(2)}s`;
   }
 
-  function drawSpark(canvas, data, color) {
-    if (!canvas) return;
+  // ------------------------------------------------------------------ //
+  // Gráficos (canvas nítido em devicePixelRatio, linha suave e gradiente)
+  // ------------------------------------------------------------------ //
+
+  function themeColor(name, fallback) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name);
+    return (value || "").trim() || fallback;
+  }
+
+  function withAlpha(color, alpha) {
+    const c = String(color || "").trim();
+    const hex = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (hex) {
+      let h = hex[1];
+      if (h.length === 3) h = h.split("").map((ch) => ch + ch).join("");
+      const n = parseInt(h, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+    const nums = c.match(/[\d.]+/g);
+    if (nums && nums.length >= 3 && /^rgba?\(/i.test(c)) {
+      return `rgba(${nums[0]}, ${nums[1]}, ${nums[2]}, ${alpha})`;
+    }
+    return c || `rgba(76, 194, 255, ${alpha})`;
+  }
+
+  function niceMax(value) {
+    if (!(value > 0)) return 1;
+    const exp = Math.pow(10, Math.floor(Math.log10(value)));
+    const f = value / exp;
+    const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+    return nf * exp;
+  }
+
+  // Redimensiona o bitmap para o tamanho CSS × dpr e limpa o quadro.
+  function prepareCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null; // aba oculta: mantém o último desenho
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const bw = Math.round(rect.width * dpr);
+    const bh = Math.round(rect.height * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
     const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    if (data.length < 2) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    return { ctx, w: rect.width, h: rect.height };
+  }
 
-    const max = Math.max(1, ...data);
-    const step = w / (HISTORY - 1);
-
+  // Curva suave entre os pontos (bezier com controles no meio horizontal).
+  function traceSmooth(ctx, pts) {
     ctx.beginPath();
-    data.forEach((v, i) => {
-      const x = i * step;
-      const y = h - (v / max) * (h - 4) - 2;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1];
+      const cur = pts[i];
+      const mx = (prev.x + cur.x) / 2;
+      ctx.bezierCurveTo(mx, prev.y, mx, cur.y, cur.x, cur.y);
+    }
+  }
 
-    const style = getComputedStyle(document.documentElement);
-    const accent = color || style.getPropertyValue("--accent").trim() || "#0078d4";
+  function drawChart(canvas, data, opts = {}) {
+    if (!canvas || !Array.isArray(data) || data.length < 2) return;
+    const view = prepareCanvas(canvas);
+    if (!view) return;
+    const { ctx, w, h } = view;
 
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.5;
+    const padL = 8;
+    const padR = 8;
+    const padT = 14;
+    const padB = 12;
+    const cw = Math.max(1, w - padL - padR);
+    const ch = Math.max(1, h - padT - padB);
+
+    const peak = Math.max(...data);
+    const max = opts.max != null ? opts.max : Math.max(opts.minMax || 1, niceMax(peak * 1.1));
+    const fmt = opts.format || ((v) => String(Math.round(v)));
+
+    // Grade discreta
+    const border = themeColor("--border", "#3f3f3f");
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = withAlpha(border, 0.5);
+    for (let i = 1; i <= 3; i++) {
+      const y = Math.round(padT + ch - (ch * i) / 4) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + cw, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = withAlpha(border, 0.9);
+    const base = Math.round(padT + ch) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, base);
+    ctx.lineTo(padL + cw, base);
+    ctx.stroke();
+    ctx.restore();
+
+    // Janela fixa de HISTORY amostras, alinhada à direita.
+    const step = cw / Math.max(1, HISTORY - 1);
+    const x0 = padL + cw - (data.length - 1) * step;
+    const pts = data.map((v, i) => ({
+      x: x0 + i * step,
+      y: padT + ch - Math.min(1, Math.max(0, v / max)) * ch,
+    }));
+
+    const c1 = opts.color || themeColor("--accent", "#4cc2ff");
+    const c2 = opts.color2 || c1;
+
+    // Área preenchida com gradiente
+    traceSmooth(ctx, pts);
+    const first = pts[0];
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, padT + ch);
+    ctx.lineTo(first.x, padT + ch);
+    ctx.closePath();
+    const fill = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    fill.addColorStop(0, withAlpha(c2, 0.36));
+    fill.addColorStop(1, withAlpha(c2, 0.02));
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    // Linha suave com gradiente horizontal
+    traceSmooth(ctx, pts);
+    const stroke = ctx.createLinearGradient(padL, 0, padL + cw, 0);
+    stroke.addColorStop(0, c1);
+    stroke.addColorStop(1, c2);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.stroke();
 
-    ctx.lineTo((data.length - 1) * step, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.globalAlpha = 0.14;
-    ctx.fillStyle = accent;
+    // Ponto da amostra atual
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = c2;
     ctx.fill();
-    ctx.globalAlpha = 1;
+
+    // Rótulos legíveis
+    ctx.save();
+    ctx.textBaseline = "top";
+    ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = c2;
+    ctx.textAlign = "left";
+    ctx.fillText(fmt(data[data.length - 1]), padL, 1);
+    ctx.font = '9px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = withAlpha(themeColor("--dim", "#c5c5c5"), 0.8);
+    ctx.textAlign = "right";
+    ctx.fillText(fmt(max), padL + cw, 1);
+    ctx.textBaseline = "bottom";
+    ctx.fillText(opts.windowLabel || "60 s", padL + cw, h - 0.5);
+    ctx.restore();
   }
+
+  function drawCpuChart() {
+    drawChart($("cpu-spark"), cpuHistory, {
+      max: 100,
+      color: themeColor("--accent", "#4cc2ff"),
+      color2: themeColor("--accent-2", "#0091f8"),
+      format: (v) => `${v.toFixed(0)}%`,
+    });
+  }
+
+  function drawRamChart() {
+    const green = themeColor("--ok", "#6ccb5f");
+    drawChart($("ram-spark"), ramHistory, {
+      max: 100,
+      color: green,
+      format: (v) => `${v.toFixed(0)}%`,
+    });
+  }
+
+  function drawNetChart() {
+    drawChart($("net-spark"), netHistory, {
+      minMax: 1024,
+      color: "#38bdf8",
+      color2: "#a78bfa",
+      format: fmtRate,
+    });
+  }
+
+  function redrawCharts() {
+    drawCpuChart();
+    drawRamChart();
+    drawNetChart();
+  }
+
+  // ------------------------------------------------------------------ //
+  // Núcleos da CPU como mini-gráficos
+  // ------------------------------------------------------------------ //
 
   let coresInit = false;
 
   function renderCores(perCore) {
-    if (!coresBox) return;
-    if (!coresInit) {
+    if (!coresBox || !Array.isArray(perCore)) return;
+    if (!coresInit || coresBox.children.length !== perCore.length) {
       coresBox.innerHTML = "";
       perCore.forEach((_, i) => {
         const div = document.createElement("div");
@@ -121,8 +316,14 @@
       coresInit = true;
     }
     perCore.forEach((load, i) => {
-      const fill = coresBox.children[i]?.querySelector("i");
-      if (fill) fill.style.width = `${Math.min(100, load)}%`;
+      const core = coresBox.children[i];
+      const fill = core && core.querySelector("i");
+      if (!fill) return;
+      const value = Math.min(100, Math.max(0, load || 0));
+      fill.style.height = `${value}%`;
+      fill.classList.toggle("warn", value >= 70 && value < 90);
+      fill.classList.toggle("crit", value >= 90);
+      core.title = `cpu${i} · ${value.toFixed(0)}%`;
     });
   }
 
@@ -140,6 +341,44 @@
     if (window.AdexFlyouts) {
       window.AdexFlyouts.notify({ title: "Monitor do Sistema", body, icon: "icon-monitor" });
     }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Abas (Processos / Desempenho / Sistema)
+  // ------------------------------------------------------------------ //
+
+  let activeMonTab = "processes";
+
+  function selectMonTab(name, focus = false) {
+    const tab = monTabs.find((t) => t.dataset.panel === name);
+    if (!tab) return;
+    activeMonTab = name;
+    for (const t of monTabs) {
+      const active = t === tab;
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
+      t.classList.toggle("active", active);
+      const panel = monPanels.get(t.dataset.panel);
+      if (panel) panel.hidden = !active;
+    }
+    if (focus) tab.focus();
+    if (name === "performance") redrawCharts();
+    else if (name === "system") refreshSystemExtras();
+  }
+
+  if (monTabList) {
+    monTabList.addEventListener("keydown", (ev) => {
+      const idx = monTabs.findIndex((t) => t.dataset.panel === activeMonTab);
+      let next = null;
+      if (ev.key === "ArrowRight") next = (idx + 1) % monTabs.length;
+      else if (ev.key === "ArrowLeft") next = (idx - 1 + monTabs.length) % monTabs.length;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = monTabs.length - 1;
+      else return;
+      ev.preventDefault();
+      selectMonTab(monTabs[next].dataset.panel, true);
+    });
+    monTabs.forEach((t) => t.addEventListener("click", () => selectMonTab(t.dataset.panel)));
   }
 
   // ------------------------------------------------------------------ //
@@ -443,6 +682,91 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Aba Sistema: processos do AnymousDEX e complementos
+  // ------------------------------------------------------------------ //
+
+  let ownMetrics = null;
+
+  function renderOwnProcesses() {
+    if (!ownBody) return;
+    if (!lastProcList.length) {
+      ownBody.innerHTML = '<tr class="proc-ended"><td colspan="4">Aguardando dados…</td></tr>';
+      return;
+    }
+    const own = lastProcList
+      .filter((p) => p.own)
+      .sort((a, b) => Number(b.cpu || 0) - Number(a.cpu || 0) || a.pid - b.pid);
+    ownBody.innerHTML = own.length
+      ? own
+          .map(
+            (p) => `<tr class="own" data-pid="${p.pid}">
+              <td>${p.pid}</td>
+              <td><span class="proc-name">${escapeHtml(p.name)}</span> <span class="proc-tag own">AnymousDEX</span></td>
+              <td class="num">${Number(p.cpu || 0).toFixed(1)}</td>
+              <td class="num">${Number(p.mem || 0).toFixed(1)}</td>
+            </tr>`
+          )
+          .join("")
+      : '<tr class="proc-ended"><td colspan="4">Nenhum processo do AnymousDEX visível.</td></tr>';
+    if (ownSummary) {
+      const memTxt = ownMetrics && ownMetrics.memoryKB ? ` · ${fmtBytes(ownMetrics.memoryKB * 1024)}` : "";
+      ownSummary.textContent = `${own.length} processo${own.length === 1 ? "" : "s"}${memTxt}`;
+    }
+  }
+
+  async function refreshSystemExtras() {
+    if (!window.anymousdex.system || !window.anymousdex.system.metrics) return;
+    try {
+      const m = await window.anymousdex.system.metrics();
+      if (m && !m.error) {
+        ownMetrics = m;
+        renderOwnProcesses();
+      }
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  // ------------------------------------------------------------------ //
+  // Discos
+  // ------------------------------------------------------------------ //
+
+  let diskSignature = "";
+
+  function renderDisks(disks) {
+    if (!diskBox) return;
+    const list = (Array.isArray(disks) ? disks : []).filter((d) => d && d.mount);
+    const signature = list.map((d) => d.mount).join("|");
+    if (signature !== diskSignature) {
+      diskSignature = signature;
+      diskBox.innerHTML = list.length
+        ? list
+            .map(
+              (d) => `<div class="mon-disk" data-mount="${escapeHtml(d.mount)}">
+                <div class="mon-disk-head"><span class="mon-disk-mount">${escapeHtml(d.mount)}</span><span class="mon-disk-usage dim">--</span></div>
+                <div class="meter thin"><div class="meter-fill alt"></div></div>
+              </div>`
+            )
+            .join("")
+        : '<div class="dim">Nenhum disco detectado.</div>';
+    }
+    if (diskCount) diskCount.textContent = list.length ? `${list.length} volume${list.length === 1 ? "" : "s"}` : "";
+    list.forEach((d, i) => {
+      const row = diskBox.children[i];
+      if (!row || !row.querySelector) return;
+      const pct = d.size ? Math.max(0, Math.min(100, (d.used / d.size) * 100)) : 0;
+      const usage = row.querySelector(".mon-disk-usage");
+      if (usage) usage.textContent = `${fmtBytes(d.used)} de ${fmtBytes(d.size)} · ${pct.toFixed(0)}% usado`;
+      const fill = row.querySelector(".meter-fill");
+      if (fill) {
+        fill.style.width = `${pct}%`;
+        fill.classList.toggle("warn", pct >= 80 && pct < 92);
+        fill.classList.toggle("crit", pct >= 92);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------ //
   // Estatísticas
   // ------------------------------------------------------------------ //
 
@@ -455,11 +779,19 @@
       if (cpuPct) cpuPct.textContent = `${load.toFixed(0)}%`;
       cpuHistory.push(load);
       if (cpuHistory.length > HISTORY) cpuHistory.shift();
-      drawSpark($("cpu-spark"), cpuHistory);
+      drawCpuChart();
       if (Array.isArray(s.cpu.perCore)) renderCores(s.cpu.perCore);
     }
 
-    if (s.temp != null && cpuTemp) cpuTemp.textContent = `${Math.round(s.temp)}°C`;
+    if (cpuTemp) cpuTemp.textContent = s.temp != null ? `${Math.round(s.temp)}°C` : "--°C";
+    if (monTempNote) monTempNote.textContent = s.temp != null ? "Leitura do sensor da CPU" : "Sensor não disponível";
+    if (monTempFill) {
+      const t = Number(s.temp) || 0;
+      const pct = s.temp != null ? Math.max(0, Math.min(100, ((t - 25) / 75) * 100)) : 0;
+      monTempFill.style.width = `${pct}%`;
+      monTempFill.classList.toggle("warn", t >= 70 && t < 85);
+      monTempFill.classList.toggle("crit", t >= 85);
+    }
 
     if (s.mem) {
       const total = Number(s.mem.total) || 0;
@@ -474,6 +806,10 @@
       if (ramText) ramText.textContent = `${fmtBytes(used)} usados de ${fmtBytes(total)}`;
       if (ramPct) ramPct.textContent = `${pct.toFixed(0)}%`;
       if (ramDetail) ramDetail.textContent = `Total instalado: ${fmtBytes(total)} · Disponível: ${fmtBytes(available)}`;
+      if (sysField.mem) sysField.mem.textContent = `${fmtBytes(total)} no total · ${fmtBytes(available)} disponíveis`;
+      ramHistory.push(pct);
+      if (ramHistory.length > HISTORY) ramHistory.shift();
+      drawRamChart();
       if (s.mem.swapTotal && swapFill && swapText) {
         const sp = (s.mem.swapUsed / s.mem.swapTotal) * 100;
         swapFill.style.width = `${sp}%`;
@@ -490,15 +826,13 @@
       if (netTx) netTx.textContent = fmtRate(s.net.tx);
       netHistory.push(s.net.rx + s.net.tx);
       if (netHistory.length > HISTORY) netHistory.shift();
-      drawSpark(
-        $("net-spark"),
-        netHistory,
-        getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || undefined
-      );
+      drawNetChart();
     } else {
       if (netRx) netRx.textContent = "--";
       if (netTx) netTx.textContent = "--";
     }
+
+    if (Array.isArray(s.disks)) renderDisks(s.disks);
 
     if (s.processes && procTableBody && procCount) {
       lastProcList = s.processes.list || [];
@@ -506,11 +840,16 @@
       lastProcAll = s.processes.all || 0;
       noteEndedProcesses();
       renderProcesses();
+      renderOwnProcesses();
+      if (sysField.procs) sysField.procs.textContent = `${lastProcRunning} em execução · ${lastProcAll} no total`;
     }
 
-    if (s.uptime != null && statusDot) {
-      statusDot.title = `Sistema online · ${fmtUptime(s.uptime)}`;
-      statusDot.classList.remove("busy");
+    if (s.uptime != null) {
+      if (sysField.uptime) sysField.uptime.textContent = fmtUptimeFull(s.uptime);
+      if (statusDot) {
+        statusDot.title = `Sistema online · ${fmtUptime(s.uptime)}`;
+        statusDot.classList.remove("busy");
+      }
     }
   }
 
@@ -555,7 +894,12 @@
     if (procCtx && !procCtx.contains(ev.target)) closeProcCtx();
   });
   document.addEventListener("scroll", closeProcCtx, true);
-  window.addEventListener("resize", closeProcCtx);
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    closeProcCtx();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawCharts, 80);
+  });
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
     if (procCtx) closeProcCtx();
@@ -608,9 +952,35 @@
   window.anymousdex.stats.staticInfo().then((info) => {
     if (!info) return;
     if (info.cpuBrand && cpuBrand) cpuBrand.textContent = info.cpuBrand;
+    if (cpuCores) cpuCores.textContent = info.cores ? `${info.cores} núcleos` : "-- núcleos";
+    if (sysField.hostname) sysField.hostname.textContent = info.hostname || "--";
+    if (sysField.os) sysField.os.textContent = info.distro || "--";
+    if (sysField.arch) sysField.arch.textContent = info.arch || "--";
+    if (sysField.cpu) {
+      sysField.cpu.textContent = [info.cpuBrand, info.cores ? `${info.cores} núcleos` : ""].filter(Boolean).join(" · ") || "--";
+    }
+    if (sysField.user) sysField.user.textContent = [info.username, info.home].filter(Boolean).join(" · ") || "--";
     if (statusDot) statusDot.title = `${info.hostname || ""} · ${info.distro || ""}`.trim();
     document.title = `AnymousDEX — ${info.hostname || ""}`;
   });
+
+  // Kernel e versão do app não vêm da telemetria: /proc e a API do sistema.
+  if (window.anymousdex.files) {
+    window.anymousdex.files
+      .read("/proc/sys/kernel/osrelease")
+      .then((k) => {
+        if (k && k.content && sysField.kernel) sysField.kernel.textContent = k.content.trim();
+      })
+      .catch(() => {});
+  }
+  if (window.anymousdex.system && window.anymousdex.system.version) {
+    window.anymousdex.system
+      .version()
+      .then((v) => {
+        if (v && sysField.version) sysField.version.textContent = v;
+      })
+      .catch(() => {});
+  }
 
   window.AnymousDEXTelemetry = { fmtBytes };
 })();

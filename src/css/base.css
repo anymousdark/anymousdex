@@ -1588,14 +1588,80 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
 /* Monitor do sistema                                                  */
 /* ------------------------------------------------------------------ */
 
-#sidebar {
+/* Abas do Monitor (estilo Gerenciador de Tarefas do Windows 10) */
+.mon-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mon-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mon-tab {
+  position: relative;
+  padding: 8px 20px 7px;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.mon-tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.mon-tab[aria-selected="true"] {
+  color: var(--text);
+  background: var(--bg-panel);
+  border-bottom-color: var(--accent);
+}
+
+.mon-tab:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.mon-panels {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mon-panel {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   padding: 8px;
   overflow-y: auto;
   background: var(--bg);
-  height: 100%;
+  scrollbar-width: thin;
+}
+
+.mon-panel[hidden] {
+  display: none;
+}
+
+.mon-panel:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.mon-panel-processes {
+  overflow: hidden;
 }
 
 .panel {
@@ -1637,6 +1703,7 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
 .meter {
   height: 10px;
   border: 1px solid var(--border);
+  border-radius: 2px;
   background: var(--bg);
   overflow: hidden;
 }
@@ -1649,12 +1716,21 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
 .meter-fill {
   height: 100%;
   width: 0%;
-  background: var(--accent);
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--accent-fill), var(--accent));
   transition: width 0.4s ease;
 }
 
+.meter-fill.mem {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 55%, #000), var(--ok));
+}
+
+.meter-fill.temp {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 55%, #000), var(--ok));
+}
+
 .meter-fill.alt {
-  background: var(--accent-2);
+  background: linear-gradient(90deg, var(--accent-fill-2), var(--accent-2));
 }
 
 .meter-value {
@@ -1672,13 +1748,19 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
   color: var(--dim);
 }
 
-#sidebar canvas {
+.mon-panel canvas {
   display: block;
   width: 100%;
-  height: auto;
+  height: 56px;
   margin-top: 8px;
   border: 1px solid var(--border);
+  border-radius: 2px;
   background: var(--bg);
+}
+
+#net-spark,
+#ram-spark {
+  height: 44px;
 }
 
 .cores {
@@ -1692,25 +1774,43 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .core-bar {
-  height: 4px;
-  background: var(--bg);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 26px;
+  border: 1px solid var(--border);
+  background:
+    repeating-linear-gradient(to top, transparent 0 6px, color-mix(in srgb, var(--border) 45%, transparent) 6px 7px),
+    var(--bg);
   overflow: hidden;
 }
 
 .core-bar i {
   display: block;
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  transition: width 0.4s ease;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(to top, var(--accent-fill), var(--accent));
+  transition: height 0.35s ease;
+}
+
+.core-bar i.warn {
+  background: linear-gradient(to top, #b06f00, #e0a33c);
+}
+
+.core-bar i.crit {
+  background: linear-gradient(to top, #b02a2a, #ff6b6b);
 }
 
 .core span {
   font-size: 9px;
   color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .net-row {
@@ -1869,8 +1969,163 @@ body.taskbar-autohide.taskbar-reveal #taskbar {
   to { opacity: 0.8; }
 }
 
-.meter-fill.warn { background: #e0a33c; }
-.meter-fill.crit { background: #ff6b6b; }
+.meter-fill.warn {
+  background: linear-gradient(90deg, #b06f00, #e0a33c);
+}
+
+.meter-fill.crit {
+  background: linear-gradient(90deg, #b02a2a, #ff6b6b);
+}
+
+/* --- Monitor: grade de desempenho, temperatura, discos e sistema --- */
+.mon-perf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.mon-perf-wide {
+  grid-column: 1 / -1;
+}
+
+.mon-temp {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mon-temp-value {
+  font-family: var(--font-ui);
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+}
+
+.mon-temp-note {
+  font-size: 10.5px;
+}
+
+.mon-disks {
+  display: grid;
+  gap: 8px;
+}
+
+.mon-disk {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mon-disk-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.mon-disk-mount {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mon-disk .meter {
+  margin-top: 0;
+}
+
+.mon-sys-list {
+  margin: 0;
+  display: grid;
+}
+
+.mon-sys-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+  font-size: 11.5px;
+}
+
+.mon-sys-row:last-child {
+  border-bottom: 0;
+}
+
+.mon-sys-row dt {
+  color: var(--dim);
+}
+
+.mon-sys-row dd {
+  margin: 0;
+  color: var(--text);
+  word-break: break-word;
+  user-select: text;
+}
+
+.mon-own-wrap {
+  min-height: 0;
+  max-height: 260px;
+}
+
+.mon-own-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  table-layout: fixed;
+}
+
+.mon-own-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  color: var(--dim);
+  font-weight: 400;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: 10px;
+}
+
+.mon-own-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mon-own-table th:first-child,
+.mon-own-table td:first-child {
+  width: 52px;
+  color: var(--dim);
+}
+
+.mon-own-table th.num,
+.mon-own-table td.num {
+  text-align: right;
+  width: 46px;
+}
+
+.mon-own-table tbody tr:hover {
+  background: var(--bg-elev);
+}
+
+.mon-own-table tbody tr.own {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill,
+  .core-bar i {
+    transition: none;
+  }
+}
 
 .proc-ctx {
   min-width: 230px;
@@ -9278,4 +9533,38 @@ body.resizing .win {
 
 #taskbar {
   border-radius: var(--ui-radius, 0px) var(--ui-radius, 0px) 0 0;
+}
+
+/* flyout de volume */
+#volume-flyout {
+  right: calc(96px + var(--right-inset, 0px));
+  bottom: calc(46px + var(--bottom-inset, 0px));
+  width: 280px;
+  padding: 12px 14px;
+}
+
+.vol-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.vol-head span { flex: 1; }
+.vol-head .ic { width: 16px; height: 16px; }
+
+#vol-slider {
+  width: 100%;
+  accent-color: var(--accent-fill);
+}
+
+.vol-value {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
 }

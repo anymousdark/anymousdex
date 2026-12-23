@@ -520,57 +520,163 @@
           </div>
         </header>
         <div class="win-body">
-          <aside id="sidebar">
-            <section class="panel" id="panel-cpu">
-              <h2>CPU <span class="badge" id="cpu-temp">--°C</span></h2>
-              <div class="meter"><div class="meter-fill" id="cpu-fill"></div></div>
-              <div class="meter-value"><span id="cpu-pct">0%</span><span id="cpu-brand" class="dim"></span></div>
-              <canvas id="cpu-spark" width="280" height="46"></canvas>
-              <div id="cores" class="cores"></div>
+          <div class="mon-tabs" id="mon-tabs" role="tablist" aria-label="Seções do Monitor do Sistema">
+            <button type="button" class="mon-tab" id="mon-tab-processes" role="tab" aria-selected="true" aria-controls="mon-panel-processes" data-panel="processes" tabindex="0">Processos</button>
+            <button type="button" class="mon-tab" id="mon-tab-performance" role="tab" aria-selected="false" aria-controls="mon-panel-performance" data-panel="performance" tabindex="-1">Desempenho</button>
+            <button type="button" class="mon-tab" id="mon-tab-details" role="tab" aria-selected="false" aria-controls="mon-panel-details" data-panel="details" tabindex="-1">Detalhes</button>
+            <button type="button" class="mon-tab" id="mon-tab-system" role="tab" aria-selected="false" aria-controls="mon-panel-system" data-panel="system" tabindex="-1">Sistema</button>
+          </div>
+
+          <div class="mon-panels">
+            <!-- ABA PROCESSOS -->
+            <section class="mon-panel mon-panel-processes" id="mon-panel-processes" role="tabpanel" aria-labelledby="mon-tab-processes" tabindex="0">
+              <section class="panel grow">
+                <h2>PROCESSOS
+                  <span class="proc-head-right">
+                    <span class="dim" id="proc-count"></span>
+                    <select id="proc-interval" title="Intervalo de atualização da telemetria">
+                      <option value="1000">1 s</option>
+                      <option value="2000" selected>2 s</option>
+                      <option value="5000">5 s</option>
+                    </select>
+                  </span>
+                </h2>
+                <div class="proc-tools">
+                  <input id="proc-search" type="search" placeholder="Filtrar por nome ou PID" />
+                  <input id="proc-kill-pid" type="text" inputmode="numeric" placeholder="PID" />
+                  <button class="tbtn" id="proc-kill" title="Finalizar processo pelo PID (com confirmação)">Finalizar</button>
+                </div>
+                <div class="proc-table-wrap">
+                  <table id="proc-table">
+                    <thead>
+                      <tr>
+                        <th data-sort="name" title="Ordenar por nome">NOME</th>
+                        <th data-sort="pid" title="Ordenar por PID">PID</th>
+                        <th>STATUS</th>
+                        <th class="num" data-sort="cpu" title="Ordenar por CPU">CPU</th>
+                        <th class="num" data-sort="mem" title="Ordenar por memória">MEMÓRIA</th>
+                        <th class="num" title="Uso de disco por processo (indisponível)">DISCO</th>
+                        <th class="num" title="Uso de rede por processo (indisponível)">REDE</th>
+                        <th class="proc-heat-col" title="Destaque proporcional ao uso">USO</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </section>
             </section>
 
-            <section class="panel">
-              <h2>MEMÓRIA <span class="dim" id="ram-pct">--%</span></h2>
-              <div class="meter"><div class="meter-fill" id="ram-fill"></div></div>
-              <div class="meter-value"><span id="ram-text">--</span></div>
-              <div class="meter-value small"><span id="ram-detail">Total instalado: --</span></div>
-              <div class="meter thin"><div class="meter-fill alt" id="swap-fill"></div></div>
-              <div class="meter-value small"><span id="swap-text">swap --</span></div>
-            </section>
+            <!-- ABA DESEMPENHO -->
+            <section class="mon-panel mon-panel-perf" id="mon-panel-performance" role="tabpanel" aria-labelledby="mon-tab-performance" tabindex="0" hidden>
+              <div class="mon-perf">
+                <div class="mon-cats" id="mon-cats" role="tablist" aria-label="Categorias de desempenho" aria-orientation="vertical">
+                  <button type="button" class="mon-cat" id="mon-cat-tab-cpu" role="tab" data-cat="cpu" aria-selected="true" aria-controls="mon-cat-main" tabindex="0">
+                    <canvas class="mon-cat-spark" id="cpu-mini" width="64" height="30"></canvas>
+                    <span class="mon-cat-meta"><span class="mon-cat-name">CPU</span><span class="mon-cat-pct" id="mon-cat-cpu-pct">--%</span></span>
+                  </button>
+                  <button type="button" class="mon-cat" id="mon-cat-tab-mem" role="tab" data-cat="mem" aria-selected="false" aria-controls="mon-cat-main" tabindex="-1">
+                    <canvas class="mon-cat-spark" id="ram-mini" width="64" height="30"></canvas>
+                    <span class="mon-cat-meta"><span class="mon-cat-name">Memória</span><span class="mon-cat-pct" id="mon-cat-mem-pct">--%</span></span>
+                  </button>
+                  <button type="button" class="mon-cat" id="mon-cat-tab-disk" role="tab" data-cat="disk" aria-selected="false" aria-controls="mon-cat-main" tabindex="-1">
+                    <canvas class="mon-cat-spark" id="disk-mini" width="64" height="30"></canvas>
+                    <span class="mon-cat-meta"><span class="mon-cat-name">Disco</span><span class="mon-cat-pct" id="mon-cat-disk-pct">--%</span></span>
+                  </button>
+                  <button type="button" class="mon-cat" id="mon-cat-tab-net" role="tab" data-cat="net" aria-selected="false" aria-controls="mon-cat-main" tabindex="-1">
+                    <canvas class="mon-cat-spark" id="net-mini" width="64" height="30"></canvas>
+                    <span class="mon-cat-meta"><span class="mon-cat-name">Rede</span><span class="mon-cat-pct" id="mon-cat-net-pct">--</span></span>
+                  </button>
+                </div>
 
-            <section class="panel">
-              <h2>REDE <span class="dim" id="net-iface"></span></h2>
-              <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-down"/></svg>RX</span><span id="net-rx">--</span></div>
-              <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg>TX</span><span id="net-tx">--</span></div>
-              <canvas id="net-spark" width="280" height="38"></canvas>
-            </section>
+                <div class="mon-cat-main" id="mon-cat-main" role="tabpanel" aria-labelledby="mon-cat-tab-cpu">
+                  <div class="mon-cat-head">
+                    <span class="mon-cat-title" id="mon-cat-title">CPU</span>
+                    <span class="mon-cat-big" id="mon-cat-big">--%</span>
+                  </div>
+                  <canvas id="mon-big-spark" width="560" height="170"></canvas>
 
-            <section class="panel grow">
-              <h2>PROCESSOS
-                <span class="proc-head-right">
-                  <span class="dim" id="proc-count"></span>
-                  <select id="proc-interval" title="Intervalo de atualização da telemetria">
-                    <option value="1000">1 s</option>
-                    <option value="2000" selected>2 s</option>
-                    <option value="5000">5 s</option>
-                  </select>
-                </span>
-              </h2>
-              <div class="proc-tools">
-                <input id="proc-search" type="search" placeholder="Filtrar por nome ou PID" />
-                <input id="proc-kill-pid" type="text" inputmode="numeric" placeholder="PID" />
-                <button class="tbtn" id="proc-kill" title="Finalizar processo pelo PID">Finalizar</button>
+                  <section class="mon-cat-block" id="mon-cat-block-cpu">
+                    <div class="meter"><div class="meter-fill" id="cpu-fill"></div></div>
+                    <div class="meter-value"><span id="cpu-pct">0%</span><span id="cpu-brand" class="dim"></span></div>
+                    <div class="mon-cat-sub"><span id="cpu-cores" class="dim">-- núcleos</span><span class="mon-temp-value" id="cpu-temp">--°C</span></div>
+                    <div id="cores" class="cores"></div>
+                  </section>
+
+                  <section class="mon-cat-block" id="mon-cat-block-mem" hidden>
+                    <div class="meter"><div class="meter-fill mem" id="ram-fill"></div></div>
+                    <div class="meter-value"><span id="ram-text">--</span><span id="ram-pct" class="dim">--%</span></div>
+                    <div class="meter-value small"><span id="ram-detail">Total instalado: --</span></div>
+                    <div class="meter thin"><div class="meter-fill alt" id="swap-fill"></div></div>
+                    <div class="meter-value small"><span id="swap-text">swap --</span></div>
+                  </section>
+
+                  <section class="mon-cat-block" id="mon-cat-block-disk" hidden>
+                    <div class="mon-disks" id="mon-disks"><div class="dim">Aguardando dados…</div></div>
+                  </section>
+
+                  <section class="mon-cat-block" id="mon-cat-block-net" hidden>
+                    <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-down"/></svg>RX</span><span id="net-rx">--</span></div>
+                    <div class="net-row"><span class="net-label"><svg class="ic"><use href="#icon-ui-arrow-up"/></svg>TX</span><span id="net-tx">--</span></div>
+                    <div class="net-row"><span class="net-label">Interface</span><span id="net-iface" class="dim"></span></div>
+                  </section>
+
+                  <dl class="mon-cat-details" id="mon-cat-details"></dl>
+                </div>
               </div>
-              <div class="proc-table-wrap">
-                <table id="proc-table">
-                  <thead>
-                    <tr><th data-sort="pid" title="Ordenar por PID">PID</th><th data-sort="name" title="Ordenar por nome">NOME</th><th class="num" data-sort="cpu" title="Ordenar por CPU">CPU%</th><th class="num" data-sort="mem" title="Ordenar por memória">MEM%</th><th></th></tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
             </section>
-          </aside>
+
+            <!-- ABA DETALHES -->
+            <section class="mon-panel mon-panel-details" id="mon-panel-details" role="tabpanel" aria-labelledby="mon-tab-details" tabindex="0" hidden>
+              <section class="panel grow">
+                <h2>DETALHES
+                  <span class="proc-head-right"><span class="dim" id="det-count"></span></span>
+                </h2>
+                <div class="proc-tools">
+                  <input id="det-search" type="search" placeholder="Filtrar por nome ou PID" />
+                </div>
+                <div class="proc-table-wrap">
+                  <table id="det-table" class="det-table">
+                    <thead>
+                      <tr><th>PID</th><th>NOME</th><th>STATUS</th><th>USUÁRIO</th><th class="num">CPU</th><th class="num">MEMÓRIA</th><th>DESCRIÇÃO</th></tr>
+                    </thead>
+                    <tbody id="det-body"></tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+
+            <!-- ABA SISTEMA -->
+            <section class="mon-panel" id="mon-panel-system" role="tabpanel" aria-labelledby="mon-tab-system" tabindex="0" hidden>
+              <section class="panel">
+                <h2>INFORMAÇÕES DO SISTEMA</h2>
+                <dl class="mon-sys-list">
+                  <div class="mon-sys-row"><dt>Hostname</dt><dd id="mon-sys-hostname">--</dd></div>
+                  <div class="mon-sys-row"><dt>Sistema operacional</dt><dd id="mon-sys-os">--</dd></div>
+                  <div class="mon-sys-row"><dt>Kernel</dt><dd id="mon-sys-kernel">--</dd></div>
+                  <div class="mon-sys-row"><dt>Arquitetura</dt><dd id="mon-sys-arch">--</dd></div>
+                  <div class="mon-sys-row"><dt>Tempo ligado</dt><dd id="mon-sys-uptime">--</dd></div>
+                  <div class="mon-sys-row"><dt>Processos</dt><dd id="mon-sys-procs">--</dd></div>
+                  <div class="mon-sys-row"><dt>Memória total</dt><dd id="mon-sys-mem">--</dd></div>
+                  <div class="mon-sys-row"><dt>CPU</dt><dd id="mon-sys-cpu">--</dd></div>
+                  <div class="mon-sys-row"><dt>Conta</dt><dd id="mon-sys-user">--</dd></div>
+                  <div class="mon-sys-row"><dt>Versão do AnymousDEX</dt><dd id="mon-sys-version">--</dd></div>
+                </dl>
+              </section>
+
+              <section class="panel">
+                <h2>PROCESSOS DO ANYMOUS&#39;DEX <span class="dim" id="mon-own-summary"></span></h2>
+                <div class="proc-table-wrap mon-own-wrap">
+                  <table class="mon-own-table">
+                    <thead>
+                      <tr><th>PID</th><th>PROCESSO</th><th class="num">CPU</th><th class="num">MEMÓRIA</th></tr>
+                    </thead>
+                    <tbody id="mon-own-body"></tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+          </div>
+
           <div class="proc-modal-overlay hidden" id="proc-details-overlay">
             <div class="proc-modal" role="dialog" aria-modal="true" aria-labelledby="proc-details-title">
               <header class="proc-modal-head">
@@ -1950,6 +2056,16 @@
       <div id="bt-list" class="bt-list"></div>
       <button id="bt-refresh" class="ac-link nf-refresh">Atualizar dispositivos</button>
     </div>
+  </aside>
+
+  <aside id="volume-flyout" class="flyout-menu hidden" aria-label="Volume">
+    <div class="vol-head">
+      <svg class="ic" id="vol-flyout-icon"><use href="#icon-volume"/></svg>
+      <span>Volume</span>
+      <button id="vol-mute" class="tbtn" title="Silenciar">Mudo</button>
+    </div>
+    <input id="vol-slider" type="range" min="0" max="100" step="1" value="100" aria-label="Volume" />
+    <div class="vol-value"><span id="vol-percent">100%</span></div>
   </aside>
 
   <!-- ======================= CALENDÁRIO / RELÓGIO ==================== -->

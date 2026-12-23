@@ -11,6 +11,7 @@
   const PANELS = {
     actionCenter: { el: () => $("action-center"), btn: () => $("tray-bell") },
     network: { el: () => $("network-flyout"), btn: () => $("tray-net") },
+    volume: { el: () => $("volume-flyout"), btn: () => $("tray-vol") },
     calendar: { el: () => $("calendar-flyout"), btn: () => $("tray-clock") },
     tray: { el: () => $("tray-menu"), btn: () => $("tray-chevron") },
     power: { el: () => $("power-menu"), btn: null },
@@ -608,6 +609,10 @@
         localStorage.setItem("anymousdex-volume-percent", String(volumePercent));
         syncVolumeUi();
         applyMuted();
+        const slider = $("vol-slider");
+        if (slider && document.activeElement !== slider) slider.value = volumePercent;
+        const label = $("vol-percent");
+        if (label) label.textContent = `${volumePercent}%`;
       }
       if (window.anymousdex.hardware.brightness) {
         const br = await window.anymousdex.hardware.brightness("get");
@@ -842,7 +847,52 @@
   if (trayNet) trayNet.addEventListener("click", () => toggleNetwork(true));
 
   const trayVol = $("tray-vol");
-  if (trayVol) trayVol.addEventListener("click", toggleMute);
+  if (trayVol) {
+    trayVol.addEventListener("click", () => {
+      togglePanel("volume");
+      const slider = $("vol-slider");
+      if (slider) slider.value = volumePercent;
+      const label = $("vol-percent");
+      if (label) label.textContent = `${volumePercent}%`;
+    });
+    trayVol.addEventListener(
+      "wheel",
+      async (ev) => {
+        ev.preventDefault();
+        if (!window.anymousdex.hardware) return;
+        const res = await window.anymousdex.hardware.volume({ action: ev.deltaY < 0 ? "up" : "down" });
+        if (res) {
+          muted = Boolean(res.muted);
+          if (res.percent != null) volumePercent = res.percent;
+          syncVolumeUi();
+          applyMuted();
+        }
+      },
+      { passive: false }
+    );
+  }
+
+  const volFlyoutSlider = $("vol-slider");
+  let volTimer = null;
+  if (volFlyoutSlider) {
+    volFlyoutSlider.addEventListener("input", () => {
+      const label = $("vol-percent");
+      if (label) label.textContent = `${volFlyoutSlider.value}%`;
+      clearTimeout(volTimer);
+      volTimer = setTimeout(async () => {
+        if (!window.anymousdex.hardware) return;
+        const res = await window.anymousdex.hardware.volume({ action: "set", value: Number(volFlyoutSlider.value) / 100 });
+        if (res) {
+          muted = Boolean(res.muted);
+          if (res.percent != null) volumePercent = res.percent;
+          syncVolumeUi();
+          applyMuted();
+        }
+      }, 120);
+    });
+  }
+  const volMuteBtn = $("vol-mute");
+  if (volMuteBtn) volMuteBtn.addEventListener("click", toggleMute);
 
   const wifiRefresh = $("wifi-refresh");
   if (wifiRefresh) wifiRefresh.addEventListener("click", loadWifiList);
