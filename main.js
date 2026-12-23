@@ -1209,6 +1209,44 @@ function registerFilesIpc() {
     }
   });
 
+  ipcMain.handle('fs:stat', (event, target) => {
+    if (typeof target !== 'string' || !target) return { error: 'caminho inválido' };
+    try {
+      const st = fs.statSync(target);
+      const lst = fs.lstatSync(target);
+      const mode = st.mode & 0o777;
+      const bit = (mask, ch) => (mode & mask ? ch : '-');
+      const perms =
+        bit(0o400, 'r') + bit(0o200, 'w') + bit(0o100, 'x') +
+        bit(0o040, 'r') + bit(0o020, 'w') + bit(0o010, 'x') +
+        bit(0o004, 'r') + bit(0o002, 'w') + bit(0o001, 'x');
+      let childCount = null;
+      if (st.isDirectory()) {
+        try {
+          childCount = fs.readdirSync(target).length;
+        } catch (err) {
+          childCount = null;
+        }
+      }
+      return {
+        ok: true,
+        name: path.basename(target) || target,
+        path: path.resolve(target),
+        isDir: st.isDirectory(),
+        isFile: st.isFile(),
+        isLink: lst.isSymbolicLink(),
+        size: st.size,
+        mtime: st.mtimeMs,
+        mode,
+        modeOctal: mode.toString(8).padStart(3, '0'),
+        perms,
+        childCount,
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  });
+
   ipcMain.handle('fs:copy', (event, { from, to } = {}) => {
     if (typeof from !== 'string' || typeof to !== 'string' || !from || !to) {
       return { error: 'caminhos inválidos' };

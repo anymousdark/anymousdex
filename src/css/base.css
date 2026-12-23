@@ -1680,6 +1680,7 @@ body.dragging webview { pointer-events: none; }
 }
 
 .explorer {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -2137,6 +2138,261 @@ body.dragging webview { pointer-events: none; }
   height: 1px;
   margin: 3px 0;
   background: var(--border);
+}
+
+/* Arrastar e soltar no Explorador */
+.exp-row.dragging {
+  opacity: 0.5;
+}
+
+.exp-row.drop-target td {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.exp-row.drop-target td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.exp-side-item.drop-target,
+.exp-side-item.drop-target:hover {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+}
+
+.exp-side-item.drop-target[data-place="trash"],
+.exp-side-item.drop-target[data-place="trash"]:hover {
+  background: color-mix(in srgb, var(--danger) 30%, transparent);
+  outline-color: var(--danger);
+}
+
+/* Painel de prévia do Explorador */
+.exp-preview {
+  width: 232px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.exp-preview[hidden] {
+  display: none;
+}
+
+.exp-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--dim);
+  flex: 0 0 auto;
+}
+
+.exp-preview-close {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  border-radius: 2px;
+}
+
+.exp-preview-close:hover {
+  background: var(--bg-elev);
+}
+
+.exp-preview-close .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.exp-preview-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 12px 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exp-preview-empty {
+  margin: auto 6px;
+  color: var(--dim);
+  text-align: center;
+  font-size: 11.5px;
+}
+
+.exp-preview-title {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.exp-preview-meta {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.exp-preview-icon {
+  align-self: center;
+  margin: 8px 0 4px;
+}
+
+.exp-preview-icon img {
+  width: 64px;
+  height: 64px;
+}
+
+.exp-preview-thumb {
+  align-self: center;
+  max-width: 100%;
+  max-height: 180px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.exp-preview-text {
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.exp-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  align-self: flex-start;
+}
+
+/* Diálogo de propriedades do Explorador */
+.exp-props-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.exp-props-overlay.hidden {
+  display: none;
+}
+
+.exp-props {
+  width: min(460px, 92%);
+  max-height: 86%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--win-border);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-ui);
+}
+
+.exp-props header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 6px 0 14px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+.exp-props-close {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+.exp-props-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.exp-props-close .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.exp-props-body {
+  padding: 12px 14px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-props-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exp-props-preview img {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.exp-props-name {
+  font-weight: 600;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.exp-props-grid {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.exp-props-grid dt {
+  color: var(--dim);
+}
+
+.exp-props-grid dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.exp-props footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 12px;
+  flex: 0 0 auto;
+}
+
+.exp-props-error {
+  color: var(--danger);
+  font-size: 12px;
 }
 
 /* ------------------------------------------------------------------ */

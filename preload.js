@@ -48,6 +48,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     restore: (target) => ipcRenderer.invoke('fs:trash-restore', target),
     emptyTrash: () => ipcRenderer.invoke('fs:trash-empty'),
     read: (path) => ipcRenderer.invoke('fs:read', path),
+    stat: (path) => ipcRenderer.invoke('fs:stat', path),
     write: (path, content) => ipcRenderer.invoke('fs:write', { path, content }),
     copy: (from, to) => ipcRenderer.invoke('fs:copy', { from, to }),
     move: (from, to) => ipcRenderer.invoke('fs:move', { from, to }),

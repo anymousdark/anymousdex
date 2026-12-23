@@ -28,6 +28,15 @@
   const btnEmptyTrash = $("exp-empty-trash");
   const tabListEl = $("exp-tab-list");
   const tabAddBtn = $("exp-tab-add");
+  const btnProps = $("exp-props");
+  const btnPreview = $("exp-preview-toggle");
+  const previewEl = $("exp-preview");
+  const previewBody = $("exp-preview-body");
+  const previewClose = $("exp-preview-close");
+  const propsOverlay = $("exp-props-overlay");
+  const propsBody = $("exp-props-body");
+  const propsClose = $("exp-props-close");
+  const propsOk = $("exp-props-ok");
 
   const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "avif"]);
   const AUDIO_EXT = new Set(["mp3", "wav", "ogg", "flac", "m4a", "opus", "aac"]);
@@ -36,6 +45,9 @@
   const CODE_EXT = new Set([
     "js", "mjs", "cjs", "jsx", "ts", "tsx", "json", "html", "htm", "css", "scss", "py", "sh", "bash",
     "zsh", "c", "h", "cpp", "hpp", "java", "go", "rs", "rb", "php", "xml", "yml", "yaml", "toml",
+  ]);
+  const TEXT_EXT = new Set([
+    "txt", "md", "log", "csv", "ini", "conf", "cfg", "env", "properties", "srt", "nfo",
   ]);
 
   const EXT_TYPES = {
@@ -100,6 +112,9 @@
   let loadToken = 0;
   let activeNav = 0;
   let initialized = false;
+  let dragPayload = null; // { dir, names } enquanto um arrasto do Explorador está ativo
+  let previewOpen = false;
+  let previewToken = 0;
   let markReady;
   const ready = new Promise((resolve) => {
     markReady = resolve;
@@ -169,21 +184,25 @@
     return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  function fileIcon(entry) {
-    if (entry.dir) return icon("folder", 16);
+  function fileIconKey(entry) {
+    if (entry.dir) return "folder";
     const ext = extOf(entry.name);
-    if (IMAGE_EXT.has(ext)) return icon("mime-image", 16);
-    if (AUDIO_EXT.has(ext)) return icon("mime-audio", 16);
-    if (VIDEO_EXT.has(ext)) return icon("mime-video", 16);
-    if (ARCHIVE_EXT.has(ext)) return icon("mime-archive", 16);
-    if (ext === "pdf") return icon("mime-pdf", 16);
-    if (ext === "html" || ext === "htm") return icon("mime-html", 16);
-    if (CODE_EXT.has(ext)) return icon("mime-code", 16);
-    if (ext === "doc" || ext === "docx" || ext === "odt" || ext === "rtf") return icon("mime-doc", 16);
-    if (ext === "xls" || ext === "xlsx" || ext === "ods" || ext === "csv") return icon("mime-sheet", 16);
-    if (ext === "sh" || ext === "run" || ext === "bin" || ext === "exe" || ext === "AppImage") return icon("mime-exec", 16);
-    if (ext === "txt" || ext === "md" || ext === "log") return icon("mime-text", 16);
-    return icon("mime-generic", 16);
+    if (IMAGE_EXT.has(ext)) return "mime-image";
+    if (AUDIO_EXT.has(ext)) return "mime-audio";
+    if (VIDEO_EXT.has(ext)) return "mime-video";
+    if (ARCHIVE_EXT.has(ext)) return "mime-archive";
+    if (ext === "pdf") return "mime-pdf";
+    if (ext === "html" || ext === "htm") return "mime-html";
+    if (CODE_EXT.has(ext)) return "mime-code";
+    if (ext === "doc" || ext === "docx" || ext === "odt" || ext === "rtf") return "mime-doc";
+    if (ext === "xls" || ext === "xlsx" || ext === "ods" || ext === "csv") return "mime-sheet";
+    if (ext === "sh" || ext === "run" || ext === "bin" || ext === "exe" || ext === "AppImage") return "mime-exec";
+    if (ext === "txt" || ext === "md" || ext === "log") return "mime-text";
+    return "mime-generic";
+  }
+
+  function fileIcon(entry) {
+    return icon(fileIconKey(entry), 16);
   }
 
   function setStatus(msg) {
@@ -414,6 +433,7 @@
     btn.querySelector("span").textContent = place.label;
     if (currentDir === place.path) btn.classList.add("active");
     btn.addEventListener("click", () => navigate(place.path));
+    bindDropTarget(btn, () => place.path, { trash: place.id === "trash" });
     return btn;
   }
 
@@ -440,6 +460,7 @@
     btnUp.disabled = !currentDir || isRoot(currentDir);
     btnRename.disabled = selection.size !== 1;
     btnDelete.disabled = selection.size === 0 || trash;
+    if (btnProps) btnProps.disabled = !selected;
     if (btnRestore) {
       btnRestore.style.display = trash ? "" : "none";
       btnRestore.disabled = selection.size === 0;
@@ -545,6 +566,34 @@
       tdSize.textContent = entry.dir ? "" : fmtBytes(entry.size);
 
       tr.append(tdName, tdDate, tdType, tdSize);
+      tr.draggable = true;
+      tr.addEventListener("dragstart", (ev) => {
+        if (ev.target.closest("input, textarea")) {
+          ev.preventDefault();
+          return;
+        }
+        let names;
+        if (selection.has(entry.name)) {
+          names = [...selection];
+        } else {
+          select(entry.name);
+          names = [entry.name];
+        }
+        dragPayload = { dir: currentDir, names };
+        ev.dataTransfer.effectAllowed = "copyMove";
+        try {
+          ev.dataTransfer.setData("text/plain", names.map((n) => joinPath(currentDir, n)).join("\n"));
+        } catch (err) {
+          /* alguns ambientes não aceitam dados personalizados */
+        }
+        tr.classList.add("dragging");
+      });
+      tr.addEventListener("dragend", () => {
+        dragPayload = null;
+        tr.classList.remove("dragging");
+        clearDropHighlights();
+      });
+      if (entry.dir) bindDropTarget(tr, () => joinPath(currentDir, entry.name));
       tr.addEventListener("click", (ev) => select(entry.name, { toggle: ev.ctrlKey || ev.metaKey, range: ev.shiftKey }));
       tr.addEventListener("dblclick", () => openEntry(entry));
       tr.addEventListener("contextmenu", (ev) => {
@@ -572,6 +621,7 @@
               } }]
             : []),
           { label: "Renomear", run: () => startRename(selected) },
+          { label: "Propriedades", run: () => openProperties(entry.name) },
           ...(inTrash()
             ? [{ label: "Restaurar", run: restoreSelected }]
             : [{ label: "Excluir", danger: true, run: trashSelected }]),
@@ -582,6 +632,7 @@
     rowsEl.appendChild(frag);
     updateNavButtons();
     updateStatusCount();
+    updatePreview();
   }
 
   function paintSelection() {
@@ -590,6 +641,7 @@
     }
     updateNavButtons();
     updateStatusCount();
+    updatePreview();
   }
 
   function setSelection(names, anchorName) {
@@ -901,6 +953,143 @@
     return candidate;
   }
 
+  // ------------------------------------------------------------------ //
+  // Arrastar e soltar
+  // ------------------------------------------------------------------ //
+
+  function pathContains(parent, child) {
+    if (parent === child) return true;
+    const sep = sepOf(parent);
+    const base = parent.endsWith(sep) ? parent : parent + sep;
+    return child.startsWith(base);
+  }
+
+  function canDropInto(targetDir, toTrash) {
+    if (!dragPayload) return false;
+    if (toTrash) return !inTrash();
+    return !dragPayload.names.some((name) => pathContains(joinPath(dragPayload.dir, name), targetDir));
+  }
+
+  function clearDropHighlights() {
+    for (const el of explorer.querySelectorAll(".drop-target")) el.classList.remove("drop-target");
+  }
+
+  function uniqueTargetName(name, used, copy) {
+    if (!used.has(name)) return name;
+    if (copy) return uniqueName(name, used);
+    const dot = name.lastIndexOf(".");
+    const hasExt = dot > 0;
+    const base = hasExt ? name.slice(0, dot) : name;
+    const ext = hasExt ? name.slice(dot) : "";
+    let n = 2;
+    let candidate = `${base} (${n})${ext}`;
+    while (used.has(candidate)) {
+      n += 1;
+      candidate = `${base} (${n})${ext}`;
+    }
+    return candidate;
+  }
+
+  async function dropToTrash() {
+    const payload = dragPayload;
+    if (!payload) return;
+    if (inTrash()) {
+      setStatus("Os itens já estão na Lixeira");
+      return;
+    }
+    const dir = payload.dir;
+    let ok = 0;
+    let failed = 0;
+    for (const name of payload.names) {
+      const res = await window.anymousdex.files.trash(joinPath(dir, name));
+      if (res && !res.error) ok += 1;
+      else failed += 1;
+    }
+    if (currentDir === dir) {
+      selected = null;
+      anchor = null;
+      selection.clear();
+      await reload();
+    }
+    const msg = ok
+      ? `${ok} ${ok === 1 ? "item movido" : "itens movidos"} para a Lixeira${failed ? ` (${failed} falharam)` : ""}`
+      : "não foi possível excluir";
+    setStatus(msg);
+    if (ok && window.AdexFlyouts && window.AdexFlyouts.notify) {
+      const body = ok === 1 ? `"${payload.names[0]}" foi movido para a Lixeira.` : `${ok} itens foram movidos para a Lixeira.`;
+      window.AdexFlyouts.notify({ title: "Lixeira", body, icon: "icon-trash" });
+    }
+  }
+
+  async function dropInto(targetDir, opts = {}) {
+    const payload = dragPayload;
+    if (!payload || !targetDir) return;
+    const copy = Boolean(opts.copy);
+    const { dir, names } = payload;
+    if (!copy && targetDir === dir) {
+      setStatus("Os itens já estão nesta pasta");
+      return;
+    }
+    const valid = names.filter((name) => !pathContains(joinPath(dir, name), targetDir));
+    if (!valid.length) {
+      setStatus("Destino inválido: uma pasta não pode ir para dentro dela mesma");
+      return;
+    }
+    const listing = await window.anymousdex.files.list(targetDir);
+    if (!listing || listing.error) {
+      setStatus(`Erro: ${(listing && listing.error) || "destino indisponível"}`);
+      return;
+    }
+    const used = new Set((listing.entries || []).map((e) => e.name));
+    let done = 0;
+    let failed = 0;
+    for (const name of valid) {
+      const from = joinPath(dir, name);
+      const targetName = uniqueTargetName(name, used, copy);
+      used.add(targetName);
+      const res = copy
+        ? await window.anymousdex.files.copy(from, joinPath(targetDir, targetName))
+        : await window.anymousdex.files.move(from, joinPath(targetDir, targetName));
+      if (res && res.ok) done += 1;
+      else failed += 1;
+    }
+    if (currentDir === dir || currentDir === targetDir) await reload();
+    const place = places.find((p) => p.path === targetDir);
+    const label = place ? place.label : baseName(targetDir) || targetDir;
+    setStatus(
+      `${done} ${done === 1 ? "item" : "itens"} ${copy ? "copiado(s)" : "movido(s)"} para "${label}"${failed ? ` (${failed} falharam)` : ""}`
+    );
+  }
+
+  function bindDropTarget(el, getTarget, opts = {}) {
+    const trash = Boolean(opts.trash);
+    el.addEventListener("dragover", (ev) => {
+      if (!dragPayload) return;
+      const target = getTarget();
+      if (!target) return;
+      const allowed = canDropInto(target, trash);
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.dataTransfer.dropEffect = allowed ? (trash ? "move" : ev.ctrlKey ? "copy" : "move") : "none";
+      el.classList.toggle("drop-target", allowed);
+    });
+    el.addEventListener("dragleave", (ev) => {
+      if (el.contains(ev.relatedTarget)) return;
+      el.classList.remove("drop-target");
+    });
+    el.addEventListener("drop", (ev) => {
+      if (!dragPayload) return;
+      const target = getTarget();
+      if (!target) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      el.classList.remove("drop-target");
+      if (trash) dropToTrash();
+      else if (canDropInto(target, false)) dropInto(target, { copy: ev.ctrlKey });
+      else setStatus("Destino inválido");
+    });
+  }
+
   async function pasteClipboard() {
     if (!clipboard || !currentDir) return;
     const dir = currentDir;
@@ -1108,6 +1297,203 @@
   }
 
   // ------------------------------------------------------------------ //
+  // Prévia
+  // ------------------------------------------------------------------ //
+
+  function isTextEntry(entry) {
+    const ext = extOf(entry.name);
+    return TEXT_EXT.has(ext) || CODE_EXT.has(ext);
+  }
+
+  function setPreviewOpen(open) {
+    previewOpen = Boolean(open);
+    if (previewEl) previewEl.hidden = !previewOpen;
+    if (btnPreview) {
+      btnPreview.classList.toggle("active", previewOpen);
+      btnPreview.setAttribute("aria-pressed", previewOpen ? "true" : "false");
+    }
+    if (previewOpen) updatePreview();
+  }
+
+  function previewMessage(msg, iconKey) {
+    if (!previewBody) return;
+    previewBody.innerHTML = "";
+    if (iconKey) {
+      const ic = document.createElement("div");
+      ic.className = "exp-preview-icon";
+      ic.innerHTML = icon(iconKey, 48);
+      previewBody.appendChild(ic);
+    }
+    const p = document.createElement("div");
+    p.className = "exp-preview-empty";
+    p.textContent = msg;
+    previewBody.appendChild(p);
+  }
+
+  async function updatePreview() {
+    if (!previewOpen || !previewBody) return;
+    const token = ++previewToken;
+    const chosen = [...selection]
+      .map((name) => entries.find((e) => e.name === name))
+      .filter(Boolean);
+    previewBody.innerHTML = "";
+    if (!chosen.length) {
+      previewMessage("Selecione um item para ver a prévia.", "files");
+      return;
+    }
+    if (chosen.length > 1) {
+      const total = chosen.reduce((sum, e) => sum + (e.size || 0), 0);
+      const title = document.createElement("div");
+      title.className = "exp-preview-title";
+      title.textContent = `${chosen.length} itens selecionados`;
+      const meta = document.createElement("div");
+      meta.className = "exp-preview-meta";
+      meta.textContent = `Tamanho total: ${fmtBytes(total)}`;
+      previewBody.append(title, meta);
+      return;
+    }
+    const entry = chosen[0];
+    const full = joinPath(currentDir, entry.name);
+    if (entry.dir) {
+      const ic = document.createElement("div");
+      ic.className = "exp-preview-icon";
+      ic.innerHTML = icon("folder", 64);
+      previewBody.appendChild(ic);
+    }
+    const title = document.createElement("div");
+    title.className = "exp-preview-title";
+    title.textContent = entry.name;
+    const meta = document.createElement("div");
+    meta.className = "exp-preview-meta";
+    meta.textContent = `${typeOf(entry)}${entry.dir ? "" : ` • ${fmtBytes(entry.size)}`}`;
+    previewBody.append(title, meta);
+
+    if (entry.dir) {
+      const res = await window.anymousdex.files.list(full);
+      if (token !== previewToken) return;
+      const count = res && !res.error ? (res.entries || []).length : null;
+      const badge = document.createElement("div");
+      badge.className = "exp-preview-badge";
+      badge.textContent = count === null ? "Pasta" : `${count} ${count === 1 ? "item" : "itens"}`;
+      previewBody.appendChild(badge);
+      return;
+    }
+    if (IMAGE_EXT.has(extOf(entry.name))) {
+      if ((entry.size || 0) > 20 * 1024 * 1024) {
+        previewMessage("Imagem grande demais para a prévia.");
+        return;
+      }
+      const res = await window.anymousdex.files.readImage(full);
+      if (token !== previewToken) return;
+      if (!res || res.error || !res.dataUrl) {
+        previewMessage(`Sem prévia: ${(res && res.error) || "imagem indisponível"}`);
+        return;
+      }
+      const img = document.createElement("img");
+      img.className = "exp-preview-thumb";
+      img.src = res.dataUrl;
+      img.alt = entry.name;
+      previewBody.appendChild(img);
+      return;
+    }
+    if (isTextEntry(entry)) {
+      if ((entry.size || 0) > 1024 * 1024) {
+        previewMessage("Arquivo grande demais para a prévia.");
+        return;
+      }
+      const res = await window.anymousdex.files.read(full);
+      if (token !== previewToken) return;
+      if (!res || res.error) {
+        previewMessage(`Sem prévia: ${(res && res.error) || "não foi possível ler"}`);
+        return;
+      }
+      const content = String(res.content ?? "");
+      if (content.includes("\u0000")) {
+        previewMessage("Sem prévia para conteúdo binário.");
+        return;
+      }
+      const pre = document.createElement("pre");
+      pre.className = "exp-preview-text";
+      const limit = 12000;
+      pre.textContent = content.length > limit ? `${content.slice(0, limit)}\n… (prévia truncada)` : content || "(arquivo vazio)";
+      previewBody.appendChild(pre);
+      return;
+    }
+    previewMessage("Sem prévia para este tipo de arquivo.", fileIconKey(entry));
+  }
+
+  // ------------------------------------------------------------------ //
+  // Propriedades
+  // ------------------------------------------------------------------ //
+
+  function closeProperties() {
+    if (!propsOverlay) return;
+    propsOverlay.classList.add("hidden");
+    if (propsBody) propsBody.innerHTML = "";
+  }
+
+  async function openProperties(nameArg) {
+    if (!propsOverlay || !propsBody) return;
+    const name = nameArg || selected;
+    if (!name || !currentDir) return;
+    const entry = entries.find((e) => e.name === name);
+    const full = joinPath(currentDir, name);
+    hideMenu();
+    propsBody.innerHTML = "";
+    const loading = document.createElement("div");
+    loading.className = "exp-preview-empty";
+    loading.textContent = "Carregando…";
+    propsBody.appendChild(loading);
+    propsOverlay.classList.remove("hidden");
+    const res = await window.anymousdex.files.stat(full);
+    if (propsOverlay.classList.contains("hidden")) return;
+    propsBody.innerHTML = "";
+    if (!res || res.error) {
+      const err = document.createElement("div");
+      err.className = "exp-props-error";
+      err.textContent = `Não foi possível obter as propriedades: ${(res && res.error) || "erro desconhecido"}`;
+      propsBody.appendChild(err);
+      return;
+    }
+    const isDir = Boolean(res.isDir);
+    const head = document.createElement("div");
+    head.className = "exp-props-preview";
+    head.innerHTML = icon(isDir ? "folder" : fileIconKey(entry || { name, dir: isDir }), 32);
+    const nameEl = document.createElement("div");
+    nameEl.className = "exp-props-name";
+    nameEl.textContent = res.name;
+    head.appendChild(nameEl);
+    propsBody.appendChild(head);
+
+    const rows = [
+      ["Nome", res.name],
+      ["Caminho", res.path],
+      ["Tipo", entry ? typeOf(entry) : isDir ? "Pasta de arquivos" : "Arquivo"],
+      [
+        "Tamanho",
+        isDir
+          ? Number.isFinite(res.childCount)
+            ? `${res.childCount} ${res.childCount === 1 ? "item" : "itens"}`
+            : "—"
+          : `${fmtBytes(res.size)} (${Number(res.size).toLocaleString("pt-BR")} bytes)`,
+      ],
+      ["Modificação", fmtDate(res.mtime)],
+      ["Permissões", `${res.perms} (${res.modeOctal})`],
+    ];
+    if (res.isLink) rows.push(["Link simbólico", "Sim"]);
+    const dl = document.createElement("dl");
+    dl.className = "exp-props-grid";
+    for (const [key, value] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = key;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      dl.append(dt, dd);
+    }
+    propsBody.appendChild(dl);
+  }
+
+  // ------------------------------------------------------------------ //
   // Eventos
   // ------------------------------------------------------------------ //
 
@@ -1120,6 +1506,16 @@
   if (btnNewFile) btnNewFile.addEventListener("click", createFile);
   btnRename.addEventListener("click", () => selected && startRename(selected));
   btnDelete.addEventListener("click", trashSelected);
+  if (btnProps) btnProps.addEventListener("click", () => openProperties());
+  if (btnPreview) btnPreview.addEventListener("click", () => setPreviewOpen(!previewOpen));
+  if (previewClose) previewClose.addEventListener("click", () => setPreviewOpen(false));
+  if (propsClose) propsClose.addEventListener("click", closeProperties);
+  if (propsOk) propsOk.addEventListener("click", closeProperties);
+  if (propsOverlay) {
+    propsOverlay.addEventListener("pointerdown", (ev) => {
+      if (ev.target === propsOverlay) closeProperties();
+    });
+  }
   if (btnRestore) btnRestore.addEventListener("click", restoreSelected);
   if (btnEmptyTrash) btnEmptyTrash.addEventListener("click", emptyTrash);
 
@@ -1289,6 +1685,12 @@
 
     if (ev.ctrlKey || ev.metaKey) {
       const k = ev.key.toLowerCase();
+      if (ev.shiftKey && !ev.altKey && k === "p") {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        setPreviewOpen(!previewOpen);
+        return;
+      }
       if (!ev.shiftKey && !ev.altKey && k === "t") {
         ev.preventDefault();
         ev.stopImmediatePropagation();
@@ -1359,7 +1761,8 @@
       ev.preventDefault();
       goUp();
     } else if (ev.key === "Escape") {
-      hideMenu();
+      if (propsOverlay && !propsOverlay.classList.contains("hidden")) closeProperties();
+      else hideMenu();
     }
   });
 
@@ -1403,6 +1806,8 @@
     select,
     newTab,
     closeTab: () => activeTab && closeTab(activeTab),
+    openProperties,
+    togglePreview: () => setPreviewOpen(!previewOpen),
     get tabs() {
       return tabs;
     },

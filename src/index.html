@@ -583,6 +583,8 @@
                   <button class="tbtn" id="exp-new-file" title="Criar novo arquivo">Novo arquivo</button>
                   <button class="tbtn" id="exp-rename" title="Renomear (F2)" disabled>Renomear</button>
                   <button class="tbtn" id="exp-delete" title="Mover para a Lixeira (Delete)" disabled>Excluir</button>
+                  <button class="tbtn" id="exp-props" title="Propriedades do item selecionado" disabled>Propriedades</button>
+                  <button class="tbtn" id="exp-preview-toggle" title="Mostrar/ocultar painel de prévia (Ctrl+Shift+P)" aria-pressed="false">Prévia</button>
                   <button class="tbtn" id="exp-restore" title="Restaurar selecionados" style="display:none">Restaurar</button>
                   <button class="tbtn" id="exp-empty-trash" title="Esvaziar Lixeira" style="display:none">Esvaziar Lixeira</button>
                   <label class="exp-check" title="Mostrar arquivos ocultos"><input type="checkbox" id="exp-hidden" /> Itens ocultos</label>
@@ -603,6 +605,23 @@
                   <div id="exp-empty" class="exp-empty" hidden></div>
                   <div id="exp-menu" class="exp-menu hidden"></div>
                 </div>
+              </div>
+              <aside class="exp-preview" id="exp-preview" hidden aria-label="Prévia do item selecionado">
+                <div class="exp-preview-head">
+                  <span>Prévia</span>
+                  <button class="exp-preview-close" id="exp-preview-close" title="Ocultar prévia"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+                </div>
+                <div class="exp-preview-body" id="exp-preview-body"></div>
+              </aside>
+            </div>
+            <div class="exp-props-overlay hidden" id="exp-props-overlay">
+              <div class="exp-props" role="dialog" aria-modal="true" aria-labelledby="exp-props-title">
+                <header>
+                  <span id="exp-props-title">Propriedades</span>
+                  <button class="exp-props-close" id="exp-props-close" title="Fechar"><svg class="ic"><use href="#icon-ui-close"/></svg></button>
+                </header>
+                <div class="exp-props-body" id="exp-props-body"></div>
+                <footer><button class="tbtn accent" id="exp-props-ok">OK</button></footer>
               </div>
             </div>
           </div>
