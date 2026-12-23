@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=AnymousDEX
+Name=AnymousDEX (kiosk)
 Comment=Interface de desktop AnymousDEX (Wayland, compositor cage)
 Exec=/usr/bin/anymousdex-wayland-session
 TryExec=/usr/bin/anymousdex-wayland-session

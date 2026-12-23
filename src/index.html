@@ -485,10 +485,26 @@
               <button class="tbtn" id="ed-save-as" title="Salvar como (Ctrl+Shift+S)">Salvar como</button>
               <button class="tbtn" id="ed-find" title="Buscar (Ctrl+F)">Buscar</button>
               <button class="tbtn" id="ed-replace" title="Substituir (Ctrl+H)">Substituir</button>
+              <button class="tbtn" id="ed-goto" title="Ir para linha (Ctrl+G)">Ir para linha</button>
+              <button class="tbtn" id="ed-wrap" aria-pressed="true" title="Quebra de linha (Alt+Z)">Quebra</button>
+              <label class="toolbar-check" title="Salvar automaticamente após edições"><input type="checkbox" id="ed-autosave"> Auto</label>
+              <label class="toolbar-check" title="Tamanho da tabulação">Tab
+                <select id="ed-tab-size">
+                  <option value="2">2</option>
+                  <option value="4">4</option>
+                  <option value="8">8</option>
+                </select>
+              </label>
               <span id="ed-file" class="toolbar-label dim">sem arquivo</span>
               <span id="ed-status" class="toolbar-label dim"></span>
             </div>
             <div id="editor-host"></div>
+            <div class="ed-statusbar">
+              <span id="ed-pos">Ln 1, Col 1</span>
+              <span id="ed-sel" hidden></span>
+              <span id="ed-total">1 linha</span>
+              <span id="ed-mode">texto</span>
+            </div>
           </section>
         </div>
       </section>
@@ -783,11 +799,36 @@
                 <span class="notes-count dim" id="notes-count">0</span>
               </div>
               <input id="notes-search" class="notes-search" type="search" placeholder="Pesquisar notas…" spellcheck="false" autocomplete="off">
+              <div class="notes-sort-row">
+                <label for="notes-sort" class="dim">Ordenar</label>
+                <select id="notes-sort" class="notes-sort" title="Ordenar notas">
+                  <option value="recent">Recentes</option>
+                  <option value="title">Título</option>
+                </select>
+              </div>
               <div id="notes-list" class="notes-list" role="listbox" aria-label="Notas"></div>
+              <div class="notes-side-foot">
+                <button class="tbtn" id="notes-export" title="Exportar todas as notas em JSON">Exportar</button>
+                <button class="tbtn" id="notes-import" title="Importar notas de um arquivo JSON">Importar</button>
+                <input type="file" id="notes-import-input" accept=".json,application/json" hidden>
+              </div>
             </aside>
             <div class="notes-main">
               <input id="notes-title" class="notes-title" type="text" placeholder="Título da nota" maxlength="120" spellcheck="false" autocomplete="off">
+              <div class="notes-toolbar" id="notes-toolbar" hidden>
+                <button class="tbtn" id="notes-preview-toggle" aria-pressed="false" title="Alternar pré-visualização Markdown">Pré-visualizar</button>
+                <button class="tbtn" id="notes-pin" aria-pressed="false" title="Fixar nota"><svg class="ic"><use href="#icon-ui-star"/></svg>Fixar</button>
+                <button class="tbtn" id="notes-duplicate" title="Duplicar nota">Duplicar</button>
+                <div class="notes-colors" id="notes-colors" role="group" aria-label="Cor da nota">
+                  <button type="button" class="notes-color" data-color="yellow" title="Amarela"></button>
+                  <button type="button" class="notes-color" data-color="blue" title="Azul"></button>
+                  <button type="button" class="notes-color" data-color="green" title="Verde"></button>
+                  <button type="button" class="notes-color" data-color="red" title="Vermelha"></button>
+                  <button type="button" class="notes-color" data-color="purple" title="Roxa"></button>
+                </div>
+              </div>
               <textarea id="notes-area" placeholder="anotações rápidas… (salva sozinho)" spellcheck="false"></textarea>
+              <div id="notes-preview" class="notes-preview" hidden></div>
               <div class="notes-footer" id="notes-footer">
                 <button class="tbtn notes-delete" id="notes-delete" title="Excluir nota">Excluir</button>
                 <span id="notes-status" class="dim"></span>
@@ -1733,7 +1774,9 @@
   <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
   <script src="../node_modules/codemirror/addon/search/searchcursor.js"></script>
   <script src="../node_modules/codemirror/addon/search/search.js"></script>
+  <script src="../node_modules/codemirror/addon/comment/comment.js"></script>
   <script src="../node_modules/codemirror/addon/dialog/dialog.js"></script>
+  <script src="../node_modules/codemirror/addon/search/jump-to-line.js"></script>
   <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
   <script src="js/icons-data.js"></script>
   <script src="js/icons.js"></script>
