@@ -5,6 +5,15 @@ janelas arrastáveis e redimensionáveis, barra de tarefas com busca, menu inici
 com tiles, central de ações, widgets na área de trabalho e um conjunto de apps
 que funcionam de verdade.
 
+## Novidades da v0.8.0
+
+- **Notas** com múltiplas notas (lista lateral, busca, renomear e salvamento automático).
+- **Explorador de Arquivos** com abas (cada aba com seu próprio estado).
+- **Histórico da área de transferência** (`Super+V`).
+- **Busca global** no menu Iniciar (apps, configurações/ações e arquivos).
+- **Mídia**: reprodutor de áudio/vídeo local com playlist e controles.
+- **Captura de tela** com editor: recorte, caneta, retângulo, seta, texto, desfazer e restaurar.
+
 ## Capturas
 
 | Área de trabalho | Menu Iniciar |
@@ -210,6 +219,7 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
 | `F1` | abrir Configurações |
 | `PrintScreen` / `Super+Shift+S` | captura de tela |
+| `Super+V` | histórico da área de transferência |
 | `Ctrl+Shift+F` | buscar no terminal |
 | `Ctrl+Shift+Esc` | abrir Monitor do Sistema |
 | `F11` | tela cheia |
