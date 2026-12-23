@@ -17,7 +17,6 @@ mkdir -p "$PKG/DEBIAN" \
          "$PKG/opt/$NAME/runtime" \
          "$PKG/usr/bin" \
          "$PKG/usr/share/applications" \
-         "$PKG/usr/share/xsessions" \
          "$PKG/usr/share/wayland-sessions" \
          "$PKG/usr/share/icons/hicolor/scalable/apps"
 
@@ -70,10 +69,6 @@ cp "$APP_DIR/README.md" "$PKG/usr/share/doc/$NAME/README.md"
 
 
 # --- sessão de interface (login em tela cheia) ---
-install -m 755 "$APP_DIR/scripts/anymousdex-session.sh" "$PKG/usr/bin/anymousdex-session"
-install -m 644 "$APP_DIR/scripts/anymousdex.desktop" "$PKG/usr/share/xsessions/anymousdex.desktop"
-install -m 755 "$APP_DIR/scripts/anymousdex-wayland-session.sh" "$PKG/usr/bin/anymousdex-wayland-session"
-install -m 644 "$APP_DIR/scripts/anymousdex-wayland.desktop" "$PKG/usr/share/wayland-sessions/anymousdex.desktop"
 install -m 755 "$APP_DIR/scripts/anymousdex-labwc-session.sh" "$PKG/usr/bin/anymousdex-labwc-session"
 install -m 644 "$APP_DIR/scripts/anymousdex-labwc.desktop" "$PKG/usr/share/wayland-sessions/anymousdex-labwc.desktop"
 
