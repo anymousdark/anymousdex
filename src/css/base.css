@@ -9842,3 +9842,8 @@ body.resizing .win {
 .display-res-setting {
   align-items: flex-start;
 }
+
+/* ícones do desktop ocultos */
+#desktop-icons .desk-icon.hidden {
+  display: none;
+}

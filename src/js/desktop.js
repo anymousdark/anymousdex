@@ -1878,6 +1878,22 @@
   applyDeskIconPrefs();
   layoutDeskIcons();
 
+  const DESK_HIDDEN_ITEMS_KEY = "anymousdex-desktop-hidden-items";
+  const readHiddenItems = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(DESK_HIDDEN_ITEMS_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (err) {
+      return [];
+    }
+  };
+  const saveHiddenItems = (list) => localStorage.setItem(DESK_HIDDEN_ITEMS_KEY, JSON.stringify(list));
+
+  for (const key of readHiddenItems()) {
+    const icon = [...iconsWrap.querySelectorAll(".desk-icon")].find((i) => deskIconKey(i) === key);
+    if (icon) icon.classList.add("hidden");
+  }
+
   let deskDrag = null;
 
   for (const icon of document.querySelectorAll(".desk-icon")) {
@@ -1944,6 +1960,47 @@
       document.querySelectorAll(".desk-icon.selected").forEach((i) => i.classList.remove("selected"));
       icon.classList.add("selected");
     });
+    icon.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const app = icon.dataset.app;
+      const place = icon.dataset.place;
+      const label = icon.querySelector("span") ? icon.querySelector("span").textContent : icon.textContent.trim();
+      showTaskCtx(ev.clientX, ev.clientY, [
+        { label: "Abrir", icon: app && APPS[app] ? APPS[app].icon : "icon-files", run: () => openDeskIcon(icon) },
+        ...(app && APPS[app]
+          ? [{ label: "Fixar na barra de tarefas", icon: APPS[app].icon, run: () => pinApp(app) }]
+          : []),
+        ...(app
+          ? [{ label: "Fixar no menu Iniciar", icon: "icon-taskbar", run: () => addTile(app) }]
+          : []),
+        { sep: true },
+        {
+          label: "Propriedades",
+          icon: "icon-shield",
+          run: () => {
+            if (window.AdexFlyouts) {
+              window.AdexFlyouts.notify({
+                title: "Propriedades",
+                body: `${label} · ${app ? "Aplicativo" : "Local do sistema"} · ${app || place || ""}`,
+                icon: app && APPS[app] ? APPS[app].icon : "icon-files",
+              });
+            }
+          },
+        },
+        {
+          label: "Ocultar do desktop",
+          icon: "icon-monitor",
+          run: () => {
+            const hidden = readHiddenItems();
+            if (!hidden.includes(deskIconKey(icon))) hidden.push(deskIconKey(icon));
+            saveHiddenItems(hidden);
+            icon.classList.add("hidden");
+          },
+        },
+      ]);
+    });
+
     icon.addEventListener("dblclick", (ev) => {
       if (icon.dataset.suppressClick) {
         ev.preventDefault();
@@ -2173,12 +2230,23 @@
     { label: "Ícones médios", icon: "icon-images", check: () => deskIconSize === "medium", run: () => setDeskIconSize("medium") },
     { label: "Ícones pequenos", icon: "icon-images", check: () => deskIconSize === "small", run: () => setDeskIconSize("small") },
     { label: "Organizar ícones", icon: "icon-ui-refresh", run: resetDeskIcons },
+    {
+      label: "Restaurar ícones ocultos",
+      icon: "icon-ui-refresh",
+      when: () => readHiddenItems().length > 0,
+      run: () => {
+        saveHiddenItems([]);
+        for (const icon of iconsWrap.querySelectorAll(".desk-icon.hidden")) icon.classList.remove("hidden");
+      },
+    },
     { label: "Classificar por nome", icon: "icon-files", run: () => sortDeskIcons("name") },
     { label: "Classificar por tipo", icon: "icon-files", run: () => sortDeskIcons("type") },
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
     { label: "Bloquear tela", icon: "icon-lock", run: () => window.AdexFlyouts && window.AdexFlyouts.lock() },
-    { label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() },
+    ...(window.anymousdex.isShell
+      ? []
+      : [{ label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() }]),
   ];
 
   function hideCtx() {
@@ -2186,7 +2254,8 @@
   }
 
   function showCtx(x, y) {
-    ctx.innerHTML = CTX_ITEMS.map((item, i) => {
+    const items = CTX_ITEMS.filter((item) => !item.when || item.when());
+    ctx.innerHTML = items.map((item, i) => {
       if (item.sep) return '<div class="ctx-sep"></div>';
       const label = typeof item.label === "function" ? item.label() : item.label;
       const check = item.check
@@ -2201,7 +2270,7 @@
     ctx.querySelectorAll(".ctx-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         hideCtx();
-        CTX_ITEMS[parseInt(btn.dataset.idx, 10)].run();
+        items[parseInt(btn.dataset.idx, 10)].run();
       });
     });
   }

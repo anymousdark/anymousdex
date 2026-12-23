@@ -1660,6 +1660,7 @@
     }
 
     if (ev.key === "F11") {
+      if (window.anymousdex.isShell) return;
       ev.preventDefault();
       window.anymousdex.window.fullscreen();
       return;

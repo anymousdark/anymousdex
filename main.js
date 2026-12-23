@@ -127,6 +127,7 @@ function createWindow() {
       sandbox: false,
       webviewTag: true,
       spellcheck: false,
+      additionalArguments: SHELL_MODE ? ['--adex-shell'] : [],
       backgroundThrottling: true,
     },
   });
@@ -939,7 +940,7 @@ function registerWindowIpc() {
   });
   let unfullscreenTimer = null;
   ipcMain.on('win:fullscreen', () => {
-    if (!mainWindow) return;
+    if (!mainWindow || SHELL_MODE) return;
     clearTimeout(unfullscreenTimer);
     if (mainWindow.isFullScreen()) {
       mainWindow.setFullScreen(false);
