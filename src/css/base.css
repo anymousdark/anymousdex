@@ -8996,3 +8996,9 @@ body.taskbar-top #network-flyout {
     text-shadow: 0 0 14px rgba(76, 194, 255, 1), 0 0 40px rgba(0, 120, 212, 0.9);
   }
 }
+
+/* will-change só durante arrastar/redimensionar (economiza memória gráfica) */
+body.dragging .win,
+body.resizing .win {
+  will-change: left, top, width, height;
+}

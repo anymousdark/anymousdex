@@ -129,6 +129,7 @@ function createWindow() {
       sandbox: false,
       webviewTag: true,
       spellcheck: false,
+      backgroundThrottling: true,
     },
   });
 

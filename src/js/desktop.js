@@ -251,13 +251,17 @@
     if (next) switchDesktop(next.id);
   }
 
+  let saveAppsTimer = null;
   function saveOpenApps() {
-    try {
-      const apps = [...wins.values()].filter((w) => !w.el.hidden).map((w) => w.app);
-      localStorage.setItem("anymousdex-open-apps", JSON.stringify(apps));
-    } catch (err) {
-      /* ignora */
-    }
+    clearTimeout(saveAppsTimer);
+    saveAppsTimer = setTimeout(() => {
+      try {
+        const apps = [...wins.values()].filter((w) => !w.el.hidden).map((w) => w.app);
+        localStorage.setItem("anymousdex-open-apps", JSON.stringify(apps));
+      } catch (err) {
+        /* ignora */
+      }
+    }, 300);
   }
 
   let heavyStatsOn = null;
@@ -1181,6 +1185,7 @@
   const extButtons = new Map();
 
   async function refreshExtWindows() {
+    if (document.hidden) return;
     if (!window.anymousdex.system || !window.anymousdex.system.extWindows) return;
     let list = [];
     try {
