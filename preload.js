@@ -63,6 +63,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
     openFile: () => ipcRenderer.invoke('dialog:openFile'),
     saveFile: (path, content) => ipcRenderer.invoke('dialog:saveFile', { path, content }),
     openImage: () => ipcRenderer.invoke('dialog:openImage'),
+    openMedia: () => ipcRenderer.invoke('dialog:openMedia'),
   },
   browser: {
     onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),

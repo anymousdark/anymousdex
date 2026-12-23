@@ -22,6 +22,7 @@
     calendar: { title: "Calendário", icon: "icon-calendar", w: 400, h: 500 },
     notes: { title: "Notas", icon: "icon-notes", w: 520, h: 460 },
     images: { title: "Imagens", icon: "icon-images", w: 900, h: 620 },
+    media: { title: "Mídia", icon: "icon-video", w: 980, h: 620 },
     paint: { title: "Paint", icon: "icon-editor", w: 920, h: 620 },
     timer: { title: "Cronômetro", icon: "icon-timer", w: 430, h: 460 },
     todo: { title: "Tarefas", icon: "icon-todo", w: 500, h: 560 },

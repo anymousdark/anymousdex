@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' file: data: blob:; font-src 'self'" />
   <title>AnymousDEX</title>
   <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css" />
@@ -249,6 +249,12 @@
     <symbol id="icon-todo" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 9l1.6 1.6 2.9-3M7 15l1.6 1.6 2.9-3M14 9.5h3.5M14 15.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.3l-5.38 2.85 1.03-6L3.3 9.9l6-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-media-play" viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z" fill="currentColor"/></symbol>
+    <symbol id="icon-media-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" fill="currentColor"/></symbol>
+    <symbol id="icon-media-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" fill="currentColor"/></symbol>
+    <symbol id="icon-media-prev" viewBox="0 0 24 24"><path d="M6 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 5.5v13L8.5 12z" fill="currentColor"/></symbol>
+    <symbol id="icon-media-next" viewBox="0 0 24 24"><path d="M18 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 5.5v13L15.5 12z" fill="currentColor"/></symbol>
+    <symbol id="icon-media-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="icon-ui-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-ui-undo" viewBox="0 0 24 24"><path d="M9 8H15.5a5.5 5.5 0 0 1 0 11H12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.5 4.5L9 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -721,6 +727,65 @@
         </div>
       </section>
 
+      <section class="win" data-app="media" hidden>
+        <header class="win-titlebar">
+          <img class="ic win-icon" data-icon="mime-video" data-icon-size="16" alt="" draggable="false">
+          <span class="win-title">Mídia</span>
+          <div class="win-controls">
+            <button class="wbtn" data-win-action="minimize" title="Minimizar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 5h10"/></svg></button>
+            <button class="wbtn" data-win-action="maximize" title="Maximizar"><svg viewBox="0 0 10 10" class="wsvg"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+            <button class="wbtn danger" data-win-action="close" title="Fechar"><svg viewBox="0 0 10 10" class="wsvg"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+          </div>
+        </header>
+        <div class="win-body">
+          <div class="media">
+            <div class="media-main" id="media-main">
+              <div class="media-stage" id="media-stage">
+                <video id="media-video" preload="metadata"></video>
+                <div class="media-audio" id="media-audio" hidden>
+                  <img class="ic" data-icon="mime-audio" data-icon-size="72" alt="" draggable="false">
+                  <span id="media-audio-name"></span>
+                </div>
+                <div class="media-empty" id="media-empty">
+                  <img class="ic" data-icon="mime-video" data-icon-size="48" alt="" draggable="false">
+                  <p>Nenhum arquivo aberto</p>
+                  <p class="dim">Abra um arquivo de áudio ou vídeo com “Abrir” (Ctrl+O).</p>
+                </div>
+                <div class="media-error" id="media-error" hidden></div>
+              </div>
+              <div class="media-controls">
+                <div class="media-progress-row">
+                  <span id="media-time">00:00</span>
+                  <input type="range" id="media-seek" min="0" max="0" step="0.1" value="0" aria-label="Progresso">
+                  <span id="media-duration">00:00</span>
+                </div>
+                <div class="media-buttons">
+                  <button class="media-btn" id="media-open" title="Abrir arquivos (Ctrl+O)"><svg class="ic"><use href="#icon-folder"/></svg></button>
+                  <button class="media-btn" id="media-prev" title="Anterior"><svg class="ic"><use href="#icon-media-prev"/></svg></button>
+                  <button class="media-btn play" id="media-play" title="Reproduzir (Espaço)"><svg class="ic"><use href="#icon-media-play"/></svg></button>
+                  <button class="media-btn" id="media-stop" title="Parar"><svg class="ic"><use href="#icon-media-stop"/></svg></button>
+                  <button class="media-btn" id="media-next" title="Próximo"><svg class="ic"><use href="#icon-media-next"/></svg></button>
+                  <span class="media-spacer"></span>
+                  <button class="media-btn" id="media-mute" title="Mudo"><svg class="ic"><use href="#icon-volume"/></svg></button>
+                  <input type="range" class="media-volume" id="media-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+                  <button class="media-btn" id="media-fullscreen" title="Tela cheia (F)"><svg class="ic"><use href="#icon-media-fullscreen"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <aside class="media-playlist" aria-label="Playlist">
+              <div class="media-playlist-head">
+                <span>Playlist</span>
+                <span class="dim" id="media-count">0</span>
+                <button class="tbtn media-clear" id="media-clear" title="Limpar playlist">Limpar</button>
+              </div>
+              <div class="media-list" id="media-list" role="listbox" aria-label="Arquivos da playlist">
+                <div class="media-list-empty" id="media-list-empty">Nenhum arquivo na playlist.</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
       <section class="win" data-app="paint" hidden>
         <header class="win-titlebar">
           <img class="ic win-icon" data-icon="mime-image" data-icon-size="16" alt="" draggable="false">
@@ -1073,6 +1138,7 @@
           <button class="start-app" data-app="calendar" data-label="Calendário"><span class="sa-icon"><img class="ic" data-icon="calendar" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Calendário</span></button>
           <button class="start-app" data-app="notes" data-label="Notas"><span class="sa-icon"><img class="ic" data-icon="notes" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Notas</span></button>
           <button class="start-app" data-app="images" data-label="Imagens"><span class="sa-icon"><img class="ic" data-icon="images" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Imagens</span></button>
+          <button class="start-app" data-app="media" data-label="Mídia"><span class="sa-icon"><img class="ic" data-icon="mime-video" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Mídia</span></button>
           <button class="start-app" data-app="paint" data-label="Paint"><span class="sa-icon"><img class="ic" data-icon="mime-image" data-icon-size="20" alt="" draggable="false"></span><span class="sa-name">Paint</span></button>
           <button class="start-app" data-app="timer" data-label="Cronômetro"><span class="sa-icon"><svg class="ic"><use href="#icon-timer"/></svg></span><span class="sa-name">Cronômetro</span></button>
           <button class="start-app" data-app="todo" data-label="Tarefas"><span class="sa-icon"><svg class="ic"><use href="#icon-todo"/></svg></span><span class="sa-name">Tarefas</span></button>
@@ -1096,6 +1162,7 @@
           </button>
           <button class="tile tile-orange start-app" data-app="notes" data-label="Notas"><img class="ic" data-icon="notes" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Notas</span></button>
           <button class="tile tile-purple start-app" data-app="images" data-label="Imagens"><img class="ic" data-icon="images" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Imagens</span></button>
+          <button class="tile tile-rose start-app" data-app="media" data-label="Mídia"><img class="ic" data-icon="mime-video" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Mídia</span></button>
           <button class="tile tile-rose start-app" data-app="paint" data-label="Paint"><img class="ic" data-icon="mime-image" data-icon-size="34" alt="" draggable="false"><span class="tile-label">Paint</span></button>
           <button class="tile tile-cyan start-app" data-app="timer" data-label="Cronômetro"><svg class="ic"><use href="#icon-timer"/></svg><span class="tile-label">Cronômetro</span></button>
           <button class="tile tile-lime start-app" data-app="todo" data-label="Tarefas"><svg class="ic"><use href="#icon-todo"/></svg><span class="tile-label">Tarefas</span></button>
@@ -1299,6 +1366,7 @@
   <script src="js/calendar.js"></script>
   <script src="js/notes.js"></script>
   <script src="js/images.js"></script>
+  <script src="js/media.js"></script>
   <script src="js/paint.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/todo.js"></script>

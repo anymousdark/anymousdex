@@ -1303,6 +1303,22 @@ function registerFilesIpc() {
     }
   });
 
+  ipcMain.handle('dialog:openMedia', async () => {
+    if (!mainWindow) return null;
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: 'Abrir mídia',
+      properties: ['openFile', 'multiSelections'],
+      filters: [
+        { name: 'Mídia (áudio e vídeo)', extensions: ['mp4', 'm4v', 'webm', 'ogv', 'ogg', 'mov', 'mkv', 'avi', 'mp3', 'm4a', 'aac', 'wav', 'flac', 'oga', 'opus', 'wma'] },
+        { name: 'Vídeo', extensions: ['mp4', 'm4v', 'webm', 'ogv', 'mov', 'mkv', 'avi'] },
+        { name: 'Áudio', extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'oga', 'opus', 'wma'] },
+        { name: 'Todos os arquivos', extensions: ['*'] },
+      ],
+    });
+    if (result.canceled || !result.filePaths.length) return null;
+    return result.filePaths;
+  });
+
   ipcMain.handle('dialog:openImage', async () => {
     if (!mainWindow) return null;
     const result = await dialog.showOpenDialog(mainWindow, {
