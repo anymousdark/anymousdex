@@ -66,6 +66,13 @@ contextBridge.exposeInMainWorld('anymousdex', {
   browser: {
     onOpenUrl: (cb) => ipcRenderer.on('browser:open-url', (event, url) => cb(url)),
   },
+  clipboard: {
+    list: () => ipcRenderer.invoke('clipboard:list'),
+    copy: (id) => ipcRenderer.invoke('clipboard:copy', id),
+    remove: (id) => ipcRenderer.invoke('clipboard:remove', id),
+    clear: () => ipcRenderer.invoke('clipboard:clear'),
+    onChange: (cb) => ipcRenderer.on('clipboard:changed', () => cb()),
+  },
   onOpenPath: (cb) => ipcRenderer.on('shell:open-path', (event, item) => cb(item)),
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),

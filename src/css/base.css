@@ -3414,6 +3414,138 @@ webview.browser-webview {
 }
 
 /* ------------------------------------------------------------------ */
+/* Histórico da área de transferência (Win+V)                          */
+/* ------------------------------------------------------------------ */
+
+#clipboard-flyout {
+  right: 8px;
+  bottom: 46px;
+  width: 352px;
+  max-height: min(480px, calc(100vh - 90px));
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #3f3f3f;
+}
+
+.cb-head-ic {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.cb-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-head .ac-link {
+  flex: 0 0 auto;
+}
+
+.cb-head .ac-link:disabled {
+  color: #7a7a7a;
+  pointer-events: none;
+}
+
+.cb-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cb-empty {
+  padding: 28px 8px;
+  text-align: center;
+  color: #b5b5b5;
+  font-size: 12px;
+}
+
+.cb-item {
+  padding: 8px 9px;
+  background: #333333;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.cb-item:hover,
+.cb-item.active {
+  background: #3f3f3f;
+}
+
+.cb-item.active {
+  border-color: #6aa8dc;
+}
+
+.cb-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-height: 2.7em;
+  color: #f2f2f2;
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: #9c9c9c;
+  font-size: 10px;
+}
+
+.cb-remove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #bdbdbd;
+  cursor: pointer;
+}
+
+.cb-remove:hover {
+  background: #4a4a4a;
+  color: #ffffff;
+}
+
+.cb-remove .ic {
+  width: 11px;
+  height: 11px;
+}
+
+.cb-foot {
+  padding: 7px 12px;
+  border-top: 1px solid #3f3f3f;
+  color: #a9a9a9;
+  font-size: 10.5px;
+}
+
+/* ------------------------------------------------------------------ */
 /* Notificações (toasts)                                               */
 /* ------------------------------------------------------------------ */
 
@@ -5079,7 +5211,8 @@ body.no-transparency #task-view-overlay {
 }
 
 #calendar-flyout,
-#tray-menu {
+#tray-menu,
+#clipboard-flyout {
   bottom: calc(46px + var(--bottom-inset, 0px));
   right: var(--right-inset, 0px);
 }

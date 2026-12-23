@@ -1499,6 +1499,10 @@
       toggleTaskView(true);
       return true;
     }
+    if (key === "v" && !ev.ctrlKey && !ev.altKey) {
+      if (window.AdexFlyouts && window.AdexFlyouts.toggleClipboard) window.AdexFlyouts.toggleClipboard();
+      return true;
+    }
     if (key === "s" && ev.shiftKey) {
       takeScreenshot();
       return true;

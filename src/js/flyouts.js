@@ -15,6 +15,7 @@
     tray: { el: () => $("tray-menu"), btn: () => $("tray-chevron") },
     power: { el: () => $("power-menu"), btn: null },
     user: { el: () => $("user-menu"), btn: () => $("start-user") },
+    clipboard: { el: () => $("clipboard-flyout"), btn: null },
   };
 
   let openPanel = null;
@@ -59,6 +60,8 @@
       renderCalendarFlyout();
     } else if (id === "tray") {
       populateTrayMenu();
+    } else if (id === "clipboard") {
+      refreshClipboardHistory();
     }
     el.classList.remove("hidden");
     const btn = p.btn && p.btn();
@@ -899,6 +902,158 @@
     });
   }
 
+  // ------------------------------------------------------------------ //
+  // Histórico da área de transferência (Win+V)
+  // ------------------------------------------------------------------ //
+
+  let clipItems = [];
+  let clipActive = 0;
+
+  function clipboardApi() {
+    return (window.anymousdex && window.anymousdex.clipboard) || null;
+  }
+
+  function clipRelativeTime(ts) {
+    const secs = Math.max(0, Math.round((Date.now() - Number(ts || 0)) / 1000));
+    if (secs < 60) return "agora";
+    const mins = Math.floor(secs / 60);
+    if (mins < 60) return `há ${mins} min`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `há ${hours} h`;
+    return `há ${Math.floor(hours / 24)} d`;
+  }
+
+  function renderClipboardHistory() {
+    const list = $("cb-list");
+    if (!list) return;
+    const clearBtn = $("cb-clear");
+    if (clearBtn) clearBtn.disabled = clipItems.length === 0;
+    if (!clipItems.length) {
+      list.innerHTML = '<div class="cb-empty">Nada copiado ainda.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    clipItems.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "cb-item" + (idx === clipActive ? " active" : "");
+      row.dataset.id = String(item.id);
+      row.title = item.text;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", idx === clipActive ? "true" : "false");
+
+      const text = document.createElement("div");
+      text.className = "cb-text";
+      text.textContent = item.text;
+
+      const meta = document.createElement("div");
+      meta.className = "cb-meta";
+      const time = document.createElement("span");
+      time.className = "cb-time";
+      time.textContent = clipRelativeTime(item.time);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "cb-remove";
+      remove.dataset.remove = String(item.id);
+      remove.title = "Remover do histórico";
+      remove.innerHTML = '<svg class="ic"><use href="#icon-ui-close"/></svg>';
+      meta.appendChild(time);
+      meta.appendChild(remove);
+
+      row.appendChild(text);
+      row.appendChild(meta);
+      list.appendChild(row);
+    });
+    const active = list.querySelector(".cb-item.active");
+    if (active && typeof active.scrollIntoView === "function") active.scrollIntoView({ block: "nearest" });
+  }
+
+  async function refreshClipboardHistory() {
+    const api = clipboardApi();
+    if (!api) return;
+    let items = [];
+    try {
+      items = (await api.list()) || [];
+    } catch (err) {
+      items = [];
+    }
+    clipItems = items;
+    if (clipActive >= clipItems.length) clipActive = Math.max(0, clipItems.length - 1);
+    renderClipboardHistory();
+  }
+
+  async function copyClipboardItem(id) {
+    const api = clipboardApi();
+    if (!api) return;
+    await api.copy(id);
+    togglePanel("clipboard", false);
+  }
+
+  async function removeClipboardItem(id) {
+    const api = clipboardApi();
+    if (!api) return;
+    await api.remove(id);
+    await refreshClipboardHistory();
+  }
+
+  async function clearClipboardHistory() {
+    const api = clipboardApi();
+    if (!api) return;
+    await api.clear();
+    clipActive = 0;
+    await refreshClipboardHistory();
+  }
+
+  const cbList = $("cb-list");
+  if (cbList) {
+    cbList.addEventListener("click", (ev) => {
+      const removeBtn = ev.target.closest("[data-remove]");
+      if (removeBtn) {
+        ev.stopPropagation();
+        removeClipboardItem(Number(removeBtn.dataset.remove));
+        return;
+      }
+      const row = ev.target.closest(".cb-item");
+      if (row) copyClipboardItem(Number(row.dataset.id));
+    });
+  }
+  const cbClear = $("cb-clear");
+  if (cbClear) cbClear.addEventListener("click", () => clearClipboardHistory());
+
+  // Navegação por teclado enquanto o flyout está aberto (captura antes do
+  // terminal/xterm para as setas e o Enter funcionarem com qualquer foco).
+  document.addEventListener(
+    "keydown",
+    (ev) => {
+      if (openPanel !== "clipboard") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!clipItems.length) return;
+        const dir = ev.key === "ArrowDown" ? 1 : -1;
+        clipActive = (clipActive + dir + clipItems.length) % clipItems.length;
+        renderClipboardHistory();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const item = clipItems[clipActive];
+        if (item) copyClipboardItem(item.id);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        togglePanel("clipboard", false);
+      }
+    },
+    true
+  );
+
+  const clipApi = clipboardApi();
+  if (clipApi && clipApi.onChange) {
+    clipApi.onChange(() => {
+      if (openPanel === "clipboard") refreshClipboardHistory();
+    });
+  }
+
   // Tela de bloqueio: clique mostra o login; Enter/clique em "→" entra.
   const lockScreen = $("lock-screen");
   if (lockScreen) {
@@ -1038,6 +1193,7 @@
     toggleUserMenu,
     toggleTrayMenu: (force) => togglePanel("tray", force),
     toggleCalendar: (force) => togglePanel("calendar", force),
+    toggleClipboard: (force) => togglePanel("clipboard", force),
     closeAll,
     lock,
     unlock,

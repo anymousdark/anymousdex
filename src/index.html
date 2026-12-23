@@ -44,6 +44,7 @@
     <symbol id="icon-volume-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="icon-sleep" viewBox="0 0 24 24"><path d="M19.5 14.8A8 8 0 0 1 9.2 4.5 8 8 0 1 0 19.5 14.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 4.5h4l-4 4.5h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v4L4.5 16v1h15v-1l-2-3.5v-4A5.5 5.5 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 19.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.2" fill="currentColor"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M19.8 12a7.8 7.8 0 1 1-2.3-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.8 4.2v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1218,6 +1219,17 @@
   </aside>
   <div id="power-menu" class="flyout-menu hidden"></div>
   <div id="user-menu" class="flyout-menu hidden"></div>
+
+  <!-- ==================== HISTÓRICO DE COPIADOS (Win+V) ============== -->
+  <aside id="clipboard-flyout" class="flyout-menu hidden" aria-label="Histórico da área de transferência">
+    <div class="cb-head">
+      <svg class="ic cb-head-ic"><use href="#icon-clipboard"/></svg>
+      <span class="cb-title">Histórico da área de transferência</span>
+      <button id="cb-clear" class="ac-link" type="button" title="Limpar histórico">Limpar tudo</button>
+    </div>
+    <div id="cb-list" class="cb-list" role="listbox" aria-label="Itens copiados"></div>
+    <div class="cb-foot">Super+V abre · ↑/↓ navega · Enter copia · Esc fecha</div>
+  </aside>
   <div id="toast-stack"></div>
 
   <!-- ========================= TELA DE BLOQUEIO ====================== -->

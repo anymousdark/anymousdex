@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen, clipboard } = require('electron');
 const { execFile } = require('child_process');
 const path = require('path');
 const os = require('os');
@@ -330,6 +330,87 @@ async function listSystemApps() {
   }
   apps.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return apps;
+}
+
+// ---------------------------------------------------------------------------
+// Histórico da área de transferência (estilo Win+V, somente em memória)
+// ---------------------------------------------------------------------------
+
+const CLIP_MAX_ITEMS = 25;
+const CLIP_MAX_CHARS = 100 * 1024; // ~100 KB por item
+const CLIP_POLL_MS = 700;
+
+let clipHistory = []; // [{ id, text, time }] — mais recente primeiro
+let clipNextId = 1;
+let clipLastText = null;
+let clipPolling = false;
+
+function notifyClipboardChanged() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('clipboard:changed');
+  }
+}
+
+function pushClipboardText(raw) {
+  if (typeof raw !== 'string') return;
+  if (!raw.trim()) return;
+  const text = raw.length > CLIP_MAX_CHARS ? raw.slice(0, CLIP_MAX_CHARS) : raw;
+  if (clipHistory.length && clipHistory[0].text === text) return;
+  // Duplicado: sai do meio da lista e volta para o topo.
+  clipHistory = clipHistory.filter((item) => item.text !== text);
+  clipHistory.unshift({ id: clipNextId++, text, time: Date.now() });
+  if (clipHistory.length > CLIP_MAX_ITEMS) clipHistory.length = CLIP_MAX_ITEMS;
+  notifyClipboardChanged();
+}
+
+// O clipboard do Electron 45 é assíncrono (Promises); evita leituras concorrentes.
+async function pollClipboard() {
+  if (clipPolling) return;
+  clipPolling = true;
+  try {
+    const text = await clipboard.readText();
+    if (typeof text !== 'string') return;
+    if (text === clipLastText) return;
+    clipLastText = text;
+    pushClipboardText(text);
+  } catch (err) {
+    // sem dono da seleção ou sem servidor gráfico: tenta de novo depois
+  } finally {
+    clipPolling = false;
+  }
+}
+
+function registerClipboardIpc() {
+  ipcMain.handle('clipboard:list', () => clipHistory.map(({ id, text, time }) => ({ id, text, time })));
+
+  ipcMain.handle('clipboard:copy', async (event, id) => {
+    const item = clipHistory.find((it) => it.id === Number(id));
+    if (!item) return { ok: false };
+    await clipboard.writeText(item.text);
+    clipLastText = item.text;
+    clipHistory = clipHistory.filter((it) => it !== item);
+    item.time = Date.now();
+    clipHistory.unshift(item);
+    notifyClipboardChanged();
+    return { ok: true };
+  });
+
+  ipcMain.handle('clipboard:remove', (event, id) => {
+    const n = Number(id);
+    const before = clipHistory.length;
+    clipHistory = clipHistory.filter((it) => it.id !== n);
+    if (clipHistory.length !== before) notifyClipboardChanged();
+    return { ok: true };
+  });
+
+  ipcMain.handle('clipboard:clear', () => {
+    clipHistory = [];
+    notifyClipboardChanged();
+    return { ok: true };
+  });
+
+  setInterval(pollClipboard, CLIP_POLL_MS);
+  pollClipboard();
 }
 
 function registerWindowIpc() {
@@ -1243,6 +1324,7 @@ if (!gotLock) {
     registerWindowIpc();
     registerPtyIpc();
     registerFilesIpc();
+    registerClipboardIpc();
 
     setInterval(pollLight, 1000);
     pollLight();
