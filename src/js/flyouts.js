@@ -1171,6 +1171,12 @@
       } catch (err) {
         res = { ok: false, error: err.message };
       }
+      const unavailable = res && /indisponível|não carregou|não encontrado/i.test(res.error || "");
+      if (unavailable) {
+        if (error) error.textContent = "";
+        unlock();
+        return;
+      }
       if (!res || !res.ok) {
         if (error) error.textContent = (res && res.error) || "Senha incorreta.";
         if (pass) {

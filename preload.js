@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('anymousdex', {
   system: {
     apps: () => ipcRenderer.invoke('sys:apps'),
     version: () => ipcRenderer.invoke('sys:version'),
+    displays: () => ipcRenderer.invoke('sys:displays'),
     metrics: () => ipcRenderer.invoke('sys:app-metrics'),
     session: () => ipcRenderer.invoke('sys:session'),
     screenshot: () => ipcRenderer.invoke('shell:screenshot'),

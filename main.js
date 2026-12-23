@@ -2015,6 +2015,17 @@ if (!gotLock) {
 
     ipcMain.handle('sys:static', () => getStaticInfo());
 
+  ipcMain.handle('sys:displays', () => {
+    const primary = screen.getPrimaryDisplay();
+    return screen.getAllDisplays().map((d) => ({
+      id: d.id,
+      primary: d.id === primary.id,
+      size: [d.size.width, d.size.height],
+      workArea: [d.workArea.width, d.workArea.height],
+      scaleFactor: d.scaleFactor,
+    }));
+  });
+
     setInterval(() => {
       if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
       const cwd = activeCwd();

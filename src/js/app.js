@@ -161,6 +161,7 @@
   const deskIconSizeSel = $("set-desk-icon-size");
   const taskbarIconSizeSel = $("set-taskbar-icon-size");
   const uiScaleSel = $("set-ui-scale");
+  const displayScaleSel = $("set-display-scale");
   const taskbarLabelsChk = $("set-taskbar-labels");
   const tileSizeSel = $("set-tile-size");
   const iconStyleSel = $("set-icon-style");
@@ -212,6 +213,7 @@
 
   function openSettings() {
     syncSettingsInputs();
+    refreshDisplays();
     if (window.AdexDesktop) window.AdexDesktop.openApp("settings");
     refreshSettingsHardware();
     refreshSectionExtras(activeSettingsSection());
@@ -248,6 +250,7 @@
     if (deskIconSizeSel) deskIconSizeSel.value = localStorage.getItem("anymousdex-desktop-icon-size") || "medium";
     if (taskbarIconSizeSel) taskbarIconSizeSel.value = localStorage.getItem("anymousdex-taskbar-icon-size") || "medium";
     if (uiScaleSel) uiScaleSel.value = String(S.get("uiScale") || 100);
+    if (displayScaleSel) displayScaleSel.value = String(S.get("uiScale") || 100);
     if (taskbarLabelsChk) taskbarLabelsChk.checked = Boolean(S.get("taskbarLabels"));
     if (autoHideTaskbarChk) autoHideTaskbarChk.checked = Boolean(S.get("autoHideTaskbar"));
     if (tileSizeSel) tileSizeSel.value = S.get("tileSize") || "medium";
@@ -503,8 +506,40 @@
       const value = parseInt(uiScaleSel.value, 10) || 100;
       AdexSettings.set("uiScale", value);
       applyUiScale(value);
+      if (displayScaleSel) displayScaleSel.value = String(value);
     });
   }
+  if (displayScaleSel) {
+    displayScaleSel.addEventListener("change", () => {
+      const value = parseInt(displayScaleSel.value, 10) || 100;
+      AdexSettings.set("uiScale", value);
+      applyUiScale(value);
+      if (uiScaleSel) uiScaleSel.value = String(value);
+    });
+  }
+
+  const COMMON_RES = [[1366, 768], [1280, 720], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440], [3840, 2160]];
+  async function refreshDisplays() {
+    const info = $("display-info");
+    if (!info) return;
+    const current = [window.screen.width, window.screen.height];
+    let monitors = [];
+    try {
+      monitors = window.anymousdex.system.displays ? await window.anymousdex.system.displays() : [];
+    } catch (err) {
+      monitors = [];
+    }
+    info.textContent = monitors.length
+      ? monitors.map((d) => `${d.primary ? "Principal" : "Monitor"} ${d.size[0]}x${d.size[1]} (escala ${d.scaleFactor}x)`).join(" · ")
+      : `${current[0]}x${current[1]}`;
+    const cur = $("display-current");
+    if (cur) cur.textContent = `${current[0]}x${current[1]} · janela ${window.innerWidth}x${window.innerHeight} · DPR ${window.devicePixelRatio}`;
+    const list = $("display-res-list");
+    if (list) {
+      list.innerHTML = COMMON_RES.map(([w, h]) => `<span class="chip${w === current[0] && h === current[1] ? " active" : ""}">${w}x${h}</span>`).join("");
+    }
+  }
+  refreshDisplays();
   if (taskbarLabelsChk) {
     taskbarLabelsChk.addEventListener("change", () => {
       AdexSettings.set("taskbarLabels", taskbarLabelsChk.checked);

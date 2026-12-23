@@ -16,7 +16,7 @@ window.AdexSettings = (() => {
     autoSync: true,
     autoHideTaskbar: false,
     termCopyOnSelect: false,
-    lockPassword: false,
+    lockPassword: true,
     cornerRadius: 0,
     taskbarPosition: "bottom",
     clockSeconds: false,
