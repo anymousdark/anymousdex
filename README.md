@@ -118,8 +118,8 @@ que funcionam de verdade.
   abrir imagem, desfazer e salvar PNG
 - **Cronômetro** com voltas, **Tarefas** (lista com filtros e salvamento automático) e
   **Captura de tela** (preview, atraso de 3s e salvar como)
-- Calculadora com **histórico** (clique para reutilizar), Calendário, Notas (salvamento automático)
-- Visualizador de imagens com **zoom, rotação, ajustar e navegar pela pasta**
+- Calculadora com **histórico** (clique para reutilizar) e **memória** (MC/MR/M+/M−), Calendário, Notas (salvamento automático)
+- Visualizador de imagens com **zoom, rotação, ajustar, navegar pela pasta** e definir como papel de parede
 
 **Janelas**
 - Arrastar, **redimensionar pelas 8 bordas/cantos com o cursor certo** (`ns/ew/nesw/nwse-resize`),

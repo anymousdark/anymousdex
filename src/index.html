@@ -587,6 +587,13 @@
         </header>
         <div class="win-body">
           <div class="calc">
+            <div class="calc-mem">
+              <span id="calc-mem-ind" hidden>M</span>
+              <button data-mem="mc" title="Limpar memória">MC</button>
+              <button data-mem="mr" title="Ler memória">MR</button>
+              <button data-mem="m+" title="Somar à memória">M+</button>
+              <button data-mem="m-" title="Subtrair da memória">M−</button>
+            </div>
             <output id="calc-display">0</output>
             <div class="calc-history" id="calc-history" hidden>
               <div class="calc-history-head"><span>Histórico</span><button id="calc-history-clear" title="Limpar histórico"><svg class="ic"><use href="#icon-ui-close"/></svg></button></div>
@@ -682,6 +689,7 @@
               <button class="tbtn" id="img-zoom-in" title="Aumentar zoom (+)">+</button>
               <button class="tbtn" id="img-rotate" title="Girar (R)"><svg class="ic"><use href="#icon-ui-refresh"/></svg></button>
               <button class="tbtn" id="img-fit" title="Ajustar (0)">Ajustar</button>
+              <button class="tbtn" id="img-wallpaper" title="Usar como papel de parede">Papel de parede</button>
               <span id="img-path" class="toolbar-label dim"></span>
             </div>
             <div class="images-stage" id="images-stage"><span class="dim">nenhuma imagem aberta</span></div>

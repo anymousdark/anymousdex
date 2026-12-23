@@ -41,6 +41,30 @@
     renderHistory();
   }
 
+  // memória da calculadora
+  let memory = 0;
+  const memInd = document.getElementById("calc-mem-ind");
+  const currentValue = () => {
+    const result = evaluate(expr);
+    return result == null ? parseFloat(expr) || 0 : result;
+  };
+  const renderMemory = () => {
+    if (memInd) memInd.hidden = memory === 0;
+  };
+  for (const btn of document.querySelectorAll("[data-mem]")) {
+    btn.addEventListener("click", () => {
+      const op = btn.dataset.mem;
+      if (op === "mc") memory = 0;
+      else if (op === "mr") {
+        expr = String(memory);
+        render();
+      } else if (op === "m+") memory += currentValue();
+      else if (op === "m-") memory -= currentValue();
+      renderMemory();
+    });
+  }
+  renderMemory();
+
   historyClear.addEventListener("click", () => {
     history = [];
     localStorage.removeItem(HISTORY_KEY);

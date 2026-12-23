@@ -112,6 +112,21 @@
   $("img-zoom-in").addEventListener("click", () => setZoom(zoom + 0.2));
   $("img-zoom-out").addEventListener("click", () => setZoom(zoom - 0.2));
   $("img-fit").addEventListener("click", () => setZoom(1));
+  const wallpaperBtn = $("img-wallpaper");
+  if (wallpaperBtn) {
+    wallpaperBtn.addEventListener("click", () => {
+      if (!current || !current.dataUrl) return;
+      if (current.dataUrl.length > 4 * 1024 * 1024) {
+        if (window.AdexFlyouts) window.AdexFlyouts.notify({ title: "Papel de parede", body: "Imagem grande demais para guardar como papel de parede.", icon: "icon-images" });
+        return;
+      }
+      if (window.AdexSettings) {
+        AdexSettings.set("wallpaper", current.dataUrl);
+        if (window.AdexFlyouts) window.AdexFlyouts.notify({ title: "Papel de parede", body: "Imagem aplicada na área de trabalho.", icon: "icon-images" });
+      }
+    });
+  }
+
   $("img-rotate").addEventListener("click", () => {
     rotation = (rotation + 90) % 360;
     render();
