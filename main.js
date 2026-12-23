@@ -1019,7 +1019,14 @@ function registerFilesIpc() {
         while (fs.existsSync(dest)) dest = path.join(path.dirname(original), `${base} (${n++})${ext}`);
       }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.renameSync(resolved, dest);
+      try {
+        fs.renameSync(resolved, dest);
+      } catch (err) {
+        if (err.code !== 'EXDEV') throw err;
+        // Lixeira em outro sistema de arquivos (ex.: /tmp): copia e apaga.
+        fs.cpSync(resolved, dest, { recursive: true });
+        fs.rmSync(resolved, { recursive: true, force: true });
+      }
       try {
         fs.unlinkSync(infoFile);
       } catch (err) {

@@ -1585,6 +1585,103 @@ body.dragging webview { pointer-events: none; }
   font-size: 12px;
 }
 
+/* Abas do Explorador */
+.exp-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 6px 0;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.exp-tab-list {
+  display: flex;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.exp-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.exp-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 108px;
+  max-width: 200px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.exp-tab:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+
+.exp-tab.active {
+  background: var(--bg-panel);
+  color: var(--text);
+  border-color: var(--border);
+  border-bottom-color: var(--accent);
+}
+
+.exp-tab-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.exp-tab-close {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+.exp-tab-close:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.exp-tab-close .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.exp-tab-add {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  border-radius: 2px;
+}
+
+.exp-tab-add:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
 .exp-nav {
   display: flex;
   align-items: center;

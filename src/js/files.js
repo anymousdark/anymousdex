@@ -26,6 +26,8 @@
   const btnDelete = $("exp-delete");
   const btnRestore = $("exp-restore");
   const btnEmptyTrash = $("exp-empty-trash");
+  const tabListEl = $("exp-tab-list");
+  const tabAddBtn = $("exp-tab-add");
 
   const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "avif"]);
   const AUDIO_EXT = new Set(["mp3", "wav", "ogg", "flac", "m4a", "opus", "aac"]);
@@ -79,6 +81,10 @@
   for (const [id, key] of Object.entries(PLACE_ICON_KEYS)) PLACE_ICONS[id] = icon(key, 16);
 
   let places = [];
+  // Abas: cada aba guarda o seu próprio estado; as variáveis abaixo são a visão da aba ativa.
+  let tabs = [];
+  let tabSeq = 0;
+  let activeTab = null;
   let currentDir = null;
   let entries = [];
   let history = [];
@@ -182,6 +188,191 @@
 
   function setStatus(msg) {
     statusEl.textContent = msg || "";
+  }
+
+  // ------------------------------------------------------------------ //
+  // Abas
+  // ------------------------------------------------------------------ //
+
+  function homePath() {
+    const home = places.find((p) => p.id === "home");
+    return home ? home.path : "/";
+  }
+
+  function freshTabState() {
+    return {
+      dir: null,
+      entries: [],
+      history: [],
+      histIdx: -1,
+      selected: null,
+      selection: new Set(),
+      anchor: null,
+      sort: { key: "name", dir: 1 },
+      showHidden: false,
+      filterText: "",
+      scrollTop: 0,
+    };
+  }
+
+  function createTab() {
+    const tab = { id: ++tabSeq, ...freshTabState() };
+    tabs.push(tab);
+    return tab;
+  }
+
+  function snapshotActive() {
+    if (!activeTab) return;
+    activeTab.dir = currentDir;
+    activeTab.entries = entries;
+    activeTab.history = history.slice();
+    activeTab.histIdx = histIdx;
+    activeTab.selected = selected;
+    activeTab.selection = new Set(selection);
+    activeTab.anchor = anchor;
+    activeTab.sort = { ...sort };
+    activeTab.showHidden = showHidden;
+    activeTab.filterText = filterText;
+    activeTab.scrollTop = listWrap.scrollTop;
+  }
+
+  function applyTabState(tab) {
+    currentDir = tab.dir;
+    entries = tab.entries || [];
+    history = tab.history.slice();
+    histIdx = tab.histIdx;
+    selected = tab.selected;
+    selection = new Set(tab.selection);
+    anchor = tab.anchor;
+    sort = { ...tab.sort };
+    showHidden = tab.showHidden;
+    filterText = tab.filterText;
+    searchInput.value = filterText;
+    hiddenChk.checked = showHidden;
+    pathInput.value = currentDir || "";
+    searchInput.placeholder = currentDir ? `Pesquisar em ${dirLabel()}` : "Pesquisar";
+    setFolderTitle();
+    updateSortHeaders();
+    updateSidebarActive();
+    renderRows();
+    listWrap.scrollTop = tab.scrollTop || 0;
+  }
+
+  function tabLabel(tab) {
+    if (!tab.dir) return "Início";
+    const place = places.find((p) => p.path === tab.dir);
+    if (place) return place.label;
+    return baseName(tab.dir) || tab.dir;
+  }
+
+  function renderTabBar() {
+    if (!tabListEl) return;
+    tabListEl.innerHTML = "";
+    for (const tab of tabs) {
+      const el = document.createElement("button");
+      el.className = "exp-tab" + (tab === activeTab ? " active" : "");
+      el.dataset.tabId = String(tab.id);
+      el.title = tab.dir || "Início";
+      el.setAttribute("role", "tab");
+      el.setAttribute("aria-selected", tab === activeTab ? "true" : "false");
+
+      const title = document.createElement("span");
+      title.className = "exp-tab-title";
+      title.textContent = tabLabel(tab);
+
+      const close = document.createElement("span");
+      close.className = "exp-tab-close";
+      close.title = "Fechar aba (Ctrl+W)";
+      close.innerHTML = '<svg class="ic"><use href="#icon-ui-close"/></svg>';
+
+      el.append(title, close);
+      el.addEventListener("click", (ev) => {
+        if (ev.target.closest(".exp-tab-close")) return;
+        setActiveTab(tab);
+      });
+      close.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closeTab(tab);
+      });
+      // clique do meio (com ou sem Alt) fecha a aba
+      el.addEventListener("auxclick", (ev) => {
+        if (ev.button === 1) {
+          ev.preventDefault();
+          closeTab(tab);
+        }
+      });
+      tabListEl.appendChild(el);
+    }
+  }
+
+  function commitPendingRename() {
+    const input = rowsEl.querySelector(".rename-input");
+    if (input) input.blur();
+  }
+
+  function setActiveTab(tab) {
+    if (!tab || tab === activeTab) return;
+    commitPendingRename();
+    hideMenu();
+    snapshotActive();
+    loadToken += 1; // descarta carregamentos pendentes da aba anterior
+    activeTab = tab;
+    applyTabState(tab);
+    renderTabBar();
+  }
+
+  async function newTab(dir) {
+    commitPendingRename();
+    if (activeTab) snapshotActive();
+    const tab = createTab();
+    activeTab = tab;
+    applyTabState(tab);
+    renderTabBar();
+    await navigate(dir || homePath(), { push: false });
+    return tab;
+  }
+
+  function closeTab(tab) {
+    const idx = tabs.indexOf(tab);
+    if (idx === -1) return;
+    commitPendingRename();
+    if (tabs.length === 1) {
+      // mantém uma aba vazia (Início)
+      Object.assign(tab, freshTabState());
+      if (tab !== activeTab) {
+        loadToken += 1;
+        activeTab = tab;
+      }
+      applyTabState(tab);
+      renderTabBar();
+      navigate(homePath(), { push: false });
+      return;
+    }
+    const wasActive = tab === activeTab;
+    tabs.splice(idx, 1);
+    if (wasActive) {
+      loadToken += 1;
+      activeTab = tabs[Math.min(idx, tabs.length - 1)];
+      applyTabState(activeTab);
+    }
+    renderTabBar();
+  }
+
+  function selectTabByIndex(n) {
+    if (n < 1 || n > tabs.length) return;
+    setActiveTab(tabs[n - 1]);
+  }
+
+  function cycleTab(delta) {
+    if (!activeTab || tabs.length < 2) return;
+    const idx = tabs.indexOf(activeTab);
+    setActiveTab(tabs[(idx + delta + tabs.length) % tabs.length]);
+  }
+
+  function syncActiveTabDir() {
+    if (!activeTab) return;
+    activeTab.dir = currentDir;
+    renderTabBar();
   }
 
   // ------------------------------------------------------------------ //
@@ -314,7 +505,8 @@
     if (!list.length) {
       emptyEl.hidden = false;
       emptyEl.className = "exp-empty";
-      if (filterText.trim()) emptyEl.textContent = `Nenhum item corresponde a "${filterText.trim()}".`;
+      if (!currentDir) emptyEl.textContent = "Início";
+      else if (filterText.trim()) emptyEl.textContent = `Nenhum item corresponde a "${filterText.trim()}".`;
       else if (!showHidden && entries.length) emptyEl.textContent = "Nenhum item visível (há itens ocultos).";
       else emptyEl.textContent = "Esta pasta está vazia.";
     } else {
@@ -507,6 +699,7 @@
     updateSidebarActive();
     renderRows();
     listWrap.scrollTop = 0;
+    syncActiveTabDir();
   }
 
   async function reload(selectName) {
@@ -562,7 +755,9 @@
   // ------------------------------------------------------------------ //
 
   async function openEntry(entry) {
-    const full = joinPath(currentDir, entry.name);
+    const dir = currentDir;
+    if (!dir) return;
+    const full = joinPath(dir, entry.name);
     if (entry.dir) {
       await navigate(full);
       return;
@@ -581,8 +776,10 @@
   }
 
   async function createFolder() {
-    if (!currentDir) return;
-    const res = await window.anymousdex.files.mkdir(currentDir, "Nova pasta");
+    const dir = currentDir;
+    if (!dir) return;
+    const res = await window.anymousdex.files.mkdir(dir, "Nova pasta");
+    if (currentDir !== dir) return;
     if (!res || res.error) {
       setStatus(`Erro: ${res && res.error ? res.error : "não foi possível criar a pasta"}`);
       return;
@@ -627,8 +824,15 @@
   }
 
   async function zipSelection(withPassword) {
+    const dir = currentDir;
     const names = [...selection];
-    if (!names.length || !currentDir) return;
+    if (!names.length || !dir) return;
+    const used = new Set(entries.map((e) => e.name));
+    const base = names.length === 1 ? names[0].replace(/\.[^.]+$/, "") : "arquivos";
+    let destName = `${base}.zip`;
+    let n = 2;
+    while (used.has(destName)) destName = `${base} (${n++}).zip`;
+    const dest = joinPath(dir, destName);
     let password = "";
     if (withPassword) {
       password = await askPassword("Senha do ZIP");
@@ -638,13 +842,8 @@
         return;
       }
     }
-    const used = new Set(entries.map((e) => e.name));
-    const base = names.length === 1 ? names[0].replace(/\.[^.]+$/, "") : "arquivos";
-    let destName = `${base}.zip`;
-    let n = 2;
-    while (used.has(destName)) destName = `${base} (${n++}).zip`;
-    const dest = joinPath(currentDir, destName);
-    const res = await window.anymousdex.files.zipCreate({ dir: currentDir, names, dest, password });
+    const res = await window.anymousdex.files.zipCreate({ dir, names, dest, password });
+    if (currentDir !== dir) return;
     if (res && res.ok) {
       setStatus(`ZIP criado: ${destName}`);
       await reload(destName);
@@ -654,14 +853,16 @@
   }
 
   async function extractZip(withPassword) {
+    const dir = currentDir;
     const name = selected;
-    if (!name || !currentDir) return;
+    if (!name || !dir) return;
     let password = "";
     if (withPassword) {
       password = await askPassword("Senha do ZIP");
       if (password === null) return;
     }
-    const res = await window.anymousdex.files.zipExtract({ zip: joinPath(currentDir, name), dest: currentDir, password });
+    const res = await window.anymousdex.files.zipExtract({ zip: joinPath(dir, name), dest: dir, password });
+    if (currentDir !== dir) return;
     if (res && res.ok) {
       setStatus(`Extraído: ${name}`);
       await reload();
@@ -702,38 +903,43 @@
 
   async function pasteClipboard() {
     if (!clipboard || !currentDir) return;
-    if (clipboard.mode === "cut" && clipboard.dir === currentDir) {
+    const dir = currentDir;
+    const clip = clipboard;
+    if (clip.mode === "cut" && clip.dir === dir) {
       setStatus("Os itens já estão nesta pasta");
       return;
     }
     const used = new Set(entries.map((e) => e.name));
     let done = 0;
     let failed = 0;
-    for (const name of clipboard.names) {
-      const from = joinPath(clipboard.dir, name);
+    for (const name of clip.names) {
+      const from = joinPath(clip.dir, name);
       const target = uniqueName(name, used);
       used.add(target);
-      const to = joinPath(currentDir, target);
+      const to = joinPath(dir, target);
       const res =
-        clipboard.mode === "cut"
+        clip.mode === "cut"
           ? await window.anymousdex.files.move(from, to)
           : await window.anymousdex.files.copy(from, to);
       if (res && res.ok) done += 1;
       else failed += 1;
     }
-    if (clipboard.mode === "cut") clipboard = null;
+    if (clip.mode === "cut" && clipboard === clip) clipboard = null;
+    if (currentDir !== dir) return;
     await reload();
     refreshCutMarks();
     setStatus(`${done} ${done === 1 ? "item colado" : "itens colados"}${failed ? ` (${failed} falharam)` : ""}`);
   }
 
   async function createFile() {
-    if (!currentDir) return;
+    const dir = currentDir;
+    if (!dir) return;
     const used = new Set(entries.map((e) => e.name));
     let name = "Novo arquivo.txt";
     let n = 2;
     while (used.has(name)) name = `Novo arquivo ${n++}.txt`;
-    const res = await window.anymousdex.files.write(joinPath(currentDir, name), "");
+    const res = await window.anymousdex.files.write(joinPath(dir, name), "");
+    if (currentDir !== dir) return;
     if (!res || res.error) {
       setStatus(`Erro: ${res && res.error ? res.error : "não foi possível criar"}`);
       return;
@@ -744,15 +950,17 @@
   }
 
   async function trashSelected() {
+    const dir = currentDir;
     const names = [...selection];
-    if (!names.length || !currentDir) return;
+    if (!names.length || !dir) return;
     let ok = 0;
     let failed = 0;
     for (const name of names) {
-      const res = await window.anymousdex.files.trash(joinPath(currentDir, name));
+      const res = await window.anymousdex.files.trash(joinPath(dir, name));
       if (res && !res.error) ok++;
       else failed++;
     }
+    if (currentDir !== dir) return;
     selected = null;
     anchor = null;
     selection.clear();
@@ -768,15 +976,17 @@
   }
 
   async function restoreSelected() {
+    const dir = currentDir;
     const names = [...selection];
-    if (!names.length || !currentDir) return;
+    if (!names.length || !dir) return;
     let ok = 0;
     let failed = 0;
     for (const name of names) {
-      const res = await window.anymousdex.files.restore(joinPath(currentDir, name));
+      const res = await window.anymousdex.files.restore(joinPath(dir, name));
       if (res && res.ok) ok += 1;
       else failed += 1;
     }
+    if (currentDir !== dir) return;
     selected = null;
     anchor = null;
     selection.clear();
@@ -791,8 +1001,9 @@
   }
 
   async function emptyTrash() {
+    const dir = currentDir;
     const res = await window.anymousdex.files.emptyTrash();
-    if (!res || !res.ok) return;
+    if (!res || !res.ok || currentDir !== dir) return;
     selected = null;
     anchor = null;
     selection.clear();
@@ -805,8 +1016,9 @@
   }
 
   function startRename(name) {
+    const dir = currentDir;
     const row = rowsEl.querySelector(`.exp-row[data-name="${CSS.escape(name)}"]`);
-    if (!row) return;
+    if (!row || !dir) return;
     const nameSpan = row.querySelector(".cell-name span");
     if (!nameSpan) return;
     hideMenu();
@@ -829,12 +1041,15 @@
         await reload();
         return;
       }
-      const res = await window.anymousdex.files.rename(joinPath(currentDir, old), value);
+      const res = await window.anymousdex.files.rename(joinPath(dir, old), value);
       if (!res || res.error) {
-        setStatus(`Erro: ${res && res.error ? res.error : "não foi possível renomear"}`);
-        await reload();
+        if (currentDir === dir) {
+          setStatus(`Erro: ${res && res.error ? res.error : "não foi possível renomear"}`);
+          await reload();
+        }
         return;
       }
+      if (currentDir !== dir) return;
       await reload(res.name);
       setStatus(`Renomeado para "${res.name}"`);
     };
@@ -900,6 +1115,7 @@
   btnFwd.addEventListener("click", goForward);
   btnUp.addEventListener("click", goUp);
   btnRefresh.addEventListener("click", () => reload());
+  if (tabAddBtn) tabAddBtn.addEventListener("click", () => newTab());
   btnNewFolder.addEventListener("click", createFolder);
   if (btnNewFile) btnNewFile.addEventListener("click", createFile);
   btnRename.addEventListener("click", () => selected && startRename(selected));
@@ -1070,6 +1286,35 @@
 
   document.addEventListener("keydown", (ev) => {
     if (!win || win.hidden || win.classList.contains("minimized") || !win.classList.contains("focused")) return;
+
+    if (ev.ctrlKey || ev.metaKey) {
+      const k = ev.key.toLowerCase();
+      if (!ev.shiftKey && !ev.altKey && k === "t") {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        newTab();
+        return;
+      }
+      if (!ev.shiftKey && !ev.altKey && k === "w") {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (activeTab) closeTab(activeTab);
+        return;
+      }
+      if (ev.key === "Tab") {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        cycleTab(ev.shiftKey ? -1 : 1);
+        return;
+      }
+      if (!ev.shiftKey && !ev.altKey && /^[1-9]$/.test(ev.key)) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        selectTabByIndex(Number(ev.key));
+        return;
+      }
+    }
+
     if (ev.target.closest("input, textarea, select")) return;
     if (ev.ctrlKey || ev.metaKey) {
       const k = ev.key.toLowerCase();
@@ -1132,8 +1377,13 @@
       places = [];
     }
     renderSidebar();
-    const home = places.find((p) => p.id === "home");
-    await navigate(home ? home.path : "/", { push: false });
+    if (!tabs.length) {
+      const tab = createTab();
+      activeTab = tab;
+      applyTabState(tab);
+      renderTabBar();
+    }
+    await navigate(homePath(), { push: false });
     markReady();
   }
 
@@ -1151,6 +1401,14 @@
     trashSelected,
     startRename,
     select,
+    newTab,
+    closeTab: () => activeTab && closeTab(activeTab),
+    get tabs() {
+      return tabs;
+    },
+    get activeTab() {
+      return activeTab;
+    },
     get currentDir() {
       return currentDir;
     },
