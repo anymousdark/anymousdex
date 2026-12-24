@@ -1347,14 +1347,72 @@
     });
   }
 
+  const autoUpdateChk = $("set-auto-update");
+  if (autoUpdateChk) {
+    autoUpdateChk.checked = AdexSettings.get("autoUpdateCheck") !== false;
+    autoUpdateChk.addEventListener("change", () => AdexSettings.set("autoUpdateCheck", autoUpdateChk.checked));
+  }
+
+  function compareVersions(a, b) {
+    const pa = String(a || "").replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const pb = String(b || "").replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    }
+    return 0;
+  }
+
+  const UPDATE_CHECK_KEY = "anymousdex-last-update-check";
+  let latestReleaseUrl = "";
+
+  async function checkForUpdates(manual) {
+    const status = $("set-update-status");
+    try {
+      localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
+      if (manual && status) status.textContent = "Verificando…";
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch("https://api.github.com/repos/anymousdark/anymousdex/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      const data = await res.json().catch(() => ({}));
+      const latest = String(data.tag_name || "").replace(/^v/, "");
+      if (!latest) throw new Error("sem resposta");
+      latestReleaseUrl = data.html_url || `${REPO_URL}/releases/latest`;
+      if (compareVersions(latest, appVersion) > 0) {
+        if (status) status.textContent = `Nova versão v${latest} disponível (instalada: ${appVersion}).`;
+        if (window.AdexFlyouts) {
+          window.AdexFlyouts.notify({
+            title: "Atualização disponível",
+            body: `AnymousDEX v${latest} saiu. Baixa o .deb novo, instala e recarrega com Alt+F12.`,
+            icon: "icon-ui-refresh",
+          });
+        }
+        if (manual) openInBrowser(latestReleaseUrl);
+        return latest;
+      }
+      if (status) status.textContent = `Você está na versão mais recente (${appVersion}).`;
+      return "";
+    } catch (err) {
+      if (status) status.textContent = manual ? "Não foi possível verificar (sem internet?)." : "";
+      return "";
+    }
+  }
+
   const checkUpdateBtn = $("set-check-update");
   if (checkUpdateBtn) {
-    checkUpdateBtn.addEventListener("click", () => {
-      openInBrowser(`${REPO_URL}/releases`);
-      const status = $("set-update-status");
-      if (status) status.textContent = `Releases aberto no navegador interno. Instalada: ${appVersion}.`;
-    });
+    checkUpdateBtn.addEventListener("click", () => checkForUpdates(true));
   }
+
+  // Verificação automática no arranque (no máx. de 12 em 12 horas).
+  setTimeout(() => {
+    if (AdexSettings.get("autoUpdateCheck") === false) return;
+    const last = Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0);
+    if (Date.now() - last < 12 * 3600 * 1000) return;
+    checkForUpdates(false);
+  }, 8000);
 
   const openRepoBtn = $("set-open-repo");
   if (openRepoBtn) openRepoBtn.addEventListener("click", () => openInBrowser(REPO_URL));

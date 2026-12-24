@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' file: data: blob:; font-src 'self'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' file: data: blob:; font-src 'self'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.github.com" />
   <title>AnymousDEX</title>
   <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css" />
@@ -1774,6 +1774,10 @@
               <span class="setting-note" id="set-update-status"></span>
               <button class="tbtn" id="set-check-update" type="button">Verificar atualização</button>
             </div>
+            <label class="setting">
+              <span>Verificar atualizações automaticamente</span>
+              <input type="checkbox" id="set-auto-update" />
+            </label>
             <div class="setting"><span>Sessão gráfica</span><span class="setting-note" id="set-session-type">--</span></div>
             <div class="setting">
               <span>Repositório</span>

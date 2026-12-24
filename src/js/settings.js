@@ -33,6 +33,7 @@ window.AdexSettings = (() => {
     tileSize: "medium",
     iconStyle: "color",
     iconTheme: "",
+    autoUpdateCheck: true,
     restoreApps: false,
   };
 
