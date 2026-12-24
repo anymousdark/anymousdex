@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, screen, clipboard, session } = require('electron');
 const { execFile, spawn } = require('child_process');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const os = require('os');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -333,6 +334,311 @@ async function listSystemApps() {
 }
 
 // ---------------------------------------------------------------------------
+// Pacotes de ícones do sistema (/usr/share/icons, ~/.local/share/icons)
+// ---------------------------------------------------------------------------
+
+// Chave interna (src/js/icons-data.js e apps dinâmicos) -> nomes freedesktop
+// equivalentes, em ordem de preferência. Derivado das chaves reais do tema
+// embutido (assets/icons/win10/manifest.json).
+const ICON_KEY_FREEDESKTOP = {
+  browser: ['internet-web-browser', 'web-browser', 'firefox', 'org.mozilla.firefox'],
+  calc: ['accessories-calculator', 'calculator', 'org.gnome.Calculator'],
+  calendar: ['x-office-calendar', 'calendar'],
+  computer: ['computer'],
+  desktop: ['user-desktop', 'desktop'],
+  documents: ['folder-documents', 'x-office-document'],
+  downloads: ['folder-downloads', 'folder-download'],
+  editor: ['text-editor', 'accessories-text-editor', 'org.gnome.TextEditor', 'gedit'],
+  files: ['system-file-manager', 'org.gnome.Nautilus'],
+  folder: ['folder'],
+  home: ['user-home', 'go-home'],
+  images: ['image-x-generic', 'folder-pictures'],
+  'mime-archive': ['application-x-compress', 'package-x-generic'],
+  'mime-audio': ['audio-x-generic'],
+  'mime-code': ['text-x-code', 'text-x-generic'],
+  'mime-doc': ['application-msword', 'text-x-generic'],
+  'mime-exec': ['application-x-executable'],
+  'mime-generic': ['application-x-generic', 'text-x-generic'],
+  'mime-html': ['text-html'],
+  'mime-image': ['image-x-generic'],
+  'mime-pdf': ['application-pdf'],
+  'mime-sheet': ['application-vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application-x-spreadsheet', 'text-x-generic'],
+  'mime-text': ['text-x-generic'],
+  'mime-video': ['video-x-generic'],
+  monitor: ['system-monitor', 'utilities-system-monitor', 'org.gnome.SystemMonitor'],
+  music: ['folder-music', 'audio-x-generic'],
+  network: ['network-wired', 'network-server'],
+  notes: ['accessories-text-editor', 'text-editor'],
+  pictures: ['folder-pictures'],
+  remote: ['network-remote'],
+  settings: ['preferences-system', 'org.gnome.ControlCenter'],
+  terminal: ['utilities-terminal', 'terminal', 'org.gnome.Terminal', 'konsole'],
+  trash: ['user-trash'],
+  videos: ['folder-videos', 'video-x-generic'],
+  // Apps dinâmicos do desktop.js (sem chave própria no tema embutido):
+  media: ['multimedia-player', 'video-x-generic', 'audio-x-generic'],
+  timer: ['alarm-clock', 'preferences-system-time'],
+  todo: ['x-office-calendar', 'task-due'],
+  weather: ['weather-clear', 'weather-few-clouds'],
+  screenshot: ['accessories-screenshot', 'org.gnome.Screenshot'],
+  mines: ['applications-games'],
+};
+
+const ICON_FILE_EXTS = ['.png', '.svg', '.xpm'];
+
+function iconThemeBases() {
+  const bases = [];
+  const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
+  bases.push(path.join(dataHome, 'icons'));
+  bases.push('/usr/local/share/icons');
+  const dataDirs = (process.env.XDG_DATA_DIRS || '/usr/local/share:/usr/share').split(':').filter(Boolean);
+  for (const dir of dataDirs) bases.push(path.join(dir, 'icons'));
+  if (!bases.includes('/usr/share/icons')) bases.push('/usr/share/icons');
+  return [...new Set(bases)];
+}
+
+function parseIconThemeFile(themeDir) {
+  const info = { name: '', inherits: [], directories: [], sizes: new Map() };
+  let text = '';
+  try {
+    text = fs.readFileSync(path.join(themeDir, 'index.theme'), 'utf8');
+  } catch (err) {
+    return info;
+  }
+  let section = '';
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const sec = line.match(/^\[(.*)\]$/);
+    if (sec) {
+      section = sec[1].trim();
+      if (!info.sizes.has(section)) info.sizes.set(section, {});
+      continue;
+    }
+    const eq = line.indexOf('=');
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    const val = line.slice(eq + 1).trim();
+    if (section === 'Icon Theme') {
+      if (key === 'Name') info.name = val;
+      else if (key === 'Inherits') info.inherits = val.split(',').map((s) => s.trim()).filter(Boolean);
+      else if (key === 'Directories') info.directories = val.split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (section) {
+      info.sizes.get(section)[key] = val;
+    }
+  }
+  return info;
+}
+
+function isIconThemeDir(dir) {
+  try {
+    if (fs.existsSync(path.join(dir, 'index.theme'))) return true;
+  } catch (err) {
+    /* segue para a verificação por subpastas */
+  }
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (err) {
+    return false;
+  }
+  return entries.some((ent) => {
+    const looksSized =
+      /^\d+x\d+(@\d+x?)?$/.test(ent.name) ||
+      ent.name === 'scalable' ||
+      /^(apps|places|mimetypes|devices|actions|categories|status|emblems|emotes|stock)$/.test(ent.name);
+    if (!looksSized) return false;
+    try {
+      return fs.statSync(path.join(dir, ent.name)).isDirectory();
+    } catch (err) {
+      return false;
+    }
+  });
+}
+
+function listIconThemes() {
+  const byName = new Map();
+  const seenReal = new Set();
+  for (const base of iconThemeBases()) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(base, { withFileTypes: true });
+    } catch (err) {
+      continue;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const ent of entries) {
+      if (byName.has(ent.name)) continue; // a base do utilizador vence (ordem freedesktop)
+      const dir = path.join(base, ent.name);
+      let stat = null;
+      try {
+        stat = fs.statSync(dir);
+      } catch (err) {
+        continue;
+      }
+      if (!stat.isDirectory() || !isIconThemeDir(dir)) continue;
+      let real = dir;
+      try {
+        real = fs.realpathSync(dir);
+      } catch (err) {
+        /* mantém o caminho direto */
+      }
+      if (seenReal.has(real)) continue;
+      seenReal.add(real);
+      const info = parseIconThemeFile(dir);
+      byName.set(ent.name, { name: ent.name, displayName: info.name || ent.name, path: dir });
+    }
+  }
+  return [...byName.values()].sort(
+    (a, b) => a.displayName.localeCompare(b.displayName, 'pt-BR') || a.name.localeCompare(b.name)
+  );
+}
+
+function resolveIconThemeDir(theme) {
+  if (typeof theme !== 'string' || !theme.trim()) return null;
+  const value = theme.trim();
+  if (path.isAbsolute(value)) {
+    const resolved = path.resolve(value);
+    const inside = iconThemeBases().some((base) => {
+      const root = path.resolve(base);
+      return resolved === root || resolved.startsWith(root + path.sep);
+    });
+    if (!inside) return null;
+    try {
+      return fs.statSync(resolved).isDirectory() ? resolved : null;
+    } catch (err) {
+      return null;
+    }
+  }
+  if (value.includes('/') || value.includes('\\')) return null;
+  for (const base of iconThemeBases()) {
+    const dir = path.join(base, value);
+    try {
+      if (fs.statSync(dir).isDirectory()) return dir;
+    } catch (err) {
+      /* tenta a próxima base */
+    }
+  }
+  return null;
+}
+
+function iconThemeChain(themeDir) {
+  const chain = [];
+  const seen = new Set();
+  const queue = [themeDir];
+  const realOf = (dir) => {
+    try {
+      return fs.realpathSync(dir);
+    } catch (err) {
+      return dir;
+    }
+  };
+  while (queue.length && chain.length < 12) {
+    const dir = queue.shift();
+    const real = realOf(dir);
+    if (seen.has(real)) continue;
+    seen.add(real);
+    chain.push(dir);
+    for (const parentName of parseIconThemeFile(dir).inherits) {
+      const parent = resolveIconThemeDir(parentName);
+      if (parent) queue.push(parent);
+    }
+  }
+  const hicolor = resolveIconThemeDir('hicolor');
+  if (hicolor && !seen.has(realOf(hicolor))) chain.push(hicolor);
+  return chain;
+}
+
+function dirIconMeta(info, relDir) {
+  const fromIndex = relDir ? info.sizes.get(relDir) : null;
+  const first = relDir ? relDir.split('/')[0] : '';
+  let size = fromIndex ? parseInt(fromIndex.Size, 10) : NaN;
+  let scale = fromIndex ? parseInt(fromIndex.Scale, 10) : NaN;
+  const type = fromIndex ? String(fromIndex.Type || '').toLowerCase() : '';
+  if (!Number.isFinite(scale) || scale < 1) {
+    const sm = first.match(/@(\d+)x?$/) || (relDir ? relDir.match(/@(\d+)x?(?:\/|$)/) : null);
+    scale = sm ? parseInt(sm[1], 10) : 1;
+  }
+  const scalable = type === 'scalable' || first.startsWith('scalable');
+  if (!Number.isFinite(size) || size <= 0) {
+    const zm = first.match(/^(\d+)x\d+/);
+    size = scalable ? 256 : zm ? parseInt(zm[1], 10) : 48;
+  }
+  if (scalable) size = Math.max(size, 256);
+  return { size, scale, symbolic: relDir.split('/').includes('symbolic') };
+}
+
+function collectIconFiles(dir, rel, depth, info, wanted, byName) {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (err) {
+    return;
+  }
+  for (const ent of entries) {
+    const full = path.join(dir, ent.name);
+    let isDir = ent.isDirectory();
+    let isFile = ent.isFile();
+    if (ent.isSymbolicLink()) {
+      try {
+        const stat = fs.statSync(full);
+        isDir = stat.isDirectory();
+        isFile = stat.isFile();
+      } catch (err) {
+        continue; // link quebrado: ignora em vez de entregar um <img> morto
+      }
+    }
+    const relPath = rel ? `${rel}/${ent.name}` : ent.name;
+    if (isDir) {
+      if (ent.name !== 'cursors' && depth < 3) collectIconFiles(full, relPath, depth + 1, info, wanted, byName);
+      continue;
+    }
+    if (!isFile) continue;
+    const ext = path.extname(ent.name).toLowerCase();
+    if (!ICON_FILE_EXTS.includes(ext)) continue;
+    const baseName = ent.name.slice(0, ent.name.length - ext.length);
+    if (!wanted.has(baseName)) continue;
+    const meta = dirIconMeta(info, rel);
+    if (!byName.has(baseName)) byName.set(baseName, []);
+    byName.get(baseName).push({ size: meta.size, scale: meta.scale, symbolic: meta.symbolic, file: full });
+  }
+}
+
+function resolveSystemIconFiles(themeDir) {
+  const wanted = new Set();
+  for (const names of Object.values(ICON_KEY_FREEDESKTOP)) {
+    for (const name of names) wanted.add(name);
+  }
+  const byName = new Map();
+  for (const dir of iconThemeChain(themeDir)) {
+    collectIconFiles(dir, '', 0, parseIconThemeFile(dir), wanted, byName);
+  }
+  const files = {};
+  for (const [key, names] of Object.entries(ICON_KEY_FREEDESKTOP)) {
+    for (const name of names) {
+      const candidates = byName.get(name);
+      if (!candidates || !candidates.length) continue;
+      let pool = candidates.filter((c) => !c.symbolic);
+      if (!pool.length) pool = candidates;
+      const seenSize = new Set();
+      const picked = [];
+      for (const cand of pool) {
+        const dedupeKey = `${cand.size}@${cand.scale}`;
+        if (seenSize.has(dedupeKey)) continue;
+        seenSize.add(dedupeKey);
+        picked.push({ size: cand.size, scale: cand.scale, url: pathToFileURL(cand.file).href });
+      }
+      picked.sort((a, b) => a.size - b.size || a.scale - b.scale);
+      if (picked.length) {
+        files[key] = picked.map(({ size, url }) => ({ size, url }));
+        break;
+      }
+    }
+  }
+  return files;
+}
+
+// ---------------------------------------------------------------------------
 // Histórico da área de transferência (estilo Win+V, somente em memória)
 // ---------------------------------------------------------------------------
 
@@ -453,6 +759,20 @@ function registerWindowIpc() {
   });
 
   ipcMain.handle('sys:apps', () => listSystemApps());
+
+  ipcMain.handle('icons:list-themes', () => listIconThemes());
+
+  ipcMain.handle('icons:theme-files', (event, theme) => {
+    const dir = resolveIconThemeDir(theme);
+    if (!dir) return { error: 'tema de ícones inválido', files: {} };
+    const info = parseIconThemeFile(dir);
+    return {
+      name: path.basename(dir),
+      displayName: info.name || path.basename(dir),
+      path: dir,
+      files: resolveSystemIconFiles(dir),
+    };
+  });
 
   ipcMain.handle('sys:version', () => app.getVersion());
 

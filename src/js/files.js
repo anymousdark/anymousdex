@@ -89,8 +89,10 @@
     return "";
   }
 
-  const PLACE_ICONS = {};
-  for (const [id, key] of Object.entries(PLACE_ICON_KEYS)) PLACE_ICONS[id] = icon(key, 16);
+  // Sem cache: a string precisa refletir o pacote de ícones atual a cada uso.
+  function placeIcon(id) {
+    return icon(PLACE_ICON_KEYS[id] || PLACE_ICON_KEYS.home, 16);
+  }
 
   let places = [];
   // Abas: cada aba guarda o seu próprio estado; as variáveis abaixo são a visão da aba ativa.
@@ -429,7 +431,7 @@
     btn.className = "exp-side-item";
     btn.dataset.place = place.id;
     btn.title = place.path;
-    btn.innerHTML = `${PLACE_ICONS[place.id] || PLACE_ICONS.home}<span></span>`;
+    btn.innerHTML = `${placeIcon(place.id)}<span></span>`;
     btn.querySelector("span").textContent = place.label;
     if (currentDir === place.path) btn.classList.add("active");
     btn.addEventListener("click", () => navigate(place.path));

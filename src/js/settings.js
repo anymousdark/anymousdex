@@ -32,6 +32,7 @@ window.AdexSettings = (() => {
     taskbarLabels: false,
     tileSize: "medium",
     iconStyle: "color",
+    iconTheme: "",
     restoreApps: false,
   };
 

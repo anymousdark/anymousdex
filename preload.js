@@ -87,6 +87,10 @@ contextBridge.exposeInMainWorld('anymousdex', {
     clearDownloads: () => ipcRenderer.invoke('browser:downloads-clear'),
     clearCache: () => ipcRenderer.invoke('browser:clear-cache'),
   },
+  icons: {
+    listThemes: () => ipcRenderer.invoke('icons:list-themes'),
+    themeFiles: (theme) => ipcRenderer.invoke('icons:theme-files', theme),
+  },
   clipboard: {
     list: () => ipcRenderer.invoke('clipboard:list'),
     copy: (id) => ipcRenderer.invoke('clipboard:copy', id),

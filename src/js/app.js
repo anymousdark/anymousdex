@@ -165,6 +165,7 @@
   const taskbarLabelsChk = $("set-taskbar-labels");
   const tileSizeSel = $("set-tile-size");
   const iconStyleSel = $("set-icon-style");
+  const iconThemeSel = $("set-icon-theme");
 
   function applyTileSize(size) {
     const px = size === "small" ? 72 : size === "large" ? 112 : 92;
@@ -193,6 +194,59 @@
     const value = style === "mono" || style === "contrast" ? style : "color";
     document.body.classList.remove("icons-mono", "icons-contrast");
     if (value !== "color") document.body.classList.add(`icons-${value}`);
+  }
+
+  // Pacote de ícones do sistema ("" = tema Windows 10 embutido). Os filtros
+  // de applyIconStyle (mono/contraste) continuam valendo por cima das imagens.
+  function applyIconTheme(theme) {
+    const value = typeof theme === "string" ? theme : "";
+    if (window.AdexIcons && typeof window.AdexIcons.setTheme === "function") {
+      Promise.resolve(window.AdexIcons.setTheme(value)).catch(() => {});
+    }
+  }
+
+  function syncIconThemeSelect() {
+    if (!iconThemeSel) return;
+    const value = AdexSettings.get("iconTheme") || "";
+    const hasOption = [...iconThemeSel.options].some((o) => o.value === value);
+    iconThemeSel.value = hasOption ? value : "";
+    iconThemeSel.title = !hasOption && value ? value : "";
+  }
+
+  let iconThemeLoadPromise = null;
+
+  async function loadIconThemes() {
+    if (!iconThemeSel) return;
+    if (iconThemeLoadPromise) return iconThemeLoadPromise;
+    iconThemeLoadPromise = (async () => {
+      const current = AdexSettings.get("iconTheme") || "";
+      iconThemeSel.innerHTML = "";
+      const builtin = document.createElement("option");
+      builtin.value = "";
+      builtin.textContent = "Windows 10 (embutido)";
+      iconThemeSel.appendChild(builtin);
+      let themes = [];
+      try {
+        const api = window.anymousdex && window.anymousdex.icons;
+        if (api && typeof api.listThemes === "function") themes = (await api.listThemes()) || [];
+      } catch (err) {
+        themes = [];
+      }
+      for (const theme of themes) {
+        if (!theme || !theme.path) continue;
+        const opt = document.createElement("option");
+        opt.value = theme.path;
+        opt.textContent =
+          theme.displayName && theme.displayName !== theme.name
+            ? `${theme.displayName} (${theme.name})`
+            : theme.displayName || theme.name;
+        opt.title = theme.path;
+        iconThemeSel.appendChild(opt);
+      }
+      syncIconThemeSelect();
+      if (current) applyIconTheme(current);
+    })();
+    return iconThemeLoadPromise;
   }
 
   function applyReduceMotion(on) {
@@ -255,6 +309,7 @@
     if (autoHideTaskbarChk) autoHideTaskbarChk.checked = Boolean(S.get("autoHideTaskbar"));
     if (tileSizeSel) tileSizeSel.value = S.get("tileSize") || "medium";
     if (iconStyleSel) iconStyleSel.value = S.get("iconStyle") || "color";
+    syncIconThemeSelect();
     if (restoreAppsChk) restoreAppsChk.checked = Boolean(S.get("restoreApps"));
     if (dndChk && window.AdexFlyouts) dndChk.checked = Boolean(AdexFlyouts.getQuickActions().dnd);
     if (accentInput) {
@@ -560,6 +615,14 @@
     });
   }
   applyIconStyle(AdexSettings.get("iconStyle"));
+  if (iconThemeSel) {
+    iconThemeSel.addEventListener("change", () => {
+      AdexSettings.set("iconTheme", iconThemeSel.value);
+      applyIconTheme(iconThemeSel.value);
+    });
+  }
+  applyIconTheme(AdexSettings.get("iconTheme"));
+  loadIconThemes();
   if (dndChk) {
     dndChk.addEventListener("change", () => {
       if (!window.AdexFlyouts) return;
@@ -707,6 +770,7 @@
     scheduleBreakReminder();
     applyTileSize("medium");
     applyIconStyle(AdexSettings.get("iconStyle"));
+    applyIconTheme(AdexSettings.get("iconTheme"));
     applyWallpaper();
     tickClock();
     syncGraphicsQuality();
@@ -1667,6 +1731,10 @@
       if (iconStyleSel) iconStyleSel.value = AdexSettings.get("iconStyle") || "color";
       applyIconStyle(AdexSettings.get("iconStyle"));
       syncContrastIcons();
+    }
+    if (key === "iconTheme" || key === "*") {
+      syncIconThemeSelect();
+      applyIconTheme(AdexSettings.get("iconTheme"));
     }
     if (key === "accentColor" || key === "*") {
       applyAccent(AdexSettings.get("accentColor"));

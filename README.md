@@ -35,6 +35,8 @@ que funcionam de verdade.
 - Cantos retos, azul de destaque `#0078d4` (cor de destaque personalizável nas Configurações), papel de parede Hero do Windows 10
 - **Efeitos acrílicos (blur)** na barra de tarefas, menu iniciar, flyouts e menus, com opção de desligar
 - **Estilo dos ícones** configurável (colorido, monocromático ou alto contraste)
+- **Pacote de ícones** à escolha entre os temas instalados no sistema
+  (`/usr/share/icons`) ou o Windows 10 embutido, com fallback automático
 - **Desempenho**: telemetria pesada só roda com o Monitor aberto ou widgets visíveis, cache das janelas externas e sem blur nas janelas (mantém fluidez ao arrastar/redimensionar)
 - Métricas no padrão do Windows 10: barra de título de 32px e barra de tarefas de 40px
 - **App de Configurações independente** no formato do Windows 10: Sistema, Desempenho, Dispositivos, Rede e Internet,
