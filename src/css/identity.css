@@ -94,3 +94,35 @@
 :is(.exp-preview-thumb, .bw-newtab, .media-item-ic, .calc-display, .timer-display) {
   border-radius: var(--ui-radius, 8px);
 }
+
+/* Blur subtil em algumas superfícies (0.8.21): vidro leve nas janelas e
+   vidro mais presente só nos painéis flutuantes. Não precisa ser muito.
+   Desliga sozinho no modo Desempenho e sem transparência. */
+.win {
+  background: color-mix(in srgb, var(--bg-panel) 90%, transparent);
+  backdrop-filter: blur(8px) saturate(1.15);
+}
+
+.win-titlebar {
+  background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
+  backdrop-filter: blur(8px) saturate(1.15);
+}
+
+:is(.shot-editbar, .bw-find, .term-search, .prompt-box, .tv-card, .bw-panel) {
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.25);
+}
+
+body.perf-mode .win,
+body.no-transparency .win,
+body.perf-mode .win-titlebar,
+body.no-transparency .win-titlebar,
+body.perf-mode :is(.shot-editbar, .bw-find, .term-search, .prompt-box, .tv-card, .bw-panel),
+body.no-transparency :is(.shot-editbar, .bw-find, .term-search, .prompt-box, .tv-card, .bw-panel) {
+  backdrop-filter: none !important;
+}
+
+body.perf-mode .win,
+body.no-transparency .win {
+  background: var(--bg-panel) !important;
+}
