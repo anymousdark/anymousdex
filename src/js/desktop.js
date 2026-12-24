@@ -1834,7 +1834,7 @@
       <span>${pct}%</span>`;
     osd.classList.add("show");
     clearTimeout(showOsd.timer);
-    showOsd.timer = setTimeout(() => osd.classList.remove("show"), 1500);
+    showOsd.timer = setTimeout(() => osd.classList.remove("show"), 1800);
   }
 
   const MEDIA_KEYS = {

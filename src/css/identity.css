@@ -1,0 +1,96 @@
+/* Cor de destaque com parcimónia (0.8.21): o accent aparece só onde
+   significa algo — botão primário, estado activo/seleccionado, foco de
+   teclado e feedback momentâneo (OSD). O resto é neutro. */
+
+.win.focused {
+  border-color: color-mix(in srgb, var(--text) 24%, transparent);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.5),
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.win.focused .win-titlebar {
+  box-shadow: none;
+}
+
+.tbtn:hover:not(:disabled),
+.ptool:hover,
+.shot-tool:hover,
+.exp-nbtn:hover,
+.nav-btn:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+.tbtn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.exp-row.selected,
+.exp-side-item.active,
+.notes-item.active,
+.media-item.active {
+  background: color-mix(in srgb, var(--accent-fill) 10%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent-fill) 65%, transparent);
+}
+
+.win-body input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+.win-body select:focus,
+.win-body textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  background-clip: padding-box;
+}
+
+.cal-day:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.weather-day:hover,
+.weather-hour:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.mon-proc-row:hover,
+.mon-row:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+/* Raio de canto em todos os elementos possíveis do sistema (0.8.21):
+   painéis, cartões, listas, controlos, menus e campos herdam o mesmo
+   --ui-radius definido em Personalização. Abas ficam com raio só em cima. */
+:is(
+  .win, .flyout-panel, .flyout-menu, #start-menu, #ctx-menu, #desktop-ctx,
+  .toast, #volume-flyout, #clipboard-flyout, .prompt-box, .exp-props,
+  .tile, .desk-icon, .start-app, .tv-card, .tv-desk, .alt-tab-item,
+  .ctx-item, .cb-item, .ac-notif, .cf-ev, .wifi-item, .bt-item,
+  .exp-row, .exp-side-item, .notes-item, .media-item, .todo-row,
+  .bw-history-item, .bw-download, .calc-history-item, .cal-event,
+  .weather-hero, .weather-day, .weather-hour, .weather-detail,
+  .timer-lap, .settings-nav-item,
+  .tbtn, .pbtn, .ptool, .shot-tool, .exp-nbtn, .nav-btn, .ac-qbtn,
+  .w-quick-btn, .task-btn, .calc-keys button, .calc-mem button,
+  .timer-actions button, .todo-filters button, .exp-tab-add,
+  .bw-panel, .exp-preview, .exp-props-body, .notes-sidebar,
+  #taskbar-search, #start-menu input, .flyout-panel input,
+  .flyout-menu input, .exp-address, .notes-search input,
+  .weather-search input, .bw-find input
+) {
+  border-radius: var(--ui-radius, 8px);
+}
+
+:is(.tab, .bw-tab, .exp-tab) {
+  border-radius: var(--ui-radius, 8px) var(--ui-radius, 8px) 0 0;
+}
+
+.win .wbtn {
+  border-radius: calc(var(--ui-radius, 8px) * 0.6);
+}
+
+:is(.exp-preview-thumb, .bw-newtab, .media-item-ic, .calc-display, .timer-display) {
+  border-radius: var(--ui-radius, 8px);
+}
