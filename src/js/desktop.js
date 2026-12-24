@@ -2141,7 +2141,12 @@
     "keydown",
     (ev) => {
       if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
-      if (ev.key === "Tab" && ev.altKey) {
+      if (ev.altKey && ev.key === "F12") {
+        // Recarrega a interface no lugar, sem sair da sessão (atualiza após instalar nova versão).
+        ev.preventDefault();
+        ev.stopPropagation();
+        location.reload();
+      } else if (ev.key === "Tab" && ev.altKey) {
         ev.preventDefault();
         ev.stopPropagation();
         if (!switcher) {
@@ -2244,6 +2249,7 @@
     { sep: true },
     { label: "Configurações", icon: "icon-settings", run: () => openApp("settings") },
     { label: "Bloquear tela", icon: "icon-lock", run: () => window.AdexFlyouts && window.AdexFlyouts.lock() },
+    { label: "Recarregar interface (Alt+F12)", icon: "icon-ui-refresh", run: () => location.reload() },
     ...(window.anymousdex.isShell
       ? []
       : [{ label: "Tela cheia (F11)", icon: "icon-monitor", run: () => window.anymousdex.window.fullscreen() }]),
@@ -2470,6 +2476,14 @@
   if (window.anymousdex.onMediaKey) {
     window.anymousdex.onMediaKey((key) => {
       if (MEDIA_KEYS[key]) handleMediaKey(MEDIA_KEYS[key]);
+    });
+  }
+
+  // Alt+F12 com foco na webview do navegador: recarrega a interface.
+  if (window.anymousdex.onReloadInterface) {
+    window.anymousdex.onReloadInterface(() => {
+      if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
+      location.reload();
     });
   }
 

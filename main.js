@@ -1962,6 +1962,8 @@ if (!gotLock) {
           mainWindow.webContents.send('shell:meta', 'down');
         } else if (input.key === 'Meta' && input.type === 'keyUp') {
           mainWindow.webContents.send('shell:meta', 'up');
+        } else if (input.type === 'keyDown' && input.alt && input.key === 'F12') {
+          mainWindow.webContents.send('shell:reload-interface');
         } else if (input.type === 'keyDown' && /^(F[6-9]|F10|XF86Audio|XF86MonBrightness)/.test(input.key)) {
           mainWindow.webContents.send('shell:media-key', input.key);
         }

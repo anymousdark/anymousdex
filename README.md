@@ -241,6 +241,7 @@ sai como portátil (`.exe` + arquivos ao lado) dentro do zip.
 | `Super+←/→/↑/↓` | encaixar à esquerda/direita, maximizar, restaurar/minimizar |
 | `Ctrl+Alt+L` / `Meta+L` | bloquear a tela |
 | `Alt+Tab` / `Alt+F4` | alternar / fechar janela |
+| `Alt+F12` | recarregar a interface no lugar (sem sair da sessão) |
 | `F1` | abrir Configurações |
 | `PrintScreen` / `Super+Shift+S` | captura de tela |
 | `Super+V` | histórico da área de transferência |
