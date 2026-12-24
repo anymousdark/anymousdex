@@ -1848,6 +1848,12 @@
     XF86AudioMute: "mute",
     XF86MonBrightnessDown: "bright-down",
     XF86MonBrightnessUp: "bright-up",
+    // Nomes DomKey do Chromium (sessão Wayland/labwc entrega estes, não XF86…)
+    AudioVolumeDown: "vol-down",
+    AudioVolumeUp: "vol-up",
+    AudioMute: "mute",
+    BrightnessDown: "bright-down",
+    BrightnessUp: "bright-up",
   };
 
   async function handleMediaKey(action) {
@@ -2472,10 +2478,14 @@
     }
   }
 
-  // Teclas de volume/brilho vindas da webview (quando o navegador está focado).
+  // Teclas F/volume vindas da webview (quando o navegador está focado).
   if (window.anymousdex.onMediaKey) {
     window.anymousdex.onMediaKey((key) => {
+      if (window.AdexFlyouts && window.AdexFlyouts.isLocked && window.AdexFlyouts.isLocked()) return;
       if (MEDIA_KEYS[key]) handleMediaKey(MEDIA_KEYS[key]);
+      else if (key === "F1") openApp("settings");
+      else if (key === "F11" && !window.anymousdex.isShell) window.anymousdex.window.fullscreen();
+      else if (key === "PrintScreen") takeScreenshot();
     });
   }
 

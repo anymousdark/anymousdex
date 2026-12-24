@@ -2284,7 +2284,7 @@ if (!gotLock) {
           mainWindow.webContents.send('shell:meta', 'up');
         } else if (input.type === 'keyDown' && input.alt && input.key === 'F12') {
           mainWindow.webContents.send('shell:reload-interface');
-        } else if (input.type === 'keyDown' && /^(F[6-9]|F10|XF86Audio|XF86MonBrightness)/.test(input.key)) {
+        } else if (input.type === 'keyDown' && /^(F[6-9]|F10|F1|F11|XF86Audio|XF86MonBrightness|AudioVolume|AudioMute|Brightness|PrintScreen)/.test(input.key)) {
           mainWindow.webContents.send('shell:media-key', input.key);
         }
       });
