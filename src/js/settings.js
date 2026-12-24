@@ -17,7 +17,7 @@ window.AdexSettings = (() => {
     autoHideTaskbar: false,
     termCopyOnSelect: false,
     lockPassword: true,
-    cornerRadius: 0,
+    cornerRadius: 8,
     breakReminderMinutes: 0,
     taskbarPosition: "bottom",
     clockSeconds: false,
